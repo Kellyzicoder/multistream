@@ -255,7 +255,10 @@
   .sdock .dock.wide, .sdock .dock.narrow { flex:1 1 0; min-width:0; }
   .dz { position:fixed; top:8px; width:110px; display:none; z-index:45; pointer-events:none; border-radius:var(--r); background:color-mix(in srgb, var(--sel) 32%, transparent); }
   .dz.show { display:block; }
-  @media (max-width:1000px) { .upper { flex-direction:column; } .sdock:not(:empty) { width:auto; } }
+  /* on a narrow screen (a window snapped to half the screen, for example) the left/right panels stack above and below the
+     picture instead of sitting beside it. Scenes defaults to the left panel (see the layout code further down), which would
+     otherwise land above the picture and shrink it, so panels always come after the picture here, never before it. */
+  @media (max-width:1000px) { .upper { flex-direction:column; } .upper .stage { order:1; } .upper .sdock { order:2; } .sdock:not(:empty) { width:auto; } }
   /* ---------- adjusting sizes, with limits ---------- */
   .dock { position:relative; } .dock.float { position:fixed; max-width:92vw; max-height:92vh; }
   .split { flex:none; position:relative; z-index:4; touch-action:none; }
@@ -946,7 +949,14 @@ function save() {
 }
 // the Multiview puts a scene on air straight away (same as clicking it here), instead of waiting for the next check
 window.__goScene = (name) => { if (!byName(name)) return false; editing = name; sel = ''; if (studio.current !== name) setCurrent(name); else renderAll(); return true; };
-function setCurrent(name, byPlan) { if (!byPlan && auto && auto.plan.takeover !== false) autoStop('You changed the scene, so the plan stopped.'); studio.current = name; dirtyCurrent = true; try { trTell(); } catch {} save(); renderAll(); }
+function setCurrent(name, byPlan) {
+  if (!byPlan && auto && auto.plan.takeover !== false) autoStop('You changed the scene, so the plan stopped.');
+  studio.current = name; dirtyCurrent = true; try { trTell(); } catch {} save(); renderAll();
+  // the normal save above is grouped with other edits and sent a bit after you stop typing, so on its own it can take a
+  // moment to reach a phone or the Multiview watching for the on-air scene to change. This tells the server right away,
+  // so the red "on air" marker there catches up as fast as it does here, instead of waiting for the next check.
+  fetch('/api/studio/scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }).catch(() => {});
+}
 
 // ---------------- media ----------------
 const devices = { video: [], audio: [] };
