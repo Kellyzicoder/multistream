@@ -264,6 +264,18 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .sc-shp i { border-radius:4px; border:2px solid var(--soft); flex:none; } .sc-shp i.l { width:40px; height:22px; } .sc-shp i.p { width:16px; height:28px; } .sc-shp i.q { width:24px; height:24px; } .sc-shp button.on i { border-color:var(--link); }
   .sc-new .sc-only { flex-direction:row; align-items:center; gap:9px; font-size:13px; color:var(--soft); } .sc-only input { accent-color:var(--blue); width:15px; height:15px; }
   .sc-fb { display:flex; justify-content:flex-end; gap:8px; }
+  /* a small picture of what each Instagram shape option actually looks like, instead of describing it in words */
+  .insta-shp { display:flex; flex-direction:column; gap:8px; }
+  .insta-shp button { display:flex; align-items:center; gap:12px; text-align:left; padding:9px 12px; border-radius:14px; border:1.5px solid var(--gl-line); background:transparent; color:var(--text); font:inherit; cursor:pointer; }
+  .insta-shp button b { display:block; font-size:13px; font-weight:600; }
+  .insta-shp button small { display:block; font-size:12px; color:var(--muted); font-weight:500; margin-top:1px; }
+  .insta-shp button.on { border:2px solid var(--blue); background:color-mix(in srgb, var(--blue) 12%, transparent); }
+  .insta-prev { position:relative; flex:none; width:34px; height:60px; border-radius:6px; background:#000; overflow:hidden; border:2px solid var(--soft); }
+  .insta-shp button.on .insta-prev { border-color:var(--link); }
+  .insta-prev .pic { position:absolute; left:0; right:0; top:50%; height:34%; transform:translateY(-50%); background:linear-gradient(135deg,#6b4fbf,#3a1f5e); }
+  .insta-prev .picbg { position:absolute; inset:0; background:linear-gradient(135deg,#6b4fbf,#3a1f5e); filter:blur(3px) brightness(.55); transform:scale(1.4); }
+  .insta-prev.wide { height:34px; align-self:center; } .insta-prev.wide .pic { position:static; width:100%; height:100%; transform:none; }
+  .insta-prev.bars .pic { z-index:1; box-shadow:0 0 0 1px rgba(255,255,255,.15); }
   #collView { min-height:calc(100vh - 70px); box-sizing:border-box; }
   /* ---------- Recordings (as in the design) ---------- */
   .rc { gap:18px; }
@@ -2510,9 +2522,25 @@ window.askText = (title, value, hint) => new Promise((ok) => {
       const insta = /instagram/i.test((x.name || '') + ' ' + (x.url || ''));
       if (insta) {
         const lb = document.createElement('label'); lb.textContent = 'How the picture is shown on Instagram';
-        const sl = document.createElement('select'); sl.className = 'e7';
-        [['', 'Wide, as it is'], ['fill', 'Tall: fill the screen (the sides are cut off)'], ['blur', 'Tall: the whole picture, blurred behind'], ['bars', 'Tall: the whole picture, black bars']].forEach(([v, t]) => sl.add(new Option(t, v)));
-        sl.value = x.tall || ''; lb.appendChild(sl); f.querySelector('.note').before(lb);
+        const hid = document.createElement('input'); hid.type = 'hidden'; hid.className = 'e7'; hid.value = x.tall || '';
+        const grp = document.createElement('div'); grp.className = 'insta-shp';
+        [
+          ['', 'Wide, as it is', 'Instagram adds blank space above and below', 'wide'],
+          ['fill', 'Fill the screen', 'Tall, sides cut off', 'fill'],
+          ['blur', 'Blurred background', 'Tall, whole picture kept, blurred behind', 'blur'],
+          ['bars', 'Black bars', 'Tall, whole picture kept, black bars', 'bars'],
+        ].forEach(([v, t, sub, cls]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
+          const prev = document.createElement('span'); prev.className = 'insta-prev ' + cls;
+          prev.appendChild(Object.assign(document.createElement('i'), { className: 'pic' }));
+          if (cls === 'blur') prev.prepend(Object.assign(document.createElement('i'), { className: 'picbg' }));
+          const txt = document.createElement('span'); txt.innerHTML = '<b>' + t + '</b><small>' + sub + '</small>';
+          b.append(prev, txt); b.onclick = () => { hid.value = v; paintInsta(); };
+          grp.appendChild(b);
+        });
+        const paintInsta = () => grp.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === hid.value));
+        paintInsta();
+        f.querySelector('.note').before(lb); f.querySelector('.note').before(grp); f.querySelector('.note').before(hid);
         const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = 'A tall picture is made as a second copy (720 × 1280), so it uses more of the computer. YouTube and Facebook keep the wide picture.'; f.querySelector('.note').before(n2);
       }
       f.querySelector('.e3').placeholder = x.hasKey ? 'Saved, ends in ' + x.keyEnd + ' (leave empty to keep it)' : 'Paste the stream key';
