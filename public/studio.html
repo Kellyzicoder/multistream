@@ -257,8 +257,18 @@
   .dz.show { display:block; }
   /* on a narrow screen (a window snapped to half the screen, for example) the left/right panels stack above and below the
      picture instead of sitting beside it. Scenes defaults to the left panel (see the layout code further down), which would
-     otherwise land above the picture and shrink it, so panels always come after the picture here, never before it. */
-  @media (max-width:1000px) { .upper { flex-direction:column; } .upper .stage { order:1; } .upper .sdock { order:2; } .sdock:not(:empty) { width:auto; } }
+     otherwise land above the picture and shrink it, so panels always come after the picture here, never before it.
+     The picture itself used to be squashed to whatever little height was left over once the docks below it took their
+     share (the whole window scrolls here, so the docks are never short of room), which made it tiny and unreadable.
+     Giving it the normal TV shape (so its height comes from its own width, not from leftover space) keeps it a
+     readable size no matter how little height remains. */
+  @media (max-width:1000px) {
+    .upper { flex-direction:column; flex:none; height:auto; }
+    .upper .stage { order:1; flex:none; height:auto; }
+    .upper .sdock { order:2; }
+    .sdock:not(:empty) { width:auto; }
+    .screen { height:auto; aspect-ratio:16/9; }
+  }
   /* ---------- adjusting sizes, with limits ---------- */
   .dock { position:relative; } .dock.float { position:fixed; max-width:92vw; max-height:92vh; }
   .split { flex:none; position:relative; z-index:4; touch-action:none; }
@@ -473,7 +483,7 @@ html.a-calm body { background:var(--bg) !important; }
   .srcbar button { padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:var(--field); color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; } .srcbar button:hover { border-color:var(--sel); }
   .scn.drag, .lyr.drag { opacity:.45; }
   #scenes { padding:4px 0; } #scenes .scn { margin:3px 8px; padding:9px 12px; border-radius:10px; font-size:14px; background:transparent; }
-  #scenes .scn.on { background:var(--sel); color:var(--onsel); font-weight:600; } #scenes .scn .dot { display:none; }
+  #scenes .scn.on { background:var(--sel); color:var(--onsel); font-weight:600; }
   #layers { padding:4px 0; } #layers .lyr { margin:2px 8px; padding:6px 6px 6px 12px; gap:10px; border-radius:10px; font-size:14px; background:transparent; }
   #layers .lyr.on { background:var(--sel); color:var(--onsel); } #layers .lyr .tico { opacity:1; color:var(--sel); } #layers .lyr.on .tico { color:var(--onsel); }
   #layers .lyr .tico svg { width:16px; height:16px; } #layers .lyr .n { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
