@@ -88,6 +88,9 @@
   #ev { border-color:var(--line); }
   .mid { width:120px; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .mid .note { text-align:center; font-size:11px; }
+  /* the Instagram canvas is always tall, however wide the normal picture is, so it only takes as much of the row as its
+     own shape needs (from the row's height), leaving the rest for the Preview and Live pictures as before */
+  .tallscreen { flex:none; height:100%; aspect-ratio:9/16; min-width:0; }
   button.trans { width:100%; padding:8px 6px; }
   .docks { height:290px; flex:none; display:flex; gap:4px; padding:0 4px 4px; }
   .dock { flex:1; min-width:150px; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
@@ -267,7 +270,8 @@
     .upper .stage { order:1; flex:none; height:auto; }
     .upper .sdock { order:2; }
     .sdock:not(:empty) { width:auto; }
-    .screen { height:auto; aspect-ratio:16/9; }
+    .screen:not(.tallscreen) { height:auto; aspect-ratio:16/9; }
+    .tallscreen { display:none; } /* not enough room for a third picture on a narrow window */
   }
   /* ---------- adjusting sizes, with limits ---------- */
   .dock { position:relative; } .dock.float { position:fixed; max-width:92vw; max-height:92vh; }
@@ -280,7 +284,7 @@
   .rzx { top:10px; bottom:10px; right:0; width:7px; cursor:col-resize; border-radius:999px; } .rzy { left:10px; right:10px; bottom:0; height:7px; cursor:row-resize; border-radius:999px; }
   @media (max-width:1000px) { .split, .rz { display:none; } }
   /* ---------- Studio Mode off: only the live picture ---------- */
-  body.single .stage > .mid, body.single .stage > .screen:last-child { display:none; }
+  body.single .stage > .mid, body.single .stage > .screen + .mid + .screen, body.single .stage > .tallscreen { display:none; }
   body.single .stage > .screen:first-child { max-width:min(100%, calc((100vh - 360px) * 16 / 9)); margin:0 auto; }
   body.single #ev { border-color:var(--red); box-shadow:0 0 0 3px var(--red), 0 0 40px rgba(255,77,90,.5), 0 14px 44px rgba(0,0,0,.45); }
   /* ---------- right-click menu on the pictures ---------- */
@@ -720,6 +724,9 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
       <p class="note" id="hint">Pick a scene, then press Transition to put it on air.</p>
     </div>
     <div class="screen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
+    <!-- a second, tall (9:16) picture, shown only while a destination is set to use its own Instagram shape, so you can
+         drag and resize each item for it the same way as the normal picture, without the two fighting over the same spot -->
+    <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Instagram <span>9:16</span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
   <!-- the source bar under the picture, like OBS: what you can do with the source you picked -->
@@ -912,6 +919,7 @@ const SHAPE_OF = () => (SH > SW ? 'portrait' : SH === SW ? 'square' : 'landscape
 const outSize = (h) => (SH > SW ? [h, outW(h)] : SH === SW ? [h, h] : [outW(h), h]);
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d'), ev = $('#ev'), ectx = ev.getContext('2d');
+const tv = $('#tv'), tgctx = tv.getContext('2d'), tallPanel = $('#tallPanel');
 // the scene collection's shape: wide (16:9), tall (9:16) or square (1:1)
 let collNames = [];
 let collSeen = '';
@@ -1524,6 +1532,32 @@ function drawScene(c, scene, k, live) {
   if (!phQuiet() && (!scene || !scene.layers.some(layerShows))) { if (!scene || !scene.layers.some((l) => l.visible !== false || l.type === 'lower')) phBox(c, 0, 0, SW, SH, scene ? 'Nothing in this scene yet' : ''); else { c.fillStyle = PH_BG; c.fillRect(0, 0, SW, SH); } }
   if (scene) scene.layers.forEach((l) => drawLayer(c, l, live));
   c.restore();
+}
+// ---------------- the Instagram (9:16) picture, edited alongside the normal one ----------------
+// Always this shape, whatever shape the normal (wide) picture is in.
+const TSW = 1080, TSH = 1920;
+// an item's box in the Instagram picture: where you dragged it to there, or else the same place it has in the
+// normal picture, carried over to the tall shape, so there is something sensible to start from before you touch it
+function tallBoxOf(l) {
+  if (l.tall) return [l.tall.x, l.tall.y, l.tall.w, l.tall.h];
+  const b = boundsOf(l);
+  return [Math.round(b[0] / SW * TSW), Math.round(b[1] / SH * TSH), Math.round(b[2] / SW * TSW), Math.round(b[3] / SH * TSH)];
+}
+// Draws a scene into the Instagram canvas. This borrows the normal drawing code (so every kind of item, and its
+// crop/fit, looks and behaves the same) by moving each item into its tall box just for the moment, then putting
+// it back - nothing here is kept, so it can never end up saved in the wrong place.
+function drawTallScene(c, scene, k, live) {
+  if (!scene) { c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, TSW, TSH); c.restore(); return; }
+  const boxes = scene.layers.map(tallBoxOf); // worked out while SW/SH are still the normal (wide) ones
+  const saveSW = SW, saveSH = SH, saved = scene.layers.map((l) => ({ x: l.x, y: l.y, w: l.w, h: l.h }));
+  SW = TSW; SH = TSH;
+  try {
+    scene.layers.forEach((l, i) => { l.x = boxes[i][0]; l.y = boxes[i][1]; l.w = boxes[i][2]; l.h = boxes[i][3]; });
+    drawScene(c, scene, k, live);
+  } finally {
+    scene.layers.forEach((l, i) => Object.assign(l, saved[i]));
+    SW = saveSW; SH = saveSH;
+  }
 }
 // ---- transitions: how one scene changes into the next on air ----
 const trCfg = { type: 'fade', ms: 500 };
@@ -3974,6 +4008,90 @@ setInterval(() => {
   else drawScene(ectx, s, ev.width / SW, false);
   drawSelection();
 }, 50);
+
+// ---------------- the Instagram (9:16) canvas: shown only when it's needed, moved/resized the same way ----------------
+// A smaller version of the move/resize above: position and size only (no crop, no rotation, no font-size-by-corner),
+// writing to the item's own "tall" box (l.tall) instead of its normal one, so the normal picture is never touched by it.
+async function checkTall() {
+  try { const list = (await fetch('/api/state').then((r) => r.json())).destinations || []; tallPanel.hidden = !list.some((d) => d.enabled !== false && d.tall); } catch {}
+}
+checkTall(); setInterval(checkTall, 4000);
+function tallGeom() {
+  const r = tv.getBoundingClientRect(), asp = TSW / TSH;
+  let dw = r.width, dh = r.height;
+  if (dw / dh > asp) dw = dh * asp; else dh = dw / asp;
+  return { left: r.left + (r.width - dw) / 2, top: r.top + (r.height - dh) / 2, dw, dh, k: TSW / Math.max(1, dw) };
+}
+function tallPoint(e) { const g = tallGeom(); return { x: (e.clientX - g.left) * g.k, y: (e.clientY - g.top) * g.k, k: g.k }; }
+function hitHandleTall(pt) {
+  const l = curLayer(); if (!l || l.locked) return '';
+  const b = tallBoxOf(l), r = 8 * pt.k;
+  return HANDLES.find((h) => { const [hx, hy] = handlePos(b, h); return Math.abs(pt.x - hx) <= r && Math.abs(pt.y - hy) <= r; }) || '';
+}
+function hitLayerTall(pt) {
+  const sc = byName(editing); if (!sc) return null;
+  for (let i = sc.layers.length - 1; i >= 0; i--) {
+    const l = sc.layers[i]; if (l.visible === false) continue;
+    const [x, y, w, h] = tallBoxOf(l);
+    if (pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h) return l;
+  }
+  return null;
+}
+let drag2 = null;
+function moveTall(l, dx, dy) { l.tall.x = Math.round(drag2.t0.x + dx); l.tall.y = Math.round(drag2.t0.y + dy); }
+function resizeTall(l, d, dx, dy, free) {
+  const [bx, by, bw, bh] = d.b0, h = d.h, corner = h.length === 2;
+  let x1 = bx, y1 = by, x2 = bx + bw, y2 = by + bh;
+  if (h.includes('w')) x1 += dx; if (h.includes('e')) x2 += dx; if (h.includes('n')) y1 += dy; if (h.includes('s')) y2 += dy;
+  if (corner && !free) { const s2 = Math.max(Math.abs((x2 - x1) / bw), Math.abs((y2 - y1) / bh)), nw = bw * s2, nh = bh * s2; if (h.includes('w')) x1 = x2 - nw; else x2 = x1 + nw; if (h.includes('n')) y1 = y2 - nh; else y2 = y1 + nh; }
+  if (x2 - x1 < 8) { if (h.includes('w')) x1 = x2 - 8; else x2 = x1 + 8; }
+  if (y2 - y1 < 8) { if (h.includes('n')) y1 = y2 - 8; else y2 = y1 + 8; }
+  l.tall.x = Math.round(x1); l.tall.y = Math.round(y1); l.tall.w = Math.round(x2 - x1); l.tall.h = Math.round(y2 - y1);
+}
+tv.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const pt = tallPoint(e); let h = hitHandleTall(pt), l = curLayer();
+  if (!h) {
+    const hit = hitLayerTall(pt);
+    if (!hit) { if (sel) { sel = ''; renderLayers(); } return; }
+    if (hit.id !== sel) { sel = hit.id; renderLayers(); }
+    l = hit;
+  }
+  if (!l || l.locked) return;
+  if (!l.tall) { const b = tallBoxOf(l); l.tall = { x: b[0], y: b[1], w: b[2], h: b[3] }; }
+  drag2 = { id: l.id, h, start: pt, b0: [l.tall.x, l.tall.y, l.tall.w, l.tall.h], t0: { x: l.tall.x, y: l.tall.y }, l0: JSON.parse(JSON.stringify(l.tall)), moved: false };
+  try { tv.setPointerCapture(e.pointerId); } catch {}
+  e.preventDefault();
+});
+tv.addEventListener('pointermove', (e) => {
+  const pt = tallPoint(e);
+  if (!drag2) { const h = hitHandleTall(pt); tv.style.cursor = h ? CURSOR[h] : (hitLayerTall(pt) ? 'move' : 'default'); return; }
+  const sc = byName(editing), l = sc && sc.layers.find((x) => x.id === drag2.id);
+  if (!l || !l.tall) { drag2 = null; return; }
+  const dx = pt.x - drag2.start.x, dy = pt.y - drag2.start.y;
+  if (!drag2.moved && Math.abs(dx) + Math.abs(dy) < 3 * pt.k) return;
+  drag2.moved = true;
+  Object.assign(l.tall, drag2.l0);
+  if (!drag2.h) moveTall(l, dx, dy); else resizeTall(l, drag2, dx, dy, e.shiftKey);
+  save();
+});
+const endDrag2 = (e) => { if (!drag2) return; try { tv.releasePointerCapture(e.pointerId); } catch {} drag2 = null; save(); };
+tv.addEventListener('pointerup', endDrag2); tv.addEventListener('pointercancel', endDrag2);
+tv.addEventListener('dblclick', (e) => { const l = hitLayerTall(tallPoint(e)); if (l) { sel = l.id; propsOpen = true; renderLayers(); } });
+function drawTallSelection() {
+  const l = curLayer(); if (!l) return;
+  const b = tallBoxOf(l), g = tallGeom(), k = tv.width / TSW, css = tv.width / Math.max(1, g.dw);
+  tgctx.save(); tgctx.setTransform(1, 0, 0, 1, 0, 0);
+  tgctx.lineWidth = 2 * css; tgctx.strokeStyle = '#ff3b3b'; tgctx.strokeRect(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
+  if (!l.locked) { tgctx.fillStyle = '#ff3b3b'; const z = 8 * css; HANDLES.forEach((h) => { const [x, y] = handlePos(b, h); tgctx.fillRect(x * k - z / 2, y * k - z / 2, z, z); }); }
+  tgctx.restore();
+}
+setInterval(() => {
+  if (!studioShown || tallPanel.hidden) return;
+  drawTallScene(tgctx, byName(editing), tv.width / TSW, false);
+  drawTallSelection();
+}, 50);
+
 // the line under the Properties window and the camera's real size
 setInterval(() => {
   const el = $('#camInfo'); if (!el) return;
