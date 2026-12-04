@@ -728,6 +728,7 @@ html.a-calm body { background:var(--bg) !important; }
 <script src="/demo.js"></script>
 <script src="/plain.js"></script>
 <script src="/ui.js"></script>
+<script src="/appicon.js"></script>
 <script>
 // every pop-up message in plain words (see plain.js); a short "YouTube: " in front is kept
 (function () {
@@ -3591,11 +3592,13 @@ function stopSend() {
     const a = get(); th.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((a.theme || 'dark') === b.dataset.v)));
     const cur = (a.accent || COLS[0]).toLowerCase(); cols.querySelectorAll('.sw').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cur))); hex.value = cur;
   };
-  const set = (k, v) => { const a = get(); a[k] = v; try { localStorage.setItem('ms_access', JSON.stringify(a)); } catch {} if (window.msApplyLook) window.msApplyLook(); show(); };
+  const set = (k, v) => { const a = get(); a[k] = v; try { localStorage.setItem('ms_access', JSON.stringify(a)); } catch {} if (window.msApplyLook) window.msApplyLook(); show(); icon(); };
+  // when this Production is open on its own (not inside the Livestream page), it keeps the taskbar / dock icon in the main colour
+  const icon = () => { let alone = true; try { alone = parent === window; } catch {} if (alone && window.msAppIcon) window.msAppIcon(get().accent || COLS[0]); };
   th.querySelectorAll('button').forEach((b) => { b.onclick = () => set('theme', b.dataset.v); });
   COLS.forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.dataset.v = c; b.title = c === '#ffffff' ? 'White' : c; b.setAttribute('aria-label', b.title); b.onclick = () => set('accent', c); cols.appendChild(b); });
   hex.onchange = () => { let v = hex.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) set('accent', v.toLowerCase()); else show(); };
-  cols.appendChild(hex); show();
+  cols.appendChild(hex); show(); icon();
 })();
 $('#tabStream').onclick = () => { if (!$('#backBtn').hidden) { $('#backBtn').click(); return; } if (window.msNative) window.msNative.openDashboard(); else location.href = '/'; };
 $('#tabCr').onclick = () => { if (window.msNative) window.msNative.openControlRoom(); else location.href = '/#control-room'; };
