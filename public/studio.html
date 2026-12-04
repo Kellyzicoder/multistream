@@ -79,18 +79,26 @@
   .obs { display:flex; flex-direction:column; height:100vh; }
   /* the top bar: the page title (the pages are in the side menu on the left) */
   .ptop { display:flex; align-items:center; gap:14px; height:48px; flex:none; padding:0 16px; border-radius:999px; border:1px solid var(--gl-line); background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); box-shadow:var(--gl-sh), inset 0 1px 0 var(--gl-hi); }
+  /* holds the picture area: the tab row (only shown once a channel needs it), then whichever one of the normal
+     (Preview/Live) and Instagram pictures the tab row has picked */
+  .stageCol { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
+  .stageTabs { display:flex; gap:6px; flex:none; padding-bottom:8px; }
+  .stageTabs button { padding:6px 16px; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); }
+  .stageTabs button.on { background:var(--sel); color:var(--onsel); }
   .stage { flex:1; min-height:0; display:flex; align-items:center; gap:10px; padding:10px; }
   .screen { flex:1; min-width:0; display:flex; flex-direction:column; height:100%; justify-content:center; }
   .screen .cap { text-align:center; font-size:12px; color:var(--muted); margin-bottom:4px; }
   .screen .cap span { color:var(--text); }
-  .stage canvas.v { width:100%; max-height:calc(100% - 22px); object-fit:contain; border:2px solid var(--line); border-radius:8px; background:#000; }
+  .stageCol canvas.v { width:100%; max-height:calc(100% - 22px); object-fit:contain; border:2px solid var(--line); border-radius:8px; background:#000; }
   #cv.live { border-color:var(--red); }
   #ev { border-color:var(--line); }
   .mid { width:120px; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .mid .note { text-align:center; font-size:11px; }
-  /* the Instagram canvas is always tall, however wide the normal picture is, so it only takes as much of the row as its
-     own shape needs (from the row's height), leaving the rest for the Preview and Live pictures as before */
-  .tallscreen { flex:none; height:100%; aspect-ratio:9/16; min-width:0; }
+  /* its own tab rather than a third picture beside the others, so when it's showing it just takes the whole area
+     the normal Preview/Live pair would otherwise have */
+  .tallscreen { flex:1; min-height:0; min-width:0; }
+  .stageCol.tab-insta .stage { display:none; }
+  .stageCol:not(.tab-insta) .tallscreen { display:none; }
   button.trans { width:100%; padding:8px 6px; }
   .docks { height:290px; flex:none; display:flex; gap:4px; padding:0 4px 4px; }
   .dock { flex:1; min-width:150px; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
@@ -251,7 +259,7 @@
   .dock .ctl button { padding:3px 8px; font-size:12px; }
   /* ---------- panels can also sit left or right of the pictures ---------- */
   .upper { flex:1; min-height:0; display:flex; gap:8px; }
-  .upper .stage { flex:1; min-width:0; }
+  .upper .stageCol { flex:1; min-width:0; }
   .sdock { flex:none; width:0; display:flex; flex-direction:column; gap:8px; min-height:0; }
   .sdock:not(:empty) { width:clamp(210px, 17vw, 300px); }
   .sdock .dock { flex:1 1 0; min-width:0; min-height:130px; }
@@ -267,11 +275,13 @@
      readable size no matter how little height remains. */
   @media (max-width:1000px) {
     .upper { flex-direction:column; flex:none; height:auto; }
-    .upper .stage { order:1; flex:none; height:auto; }
+    .upper .stageCol { order:1; flex:none; height:auto; }
     .upper .sdock { order:2; }
     .sdock:not(:empty) { width:auto; }
     .screen:not(.tallscreen) { height:auto; aspect-ratio:16/9; }
-    .tallscreen { display:none; } /* not enough room for a third picture on a narrow window */
+    /* not enough room for the Instagram tab on a narrow window - always show the normal picture here */
+    .stageTabs, .tallscreen { display:none !important; }
+    .stageCol.tab-insta .stage { display:flex; }
   }
   /* ---------- adjusting sizes, with limits ---------- */
   .dock { position:relative; } .dock.float { position:fixed; max-width:92vw; max-height:92vh; }
@@ -284,8 +294,10 @@
   .rzx { top:10px; bottom:10px; right:0; width:7px; cursor:col-resize; border-radius:999px; } .rzy { left:10px; right:10px; bottom:0; height:7px; cursor:row-resize; border-radius:999px; }
   @media (max-width:1000px) { .split, .rz { display:none; } }
   /* ---------- Studio Mode off: only the live picture ---------- */
-  body.single .stage > .mid, body.single .stage > .screen + .mid + .screen, body.single .stage > .tallscreen { display:none; }
+  body.single .stage > .mid, body.single .stage > .screen + .mid + .screen { display:none; }
   body.single .stage > .screen:first-child { max-width:min(100%, calc((100vh - 360px) * 16 / 9)); margin:0 auto; }
+  body.single .stageTabs, body.single .stageCol > .tallscreen { display:none !important; }
+  body.single .stageCol.tab-insta .stage { display:flex; } /* Studio Mode has only the one picture; ignore a leftover tab pick */
   body.single #ev { border-color:var(--red); box-shadow:0 0 0 3px var(--red), 0 0 40px rgba(255,77,90,.5), 0 14px 44px rgba(0,0,0,.45); }
   /* ---------- right-click menu on the pictures ---------- */
   .ctxm { position:fixed; z-index:70; min-width:250px; max-width:340px; padding:6px; border-radius:16px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); box-shadow:var(--gl-sh), inset 0 1px 0 var(--gl-hi); }
@@ -494,12 +506,12 @@ html.a-calm body { background:var(--bg) !important; }
   #layers .lyr.hid .n { opacity:.45; } #layers .lyr button.eye { width:26px; height:26px; border-radius:7px; border:0; background:transparent; display:grid; place-items:center; padding:0; color:inherit; }
   #layers .lyr button.eye svg { width:16px; height:16px; } #layers .lyr button.lock.off { opacity:1; color:#7c86a6; } #layers .lyr.on button.lock.off { color:inherit; opacity:.8; } #layers .lyr.hid button.eye { color:#7c86a6; }
   .upper { gap:16px; } .upper .sdock { min-width:0; }
-  .upper .stage { border-radius:20px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); padding:0 22px; gap:18px; }
-  .stage .screen .cap { font-size:12px; color:#cdd3e4; margin-bottom:8px; } .stage .screen .cap span { color:#cdd3e4; } .livetag { color:#ff6b74; }
-  .stage canvas.v { border-radius:14px; border:2px solid var(--sel); } .stage .screen + .mid + .screen canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
+  .upper .stageCol { border-radius:20px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); padding:0 22px; gap:18px; }
+  .stageCol .screen .cap { font-size:12px; color:#cdd3e4; margin-bottom:8px; } .stageCol .screen .cap span { color:#cdd3e4; } .livetag { color:#ff6b74; }
+  .stageCol canvas.v { border-radius:14px; border:2px solid var(--sel); } .stage .screen + .mid + .screen canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
   body.single .stage canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
   /* each picture box is exactly the picture's shape, as big as fits, in the middle (sized by fitStage) */
-  .stage canvas.v, html.tall .stage canvas.v { flex:none; align-self:center; max-height:none; max-width:none; margin:0; }
+  .stageCol canvas.v, html.tall .stageCol canvas.v { flex:none; align-self:center; max-height:none; max-width:none; margin:0; }
   body.single .stage > .screen:first-child { max-width:none; }
   .stage .mid { width:auto; flex:none; } .stage .mid .note { display:none; }
   button.trans { width:auto !important; padding:10px 18px !important; border-radius:999px !important; font-size:13px; font-weight:600; background:var(--gl2) !important; border:1px solid var(--gl-line) !important; }
@@ -717,15 +729,23 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <header class="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection"></button></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
-  <div class="stage">
-    <div class="screen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
-    <div class="mid">
-      <button id="transBtn" class="trans" title="Put the Preview scene on air (Live)">Transition</button>
-      <p class="note" id="hint">Pick a scene, then press Transition to put it on air.</p>
+  <div class="stageCol" id="stageCol">
+    <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
+         Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
+    <div class="stageTabs" id="stageTabs" hidden>
+      <button type="button" class="stageTab on" data-tab="wide">Preview / Live</button>
+      <button type="button" class="stageTab" data-tab="insta">Instagram</button>
     </div>
-    <div class="screen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
-    <!-- a second, tall (9:16) picture, shown only while a destination is set to use its own Instagram shape, so you can
-         drag and resize each item for it the same way as the normal picture, without the two fighting over the same spot -->
+    <div class="stage">
+      <div class="screen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
+      <div class="mid">
+        <button id="transBtn" class="trans" title="Put the Preview scene on air (Live)">Transition</button>
+        <p class="note" id="hint">Pick a scene, then press Transition to put it on air.</p>
+      </div>
+      <div class="screen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
+    </div>
+    <!-- the Instagram (9:16) picture, edited the same way as the normal one, but as its own tab rather than a
+         third picture squeezed in beside the other two -->
     <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Instagram <span>9:16</span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
@@ -920,6 +940,14 @@ const outSize = (h) => (SH > SW ? [h, outW(h)] : SH === SW ? [h, h] : [outW(h), 
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d'), ev = $('#ev'), ectx = ev.getContext('2d');
 const tv = $('#tv'), tgctx = tv.getContext('2d'), tallPanel = $('#tallPanel');
+const stageCol = $('#stageCol'), stageTabs = $('#stageTabs');
+// switches the picture area between the normal (Preview/Live) pair and the Instagram picture
+function setStageTab(name) {
+  stageCol.classList.toggle('tab-insta', name === 'insta');
+  stageTabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  try { fitStage(); } catch {}
+}
+stageTabs.querySelectorAll('button').forEach((b) => (b.onclick = () => setStageTab(b.dataset.tab)));
 // the scene collection's shape: wide (16:9), tall (9:16) or square (1:1)
 let collNames = [];
 let collSeen = '';
@@ -1667,14 +1695,14 @@ setFps(30);
 // The Program picture is small while nothing is sent (saves the computer's work) and full size while sending.
 let mvBig = false; // the Program picture is 1080p only because the Multiview's big box needs it
 function fitStage() {
-  document.querySelectorAll('.stage .screen').forEach((sc) => {
+  document.querySelectorAll('.stage .screen, #tallPanel').forEach((sc) => {
     const c = sc.querySelector('canvas.v'); if (!c || !sc.clientWidth || !c.width) return;
     const cap = sc.querySelector('.cap'), W = sc.clientWidth - 6, H = sc.clientHeight - (cap ? cap.offsetHeight + 10 : 0) - 6, ar = c.width / c.height;
     const w = Math.max(60, Math.floor(Math.min(W, H * ar))), key = w + ':' + ar.toFixed(3);
     if (c.dataset.fit === key) return; c.dataset.fit = key; c.style.width = w + 'px'; c.style.height = Math.floor(w / ar) + 'px';
   });
 }
-try { new ResizeObserver(fitStage).observe(document.querySelector('.stage')); } catch {}
+try { const ro = new ResizeObserver(fitStage); ro.observe(document.querySelector('.stage')); ro.observe(tallPanel); } catch {}
 setInterval(fitStage, 700);
 function setProgramSize(w, h) { mvBig = false; if (cv.width === w && cv.height === h) return; cv.width = w; cv.height = h; PW = w; PH = h; }
 
@@ -2248,6 +2276,7 @@ $('#pColl').onclick = async (e) => {
 let studioMode = false; try { studioMode = localStorage.getItem('ms_studiomode') === '1'; } catch {}
 function applyMode() {
   document.body.classList.toggle('single', !studioMode);
+  if (!studioMode) setStageTab('wide'); // only the live picture shows with Studio Mode off - drop any Instagram-tab pick
   const b = $('#modeBtn'); b.setAttribute('aria-pressed', String(studioMode)); b.classList.toggle('on', studioMode); b.textContent = 'Studio mode: ' + (studioMode ? 'On' : 'Off');
 }
 $('#modeBtn').onclick = () => {
@@ -4013,7 +4042,12 @@ setInterval(() => {
 // A smaller version of the move/resize above: position and size only (no crop, no rotation, no font-size-by-corner),
 // writing to the item's own "tall" box (l.tall) instead of its normal one, so the normal picture is never touched by it.
 async function checkTall() {
-  try { const list = (await fetch('/api/state').then((r) => r.json())).destinations || []; tallPanel.hidden = !list.some((d) => d.enabled !== false && d.tall); } catch {}
+  try {
+    const list = (await fetch('/api/state').then((r) => r.json())).destinations || [];
+    const on = list.some((d) => d.enabled !== false && d.tall);
+    tallPanel.hidden = stageTabs.hidden = !on;
+    if (!on) setStageTab('wide'); // no destination needs it any more - don't leave the view stuck on a tab that's gone
+  } catch {}
 }
 checkTall(); setInterval(checkTall, 4000);
 function tallGeom() {
