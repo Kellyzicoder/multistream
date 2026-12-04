@@ -4290,6 +4290,11 @@ $('#setBtn').onclick = () => openSettingsAny(); $('#navSet').onclick = () => ope
     if (applying || box.hidden || !tracked(e.target)) return;
     e.stopImmediatePropagation(); // the app doesn't see it yet
     if (!pend.has(e.target)) pend.set(e.target, { v: e.type === 'change' ? null : val(e.target), seen: true }); else pend.get(e.target).seen = true;
+    // a ready-made video size fills in its numbers at once (so you see what you're about to apply), still waiting for Apply
+    if (e.target.id === 'outQ' && e.target.value !== 'custom') {
+      const [h, f, k] = e.target.value.split('-');
+      [['#outH', h], ['#outFps', f], ['#outKbps', k]].forEach(([id, v]) => { const el = $(id); if (!el || v == null) return; if (!pend.has(el)) pend.set(el, { v: el.value, seen: true }); else pend.get(el).seen = true; el.value = v; });
+    }
     dirty();
   }, true));
   // theme and main colour: show which is picked, but only use it on Apply
@@ -4302,7 +4307,13 @@ $('#setBtn').onclick = () => openSettingsAny(); $('#navSet').onclick = () => ope
   function apply() {
     applying = true;
     try {
-      pend.forEach((x, el) => { if (x.seen) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } });
+      // what you set in each box, kept now: using one change can rewrite another box (a ready-made size fills in its
+      // numbers), so each box gets back exactly what you put in it just before its own change is used
+      const want = new Map([...pend].filter(([, x]) => x.seen).map(([el]) => [el, val(el)]));
+      want.forEach((v, el) => {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = v; else el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
       looks.forEach((b) => b.click());
     } finally { applying = false; }
     pend.clear(); looks.length = 0; dirty();
