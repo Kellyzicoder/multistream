@@ -40,6 +40,7 @@ if (location.protocol === 'app:') contextBridge.exposeInMainWorld('msNative', {
   onEngine: (cb) => { ipcRenderer.on('ms-engine', (e, st) => cb(st)); },
   engineTrans: (t) => ipcRenderer.invoke('ms-engine-trans', t),
   copyText: (t) => ipcRenderer.invoke('ms-copy', t),
+  setAppIcon: (png) => ipcRenderer.invoke('ms-set-icon', String(png || '')),
   engineSend: (o) => ipcRenderer.invoke('ms-engine-send', o),
   engineUnsend: () => ipcRenderer.invoke('ms-engine-unsend'),
   engineSendState: () => ipcRenderer.invoke('ms-engine-sendstate'),
