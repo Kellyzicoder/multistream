@@ -100,6 +100,21 @@
   /* the portrait picture glows red like the Live one while what it shows is the scene on air */
   .tallscreen.onair canvas.v { border-width:3px; border-color:#ff4d5a !important; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
   .tallscreen .cap .tair { color:var(--muted); }
+  /* ---------- a calmer Production ---------- */
+  /* the Sources panel is gone: a scene opens like a folder and its sources show inside it */
+  .dock.gone { display:none !important; }
+  #scenes .scn .chev { width:14px; flex:none; margin:0 6px 0 -4px; display:grid; place-items:center; opacity:.7; transition:transform .15s; }
+  #scenes .scn .chev svg { width:12px; height:12px; }
+  #scenes .scn.open .chev { transform:rotate(90deg); }
+  #scenes .fold { margin:2px 8px 8px 22px; padding-left:8px; border-left:1px solid var(--gl-line, var(--line)); }
+  #scenes .fold #layers { padding:0; } #scenes .fold #layers .lyr { margin:2px 0; padding:5px 6px 5px 8px; font-size:13px; }
+  #scenes .fold .fadd { display:flex; align-items:center; gap:6px; width:100%; margin:2px 0 0; padding:6px 8px; border:0; border-radius:8px; background:transparent; color:var(--muted); font:inherit; font-size:12.5px; cursor:pointer; text-align:left; }
+  #scenes .fold .fadd:hover { background:rgba(255,255,255,.06); color:var(--text); }
+  /* the source bar: only while a source is picked, floating over the bottom of the picture panel */
+  .stageCol { position:relative; }
+  .stageCol > .srcbar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; margin:0; max-width:calc(100% - 28px); box-shadow:var(--gl-sh); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); }
+  /* the mixer's extra buttons live in one ⋯ menu */
+  .mxh .mxmore { font-size:16px; line-height:1; letter-spacing:1px; padding:0 8px; }
   .stage { flex:1; min-height:0; display:flex; align-items:center; gap:10px; padding:10px; }
   .screen { flex:1; min-width:0; display:flex; flex-direction:column; height:100%; justify-content:center; }
   .screen .cap { text-align:center; font-size:12px; color:var(--muted); margin-bottom:4px; }
@@ -739,7 +754,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <button type="button" id="navSet" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </aside>
 <div class="obs">
-  <header class="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection"></button></header>
+  <header class="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
   <div class="stageCol" id="stageCol">
@@ -760,10 +775,10 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
     <!-- the Instagram (9:16) picture, edited the same way as the normal one, but as its own tab rather than a
          third picture squeezed in beside the other two -->
     <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Portrait <span id="tallName"></span> <b class="livetag" id="tallLive" hidden>● LIVE</b> <span class="tair" id="tallAir"></span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
+    <!-- what you can do with the source you picked: only there while a source is picked, floating over the bottom of the picture panel -->
+    <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
-  <!-- the source bar under the picture, like OBS: what you can do with the source you picked -->
-  <div class="srcbar" id="srcBar" aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button></div>
   <div class="split h" id="splitB" title="Drag to make the bottom panels taller or shorter"></div>
 
   <!-- docks along the bottom, like OBS -->
@@ -772,14 +787,14 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
       <div class="list" id="scenes"></div>
       <div class="tb" hidden><button id="delScene" title="Remove scene">Remove</button></div>
     </section>
-    <section class="dock"><h2>Sources<button type="button" class="hb2" id="srcCog" title="Source settings" aria-label="Source settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="hb2" id="addBtn" title="Add source" aria-label="Add source">+</button></h2>
+    <section class="dock gone" aria-hidden="true"><h2>Sources<button type="button" class="hb2" id="srcCog" title="Source settings" aria-label="Source settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="hb2" id="addBtn" title="Add source" aria-label="Add source">+</button></h2>
       <div class="list" id="layers"></div>
       <div class="tb" hidden>
         <div class="menu"><div class="pop pop-up" id="addPop" hidden><button class="mi" data-add="camera">Video Capture Device<small>A webcam, ATEM Mini or capture card</small></button><button class="mi" data-add="image">Picture<small>A photo or poster</small></button><button class="mi" data-add="video">Video<small>A video file</small></button><button class="mi" data-add="text">Text<small>Words on screen</small></button><button class="mi" data-add="lower">Name bar<small>A name and title at the bottom</small></button><button class="mi" data-add="timer">Countdown<small>"Starting in 10:00"</small></button><button class="mi" data-add="clock">Clock<small>The time now</small></button><button class="mi" data-add="screen">Screen<small>Show a whole computer screen</small></button><button class="mi" data-add="window">Window<small>One program, like lyrics or slides</small></button><button class="mi" data-add="duo">Speaker + screen<small>A camera and a screen side by side</small></button><button class="mi" data-add="browser">Web page<small>A website, like lyrics</small></button><button class="mi" data-add="ipcam">Phone camera<small>A phone camera app on the Wi-Fi</small></button><button class="mi" data-add="color">Colour<small>A plain background</small></button></div></div>
         <button id="srcDel" title="Remove source">Remove</button>
       </div>
     </section>
-    <section class="dock wide"><h2 class="mxh">Audio Mixer<span class="mxl" role="group" aria-label="Meter layout"><button type="button" data-mxl="h" title="Side to side" aria-label="Side to side meters"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" data-mxl="v" title="Up and down" aria-label="Up and down meters"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 20V4M16 20V9"/></svg></button></span><button id="advAudio" type="button" class="hb2 wide" title="Volume, mono, balance, sync offset and monitoring for every sound input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/></svg>Advanced</button><button id="trOpen" type="button" class="hb2 wide" title="How the picture changes when you press Transition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/></svg>Transitions</button></h2>
+    <section class="dock wide"><h2 class="mxh">Audio Mixer<span class="mxl" role="group" aria-label="Meter layout"><button type="button" data-mxl="h" title="Side to side" aria-label="Side to side meters"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" data-mxl="v" title="Up and down" aria-label="Up and down meters"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 20V4M16 20V9"/></svg></button></span><button id="mxMore" type="button" class="hb2 mxmore" title="More audio options" aria-label="More audio options" aria-haspopup="menu">⋯</button><button id="advAudio" type="button" class="hb2 wide" hidden title="Volume, mono, balance, sync offset and monitoring for every sound input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/></svg>Advanced</button><button id="trOpen" type="button" class="hb2 wide" hidden title="How the picture changes when you press Transition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/></svg>Transitions</button></h2>
       <div class="list" id="audio"></div>
       <div class="tb" hidden><div class="menu"><button id="addAudio" title="Add sound input">Add</button><div class="pop pop-up" id="audPop" hidden><button class="mi" data-addaudio="mic">Sound input<small>A microphone, mixer or the ATEM</small></button><button class="mi" data-addaudio="desktop" id="desktopAudioItem" hidden>Computer sound<small>What this PC plays (Windows)</small></button></div></div><span class="note" id="audNote"></span></div>
     </section>
@@ -1804,6 +1819,13 @@ const isHeard = (a) => a.monitor === 'only' || a.monitor === 'both';
 // The choice only matters when a video with sound is in the Production: with only sound inputs (like one sound desk), you
 // always hear the whole stream, and the choice is not shown.
 $('#trOpen').onclick = (e) => { e.stopPropagation(); document.body.classList.toggle('tr-open'); };
+// the Audio Mixer's ⋯ menu: the things used now and then (Advanced audio, Transitions), out of the way the rest of the time
+$('#mxMore').onclick = (e) => {
+  e.stopPropagation(); if (ctxMenu && ctxMenu.dataset.m === 'mx') { closeCtx(); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  const m = menuAt(r.right, r.bottom + 6, '', [['Advanced audio...', () => $('#advAudio').click()], ['Transitions...', () => document.body.classList.add('tr-open')]], true);
+  m.dataset.m = 'mx'; m.style.left = Math.max(4, r.right - m.getBoundingClientRect().width) + 'px';
+};
 $('#trClose').onclick = () => document.body.classList.remove('tr-open');
 document.addEventListener('pointerdown', (e) => { if (document.body.classList.contains('tr-open') && !e.target.closest('.trdock,#trOpen')) document.body.classList.remove('tr-open'); });
 const videoHasSound = () => (studio.scenes || []).some((sc) => (sc.layers || []).some((l) => l.type === 'video' && !l.muted && (l.vol == null || l.vol > 0)));
@@ -2224,15 +2246,25 @@ function dragRow(d, kind, key, onDrop) {
   d.addEventListener('dragleave', clear);
   d.addEventListener('drop', (e) => { clear(); if (!dragRowKey.startsWith(kind + ':')) return; e.preventDefault(); const from = dragRowKey.slice(kind.length + 1); dragRowKey = ''; if (from !== key) onDrop(from, below(e)); });
 }
+// Scenes work like folders: click one and it opens to show its sources under it (the same list, with all its moving,
+// hiding, locking and right-click menus); click its arrow again to fold it away.
+let foldShut = false;
+const FOLD_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
 function renderScenes() {
-  const box = $('#scenes'); box.textContent = '';
+  const box = $('#scenes'), lay = $('#layers');
+  document.querySelector('.dock.gone').appendChild(lay); // keep the sources list safe while the scenes are drawn again
+  box.textContent = '';
   if (!studio.scenes.length) box.appendChild(emptyPanel('No scenes yet', 'A scene is one picture: a camera, slides or a welcome screen.', 'Add a scene', () => $('#addScene').click()));
   studio.scenes.forEach((s) => {
-    const d = document.createElement('div'); d.className = 'scn' + (s.name === editing ? ' on' : '');
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name; d.appendChild(n);
+    const open = s.name === editing && !foldShut;
+    const d = document.createElement('div'); d.className = 'scn' + (s.name === editing ? ' on' : '') + (open ? ' open' : '');
+    d.setAttribute('aria-expanded', String(open));
+    const chev = document.createElement('span'); chev.className = 'chev'; chev.innerHTML = FOLD_SVG; chev.title = open ? 'Hide its sources' : 'Show its sources';
+    chev.onclick = (e) => { if (s.name !== editing) return; e.stopPropagation(); foldShut = !foldShut; renderScenes(); }; // the open scene's arrow folds it
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name; d.append(chev, n);
     // a red dot marks the scene that is on air (Program)
     if (s.name === studio.current) { const a = document.createElement('span'); a.className = 'dot'; a.title = 'On air'; d.appendChild(a); }
-    d.onclick = () => { editing = s.name; sel = ''; if (!studioMode && s.name !== studio.current) setCurrent(s.name); else renderAll(); };
+    d.onclick = () => { if (s.name !== editing) foldShut = false; editing = s.name; sel = ''; if (!studioMode && s.name !== studio.current) setCurrent(s.name); else renderAll(); };
     // the click before the double-click draws the list again, so find the name again
     d.ondblclick = () => renameInPlace([...document.querySelectorAll('#scenes .scn .n')].find((x) => x.textContent === s.name) || n, s.name, (v) => { if (v && v !== s.name && !studio.scenes.some((x) => x.name === v)) { if (studio.current === s.name) { studio.current = v; dirtyCurrent = true; } s.name = v; editing = v; save(); } renderAll(); });
     d.addEventListener('contextmenu', (e) => showSceneMenu(e, s));
@@ -2242,6 +2274,12 @@ function renderScenes() {
       a.splice(below ? t + 1 : t, 0, it); save(); renderAll();
     });
     box.appendChild(d);
+    if (open) {
+      const f = document.createElement('div'); f.className = 'fold'; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Sources in ' + s.name);
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'fadd'; add.textContent = '+ Add source';
+      add.onclick = (e) => { e.stopPropagation(); openAddSource(); };
+      f.append(lay, add); box.appendChild(f);
+    }
   });
 }
 // a small menu at a point or under a button (right-click on a scene, File / Edit / View / Help, Scene collection)
@@ -2275,7 +2313,8 @@ function showSceneMenu(ev, sc) {
 }
 const mbarItems = {
   settings: () => [['General', 'general'], ['Stream', 'channels'], ['Output', 'output'], ['Audio', 'audio'], ['Video', 'video'], ['Hotkeys', 'hotkeys'], ['Advanced', 'advanced']].map(([t, pane]) => [t, () => openSettingsAny(pane)]),
-  file: () => [['New scene', () => $('#addScene').click()], ['Import scenes from OBS...', () => $('#impBtn').click()], ['Export this scene collection', () => window.msColl('export')], null, ['Preview window', () => $('#projBtn').click()], ['Settings', () => $('#setBtn').click()]],
+  // the scene collections live here now (the picker on the top bar is gone): the one in use is ticked
+  file: () => { const cur = ($('#pColl b') || {}).textContent || ''; return [['New scene', () => $('#addScene').click()], ['Import scenes from OBS...', () => $('#impBtn').click()], ['Export this scene collection', () => window.msColl('export')], null].concat((collNames.length ? collNames : cur ? [cur] : []).map((n) => [n, () => { if (n !== cur) window.msColl('switch', n); }, false, n === cur]), [['New scene collection...', () => window.msColl('new')], ['Manage scene collections', () => { try { if (parent !== window && parent.showPage) { parent.showPage('coll'); return; } } catch {} window.open('/#coll'); }], null, ['Preview window', () => $('#projBtn').click()], ['Settings', () => $('#setBtn').click()]]); },
   edit: () => { const cl = curLayer(); return [['Undo', () => histGo(-1)], ['Redo', () => histGo(1)], null, ['Copy source', () => { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); }, !cl], ['Paste source', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })), !clip], ['Remove source', () => $('#srcDel').click(), !cl], null, ['Source settings', () => $('#srcCog').click(), !cl], ['Filters', () => { if (cl) openFilters(cl); }, !cl]]; },
   view: () => [['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
@@ -2679,6 +2718,7 @@ function renderLayers() {
   $('#sbName').textContent = cur ? (cur.name || ICON[cur.type] || cur.type) : 'Click a source below to change it'; $('#sbName').classList.toggle('has', Boolean(cur));
   $('#sbProps').hidden = $('#sbFilters').hidden = false; $('#sbProps').disabled = $('#sbFilters').disabled = !cur;
   $('#sbOff').hidden = !(cur && CAN_OFF.has(cur.type)); if (cur) $('#sbOff').textContent = cur.off ? 'Activate' : 'Deactivate';
+  $('#srcBar').hidden = !cur; // only while a source is picked
 }
 $('#sbProps').onclick = () => { if (curLayer()) { propsOpen = true; renderLayers(); } };
 $('#sbFilters').onclick = () => { const l = curLayer(); if (l) openFilters(l); };
@@ -4610,7 +4650,7 @@ In the Preview: drag to move, drag corners or edges to resize, <kbd>Alt</kbd>+dr
   function handles() {
     document.querySelectorAll('.rz').forEach((x) => x.remove());
     [row, side.left, side.right].forEach((cont) => {
-      const horiz = cont === row, list = [...cont.children].filter((c) => c.classList.contains('dock') && !c.classList.contains('float'));
+      const horiz = cont === row, list = [...cont.children].filter((c) => c.classList.contains('dock') && !c.classList.contains('float') && !c.classList.contains('gone'));
       list.forEach((d, i) => {
         if (i === list.length - 1) return;
         const hd = document.createElement('div'); hd.className = 'rz ' + (horiz ? 'rzx' : 'rzy'); hd.title = 'Drag to resize'; d.appendChild(hd);
