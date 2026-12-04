@@ -3360,10 +3360,31 @@ document.querySelectorAll('#setOverlay .opt button').forEach((b) => { b.onclick 
 document.querySelectorAll('#setOverlay input[type=checkbox][data-key]').forEach((i) => { i.onchange = () => changeAcc(i.dataset.key, i.checked ? 'on' : ''); });
 document.querySelectorAll('#ps2 button').forEach((b) => { b.onclick = () => changeAcc('panel', b.dataset.v); });
 $('#accReset').onclick = () => { draft = {}; applyAcc(draft); syncAcc(); if (window.setDirty) setDirty('appearance'); };
-function saveAcc() { acc = { ...draft }; try { localStorage.setItem('ms_access', JSON.stringify(acc)); } catch {} }
+// Draws the app icon (the same rounded tile as the installed one) in the main colour and hands it to the app for the
+// taskbar / dock. Only the saved colour is used, so it changes when you press Apply or OK, not while you're trying colours.
+let iconFor = '';
+function pushAppIcon(a) {
+  const col = validHex(a.accent || '') ? a.accent : SWATCHES[0];
+  if (col === iconFor || !(window.msNative && msNative.setAppIcon)) return;
+  iconFor = col;
+  try {
+    const N = 512, k = N / 1024, c = document.createElement('canvas'); c.width = c.height = N;
+    const x = c.getContext('2d');
+    const tile = new Path2D(); tile.roundRect(6 * k, 6 * k, 1012 * k, 1012 * k, 190 * k);
+    const g = x.createLinearGradient(0, 0, 0, N); g.addColorStop(0, mix(col, 10, 0.86)); g.addColorStop(1, '#090b0e');
+    x.fillStyle = g; x.fill(tile); x.lineWidth = 10 * k; x.strokeStyle = '#1e2630'; x.stroke(tile);
+    const s = 10.28 * k; // the in-app logo is drawn in a 100-wide box; this is its size on the tile
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.lineWidth = 15 * s; x.strokeStyle = col; x.shadowColor = col + '99'; x.shadowBlur = 36 * k;
+    x.beginPath(); x.moveTo(31 * s, 59 * s); x.lineTo(31 * s, 28 * s); x.lineTo(50 * s, 47 * s); x.lineTo(69 * s, 28 * s); x.lineTo(69 * s, 59 * s); x.stroke(); x.restore();
+    x.fillStyle = '#3f1d22'; x.beginPath(); x.arc(512 * k, 870 * k, 92 * k, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ff4d5a'; x.beginPath(); x.arc(512 * k, 870 * k, 55 * k, 0, Math.PI * 2); x.fill();
+    msNative.setAppIcon(c.toDataURL('image/png')).catch(() => {});
+  } catch {}
+}
+function saveAcc() { acc = { ...draft }; try { localStorage.setItem('ms_access', JSON.stringify(acc)); } catch {} pushAppIcon(acc); }
 function undoAcc() { draft = { ...acc }; applyAcc(acc); }
 if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (!$('#setOverlay').classList.contains('open')) applyAcc(acc); });
-applyAcc(acc);
+applyAcc(acc); pushAppIcon(acc);
 
 // Title and thumbnail for Livestream
 // the pop-up lives straight in the page, so nothing around it can clip or move it

@@ -292,6 +292,21 @@ handleIpc('ms-engine-preview', (e, rect) => (win && e.sender === win.webContents
 // any box on the app's own windows (the Production's Program, the Multiview): key, where it is, and what it shows
 // Copy buttons: the app's own clipboard (the page's clipboard needs a permission the app does not give)
 handleIpc('ms-copy', (e, text) => { require('electron').clipboard.writeText(String(text || '').slice(0, 10000)); return true; });
+// The app's icon in the taskbar (Windows/Linux) or dock (Mac) follows the main colour picked in Settings. The page draws
+// the icon and sends it here as a PNG. This only changes the running app: the desktop shortcut, Start menu, a pinned
+// icon while the app is closed, and the installer keep the icon the app was installed with.
+let appIcon = null;
+const putIcon = (w) => { try { if (appIcon && process.platform !== 'darwin' && w && !w.isDestroyed()) w.setIcon(appIcon); } catch {} };
+app.on('browser-window-created', (e, w) => putIcon(w)); // windows opened later (Production, Control room) get it too
+handleIpc('ms-set-icon', (e, url) => {
+  if (typeof url !== 'string' || !url.startsWith('data:image/png;base64,') || url.length > 3e6) return false;
+  const img = require('electron').nativeImage.createFromDataURL(url);
+  if (img.isEmpty()) return false;
+  appIcon = img;
+  if (process.platform === 'darwin') { try { app.dock && app.dock.setIcon(img); } catch {} }
+  else BrowserWindow.getAllWindows().forEach(putIcon);
+  return true;
+});
 handleIpc('ms-engine-display', (e, key, rect, src) => {
   const w = BrowserWindow.fromWebContents(e.sender);
   if (!w || (w !== win && w !== crWin) || !engineMod || !engine().isStarted()) return false;
