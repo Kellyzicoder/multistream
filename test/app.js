@@ -246,7 +246,11 @@ async function until(fn, ms, what) {
   ok('Settings > Video: says which encoder is used (' + await studio.textContent('#encName') + ')');
   await studio.selectOption('#outQ', '1080-30-6000');
   await studio.fill('#outKbps', '12000'); await studio.press('#outKbps', 'Tab');
+  // like any settings window: nothing changes until Apply (or OK)
+  assert.notStrictEqual(await studio.evaluate(() => OUT.kbps), 12000, 'a change waits for Apply');
+  await studio.click('#setApply');
   assert.strictEqual(await studio.evaluate(() => OUT.kbps), 12000);
+  assert.strictEqual(await studio.evaluate(() => document.getElementById('setBox').hidden), false, 'Apply keeps Settings open');
   const presets = await studio.evaluate(() => [...document.querySelectorAll('#outQ option')].map((o) => o.text));
   assert.ok(presets.some((x) => /4K/.test(x)) && presets.some((x) => /1440p/.test(x)) && presets.some((x) => /60 frames/.test(x)), 'video presets: ' + presets.join(' | '));
   assert.ok(await studio.evaluate(() => [...document.querySelectorAll('#recQ option')].some((o) => /4K/.test(o.text))), 'recording has a 4K choice');
