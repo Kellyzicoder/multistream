@@ -305,9 +305,11 @@ let studioWin = null;
 // same = true: the Production replaces the dashboard in the same window (a button in the Production goes back).
 handleIpc('ms-open-studio', (e, same) => {
   if (studioWin) { studioWin.focus(); return; }
-  if (same && win && !win.isDestroyed()) { win.webContents.setBackgroundThrottling(false); win.loadURL(HOME + '/studio.html?same=1'); return; }
+  // Like OBS, the Production window has a floor: below it the picture and docks have nowhere left to shrink
+  // into and start overlapping, so it's better to just stop shrinking there than to let it go further.
+  if (same && win && !win.isDestroyed()) { win.webContents.setBackgroundThrottling(false); win.setMinimumSize(680, 520); win.loadURL(HOME + '/studio.html?same=1'); return; }
   studioWin = new BrowserWindow({
-    width: 1400, height: 860, title: 'Multistream Production', autoHideMenuBar: false, backgroundColor: '#0f1512',
+    width: 1400, height: 860, minWidth: 680, minHeight: 520, title: 'Multistream Production', autoHideMenuBar: false, backgroundColor: '#0f1512',
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') },
   });
   studioWin.loadURL(HOME + '/studio.html');
@@ -320,6 +322,7 @@ handleIpc('ms-open-dashboard', () => {
   if (studioWin && !studioWin.isDestroyed()) { win.show(); win.focus(); return; }
   browsers.forEach((b) => b.destroy()); browsers.clear();
   win.webContents.setBackgroundThrottling(true);
+  win.setMinimumSize(900, 640); // back to the dashboard's own floor, not the Production one
   win.loadURL(HOME + '/');
   win.show(); win.focus(); // bring the Livestream page to the front
 });
