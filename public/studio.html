@@ -82,9 +82,24 @@
   /* holds the picture area: the tab row (only shown once a channel needs it), then whichever one of the normal
      (Preview/Live) and Instagram pictures the tab row has picked */
   .stageCol { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
-  .stageTabs { display:flex; gap:6px; flex:none; padding-bottom:8px; }
-  .stageTabs button { padding:6px 16px; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); }
-  .stageTabs button.on { background:var(--sel); color:var(--onsel); }
+  /* Chrome-style tabs along the top edge of the picture panel: a darker strip, with the picked tab cut out of it in
+     the panel's own colour so it joins the picture below (the picked tab's huge shadow is what darkens the strip
+     around it, rounded corners included; the strip clips it so it never spills onto the picture) */
+  .stageTabs { display:flex; align-items:flex-end; flex:none; margin:0 -22px; padding:8px 12px 0; overflow:hidden; border-radius:19px 19px 0 0; }
+  .stageTabs .stageTab { position:relative; display:flex; align-items:center; gap:8px; height:38px; min-width:0; max-width:320px; padding:0 16px; border:0; border-radius:12px 12px 0 0; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; box-shadow:none; }
+  .stageTabs .stageTab.on { color:var(--text); box-shadow:0 0 0 100vmax rgba(0,0,0,.3); }
+  .stageTabs .stageTab:not(.on):hover { color:var(--text); background:rgba(255,255,255,.05); }
+  .stageTabs .stageTab:not(.on) + .stageTab:not(.on)::before { content:""; position:absolute; left:0; top:11px; bottom:11px; width:1px; background:var(--gl-line); }
+  .stageTab svg { width:16px; height:16px; flex:none; opacity:.85; }
+  .stageTab .tch { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:11.5px; font-weight:500; color:var(--muted); }
+  .stageTab .tlive { display:none; width:8px; height:8px; flex:none; border-radius:50%; background:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.25); }
+  .stageCol.is-live .stageTab.has-ch .tlive { display:inline-block; animation:tlive 1.6s ease-in-out infinite; }
+  @keyframes tlive { 50% { opacity:.45; } }
+  @media (prefers-reduced-motion: reduce) { .stageCol.is-live .stageTab.has-ch .tlive { animation:none; } }
+  html.t-light .stageTabs .stageTab.on { box-shadow:0 0 0 100vmax rgba(0,0,0,.07); }
+  /* the portrait picture glows red like the Live one while what it shows is the scene on air */
+  .tallscreen.onair canvas.v { border-width:3px; border-color:#ff4d5a !important; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
+  .tallscreen .cap .tair { color:var(--muted); }
   .stage { flex:1; min-height:0; display:flex; align-items:center; gap:10px; padding:10px; }
   .screen { flex:1; min-width:0; display:flex; flex-direction:column; height:100%; justify-content:center; }
   .screen .cap { text-align:center; font-size:12px; color:var(--muted); margin-bottom:4px; }
@@ -296,8 +311,6 @@
   /* ---------- Studio Mode off: only the live picture ---------- */
   body.single .stage > .mid, body.single .stage > .screen + .mid + .screen { display:none; }
   body.single .stage > .screen:first-child { max-width:min(100%, calc((100vh - 360px) * 16 / 9)); margin:0 auto; }
-  body.single .stageTabs, body.single .stageCol > .tallscreen { display:none !important; }
-  body.single .stageCol.tab-insta .stage { display:flex; } /* Studio Mode has only the one picture; ignore a leftover tab pick */
   body.single #ev { border-color:var(--red); box-shadow:0 0 0 3px var(--red), 0 0 40px rgba(255,77,90,.5), 0 14px 44px rgba(0,0,0,.45); }
   /* ---------- right-click menu on the pictures ---------- */
   .ctxm { position:fixed; z-index:70; min-width:250px; max-width:340px; padding:6px; border-radius:16px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); box-shadow:var(--gl-sh), inset 0 1px 0 var(--gl-hi); }
@@ -732,9 +745,9 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <div class="stageCol" id="stageCol">
     <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
          Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
-    <div class="stageTabs" id="stageTabs" hidden>
-      <button type="button" class="stageTab on" data-tab="wide">Preview / Live</button>
-      <button type="button" class="stageTab" data-tab="insta">Instagram</button>
+    <div class="stageTabs" id="stageTabs" role="tablist" aria-label="Picture shape" hidden>
+      <button type="button" role="tab" aria-selected="true" class="stageTab on" data-tab="wide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/></svg><span>Landscape</span><small class="tch" id="tabWideCh"></small><i class="tlive" title="Live"></i></button>
+      <button type="button" role="tab" aria-selected="false" class="stageTab" data-tab="insta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/></svg><span>Portrait</span><small class="tch" id="tabTallCh"></small><i class="tlive" title="Live"></i></button>
     </div>
     <div class="stage">
       <div class="screen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
@@ -746,7 +759,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
     </div>
     <!-- the Instagram (9:16) picture, edited the same way as the normal one, but as its own tab rather than a
          third picture squeezed in beside the other two -->
-    <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Instagram <span>9:16</span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
+    <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Portrait <span id="tallName"></span> <b class="livetag" id="tallLive" hidden>● LIVE</b> <span class="tair" id="tallAir"></span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
   <!-- the source bar under the picture, like OBS: what you can do with the source you picked -->
@@ -944,7 +957,7 @@ const stageCol = $('#stageCol'), stageTabs = $('#stageTabs');
 // switches the picture area between the normal (Preview/Live) pair and the Instagram picture
 function setStageTab(name) {
   stageCol.classList.toggle('tab-insta', name === 'insta');
-  stageTabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  stageTabs.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === name); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
   try { fitStage(); } catch {}
 }
 stageTabs.querySelectorAll('button').forEach((b) => (b.onclick = () => setStageTab(b.dataset.tab)));
@@ -1564,12 +1577,19 @@ function drawScene(c, scene, k, live) {
 // ---------------- the Instagram (9:16) picture, edited alongside the normal one ----------------
 // Always this shape, whatever shape the normal (wide) picture is in.
 const TSW = 1080, TSH = 1920;
-// an item's box in the Instagram picture: where you dragged it to there, or else the same place it has in the
-// normal picture, carried over to the tall shape, so there is something sensible to start from before you touch it
+// an item's box in the portrait picture: where you dragged it to there, or else it follows the landscape picture.
+// Something that fills the whole landscape picture (a camera, a background) fills the whole portrait one too; anything
+// smaller keeps its own shape (never squashed) and its place relative to the frame - a logo in the top corner stays
+// in the top corner, a lower third stays near the bottom - so moving it in Landscape moves it here until you drag it here.
 function tallBoxOf(l) {
   if (l.tall) return [l.tall.x, l.tall.y, l.tall.w, l.tall.h];
   const b = boundsOf(l);
-  return [Math.round(b[0] / SW * TSW), Math.round(b[1] / SH * TSH), Math.round(b[2] / SW * TSW), Math.round(b[3] / SH * TSH)];
+  if (b[0] <= 1 && b[1] <= 1 && b[0] + b[2] >= SW - 1 && b[1] + b[3] >= SH - 1) return [0, 0, TSW, TSH];
+  const k = TSW / SW, w = b[2] * k, h = b[3] * k;
+  const cx = (b[0] + b[2] / 2) / SW * TSW, cy = (b[1] + b[3] / 2) / SH * TSH;
+  const x = Math.min(Math.max(cx - w / 2, Math.min(0, TSW - w)), Math.max(0, TSW - w));
+  const y = Math.min(Math.max(cy - h / 2, Math.min(0, TSH - h)), Math.max(0, TSH - h));
+  return [Math.round(x), Math.round(y), Math.round(w), Math.round(h)];
 }
 // Draws a scene into the Instagram canvas. This borrows the normal drawing code (so every kind of item, and its
 // crop/fit, looks and behaves the same) by moving each item into its tall box just for the moment, then putting
@@ -2276,7 +2296,6 @@ $('#pColl').onclick = async (e) => {
 let studioMode = false; try { studioMode = localStorage.getItem('ms_studiomode') === '1'; } catch {}
 function applyMode() {
   document.body.classList.toggle('single', !studioMode);
-  if (!studioMode) setStageTab('wide'); // only the live picture shows with Studio Mode off - drop any Instagram-tab pick
   const b = $('#modeBtn'); b.setAttribute('aria-pressed', String(studioMode)); b.classList.toggle('on', studioMode); b.textContent = 'Studio mode: ' + (studioMode ? 'On' : 'Off');
 }
 $('#modeBtn').onclick = () => {
@@ -4044,7 +4063,13 @@ setInterval(() => {
 async function checkTall() {
   try {
     const list = (await fetch('/api/state').then((r) => r.json())).destinations || [];
-    const on = list.some((d) => d.enabled !== false && d.tall);
+    const live = list.filter((d) => d.enabled !== false), tall = live.filter((d) => d.tall), wide = live.filter((d) => !d.tall);
+    const on = tall.length > 0;
+    // each tab says which channels get that shape, e.g. "YouTube · Facebook" and "Instagram · TikTok"
+    const names = (a) => a.map((d) => d.name || '').filter(Boolean).join(' · ');
+    $('#tabWideCh').textContent = names(wide); $('#tabTallCh').textContent = names(tall);
+    stageTabs.querySelector('[data-tab="wide"]').classList.toggle('has-ch', wide.length > 0);
+    stageTabs.querySelector('[data-tab="insta"]').classList.toggle('has-ch', on);
     tallPanel.hidden = stageTabs.hidden = !on;
     if (!on) setStageTab('wide'); // no destination needs it any more - don't leave the view stuck on a tab that's gone
   } catch {}
@@ -4120,8 +4145,19 @@ function drawTallSelection() {
   if (!l.locked) { tgctx.fillStyle = '#ff3b3b'; const z = 8 * css; HANDLES.forEach((h) => { const [x, y] = handlePos(b, h); tgctx.fillRect(x * k - z / 2, y * k - z / 2, z, z); }); }
   tgctx.restore();
 }
+// the live dot on the tabs, and the portrait picture's caption: which scene it shows, and whether that's on air
+let tallCapKey = '';
 setInterval(() => {
-  if (!studioShown || tallPanel.hidden) return;
+  const isLive = !!liveT0; stageCol.classList.toggle('is-live', isLive);
+  if (tallPanel.hidden) return;
+  const onAir = isLive && editing === shown, key = editing + '|' + shown + '|' + isLive;
+  if (key === tallCapKey) return; tallCapKey = key;
+  $('#tallName').textContent = editing ? '(' + editing + ')' : '';
+  $('#tallLive').hidden = !onAir; tallPanel.classList.toggle('onair', onAir);
+  $('#tallAir').textContent = isLive && !onAir && shown ? '· on air now: ' + shown : '';
+}, 250);
+setInterval(() => {
+  if (!studioShown || tallPanel.hidden || !stageCol.classList.contains('tab-insta')) return; // only draw it while its tab is open
   drawTallScene(tgctx, byName(editing), tv.width / TSW, false);
   drawTallSelection();
 }, 50);
