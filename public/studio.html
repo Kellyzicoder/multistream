@@ -157,7 +157,7 @@
   .status span#liveClock.on, .status span#recClock.on { color:var(--red); font-weight:600; }
   .pop-up { position:absolute; left:0; bottom:calc(100% + 4px); top:auto; width:260px; max-height:60vh; overflow:auto; }
   .modal { position:fixed; inset:0; background:#0008; display:flex; align-items:center; justify-content:center; z-index:60; }
-  .dlg { width:min(560px, 92vw); max-height:86vh; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 20px 50px #000a; }
+  .dlg { width:min(560px, 92vw); max-height:92vh; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 20px 50px #000a; }
   .dlg-h { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--head); border-bottom:1px solid var(--line); }
   .dlg-h button { background:none; border:0; font-size:18px; padding:0 6px; }
   .dlg-b { padding:12px; overflow:auto; }
@@ -176,7 +176,7 @@
   .dlg-b h3 { margin:14px 0 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .dlg-b h3:first-child { margin-top:0; }
   #ev { touch-action:none; }
-  .dlg.big { width:min(880px, 96vw); height:min(620px, 90vh); max-height:90vh; }
+  .dlg.big { width:min(1000px, 96vw); height:min(860px, 92vh); max-height:92vh; }
   .sbody { flex:1; min-height:0; display:flex; }
   .snavs { width:150px; flex:none; display:flex; flex-direction:column; gap:2px; padding:8px; border-right:1px solid var(--line); background:var(--card); }
   .snavs button { text-align:left; background:transparent; border-color:transparent; padding:8px 10px; }
@@ -219,6 +219,7 @@
   .tb { border-radius:0 0 var(--r) var(--r); border:0; border-top:1px solid var(--gl-line); background:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
   .snavs { background:transparent; border-right:1px solid var(--gl-line); }
   .dlg-f { border-top:1px solid var(--gl-line); }
+  .dlg-f.sfoot { gap:8px; } .dlg-f.sfoot button:disabled { opacity:.45; cursor:default; }
   .modal { background:rgba(4,8,10,.42); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
   html.t-light .modal { background:rgba(200,215,210,.4); }
   button, select, input, textarea { border-radius:12px; background:var(--gl2); border:1px solid var(--gl-line); box-shadow:inset 0 1px 0 var(--gl-hi); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:background .15s, border-color .15s, transform .08s; }
@@ -420,7 +421,7 @@
   .ctxi:disabled { opacity:.4; cursor:default; } .ctxi:disabled:hover { background:transparent; color:inherit; }
   .addsrc { width:min(880px, 94vw) !important; }
   .as-b { display:flex; gap:16px; min-height:360px; }
-  .as-list { width:230px; flex:none; display:flex; flex-direction:column; gap:2px; overflow:auto; max-height:62vh; padding-right:6px; border-right:1px solid var(--gl-line); }
+  .as-list { width:230px; flex:none; display:flex; flex-direction:column; gap:2px; overflow:auto; max-height:76vh; padding-right:6px; border-right:1px solid var(--gl-line); }
   .as-list button { display:flex; align-items:center; gap:10px; text-align:left; padding:8px 10px; border-radius:10px; background:transparent; border:0; box-shadow:none; font-size:13px; }
   .as-list button svg { width:18px; height:18px; flex:none; }
   .as-list button:hover { background:var(--gl2); }
@@ -430,12 +431,12 @@
   .as-head b { font-size:16px; } .as-head small { display:block; color:var(--muted); margin-top:2px; }
   .as-name { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); } .as-name input { font-size:14px; }
   .as-sub { margin:4px 0 0; font-size:12px; color:var(--muted); }
-  .as-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:8px; max-height:34vh; overflow:auto; }
+  .as-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:8px; max-height:52vh; overflow:auto; }
   .as-grid button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px; border-radius:12px; }
   .as-grid button svg { width:26px; height:26px; } .as-grid button span { font-size:12px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .as-vis { margin-right:auto; }
   /* a real thumbnail of each screen, so it is easy to see which one is which before picking it */
-  .as-scr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px; max-height:40vh; overflow:auto; }
+  .as-scr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px; max-height:56vh; overflow:auto; }
   .as-scr { display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:12px; background:rgba(255,255,255,.04); border:2px solid transparent; }
   .as-scr:hover { border-color:rgba(59,108,255,.4); }
   .as-scr.on { border-color:var(--sel); background:rgba(59,108,255,.14); }
@@ -466,7 +467,7 @@
   .pf-pic i { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:linear-gradient(135deg,#3b6cff,#22c55e); }
   .pf-cover i { width:107px; height:60px; } .pf-fit i, .pf-blur i { width:34px; height:19px; } .pf-blur { background:linear-gradient(135deg,#2b3f8f,#1a6b46); filter:saturate(.8); }
   .as-g { padding:12px 10px 4px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); } .as-g:first-child { padding-top:2px; }
-  .as-r { max-height:66vh; overflow:auto; padding-right:6px; }
+  .as-r { max-height:78vh; overflow:auto; padding-right:6px; }
   .as-pvw { position:relative; } .as-pv { display:block; height:200px; width:auto; max-width:100%; aspect-ratio:16/9; margin:0 auto; border-radius:12px; border:1px solid var(--gl-line); background:#05070f; }
   .as-pvl { position:absolute; left:10px; top:8px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.7); }
   .as-set .f { margin:0 0 8px; }
@@ -594,7 +595,7 @@ html.a-calm body { background:var(--bg) !important; }
   html.t-light .dlg.pfit2 { background:var(--card); border-color:var(--line); }
   .pfit2 .pf-card, .pfit2 .pf-card.on { font-weight:400 !important; } .pfit2 .pf-card b { font-weight:700; }
   /* ---------- Add a source, as in the design ---------- */
-  .dlg.addsrc2 { width:min(1060px, 96vw) !important; height:min(720px, 94vh) !important; max-height:none; display:flex; flex-direction:row; padding:0; border-radius:26px; overflow:hidden; background:rgba(20,26,54,.97); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  .dlg.addsrc2 { width:min(1120px, 96vw) !important; height:min(860px, 94vh) !important; max-height:none; display:flex; flex-direction:row; padding:0; border-radius:26px; overflow:hidden; background:rgba(20,26,54,.97); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); }
   .addsrc2 .as-l { width:314px; flex:none; display:flex; flex-direction:column; padding:22px 12px 16px; border-right:1px solid rgba(255,255,255,.1); min-height:0; }
   .addsrc2 .as-l h2 { margin:0 12px 10px; font-size:18px; font-weight:700; text-transform:none; letter-spacing:0; }
   .addsrc2 .as-list { width:auto; border:0; padding:0; max-height:none; overflow:auto; flex:1; gap:1px; }
@@ -930,7 +931,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
         </section>
       </div>
     </div>
-    <div class="dlg-f"><button id="setOk">OK</button></div></div>
+    <div class="dlg-f sfoot"><button type="button" id="setCancel">Cancel</button><button type="button" id="setApply" disabled>Apply</button><button type="button" class="on" id="setOk">OK</button></div></div>
 </div>
 <input type="file" id="file" hidden>
 <script>
@@ -2053,7 +2054,7 @@ function openAdvancedAudio() {
   requestAnimationFrame(tick);
   const close = () => { alive = false; m.remove(); document.removeEventListener('keydown', esc); renderAudio(); }; const esc = (e) => { if (e.key === 'Escape') cancel(); };
   const cancel = () => { studio.audio = JSON.parse(before); syncAudio(); gateAudio(); close(); };
-  dlg.querySelector('.aa-c').onclick = cancel; dlg.querySelector('.aa-ok').onclick = () => { save(); close(); }; m.onclick = (e) => { if (e.target === m) cancel(); }; document.addEventListener('keydown', esc);
+  dlg.querySelector('.aa-c').onclick = cancel; dlg.querySelector('.aa-ok').onclick = () => { save(); close(); }; document.addEventListener('keydown', esc);
   document.body.appendChild(m);
 }
 // the mixer can show meters side to side (default) or up and down, like OBS
@@ -2755,7 +2756,6 @@ function ssTick() {
 $('#propsClose').onclick = closeProps; $('#propsOk').onclick = closeProps;
 $('#ssCancel').onclick = () => { const l = curLayer(); if (l && ssSnap && ssId === l.id) { const o = JSON.parse(ssSnap); Object.keys(l).forEach((k) => { delete l[k]; }); Object.assign(l, o); save(); } closeProps(); renderLayers(); };
 $('#ssReset').onclick = () => { const l = curLayer(); if (!l) return; const n = newLayer(l.type); ['id', 'name', 'x', 'y', 'w', 'h', 'visible', 'locked', 'file', 'url', 'device', 'label', 'display', 'winName'].forEach((k) => { if (l[k] !== undefined) n[k] = l[k]; }); Object.keys(l).forEach((k) => { delete l[k]; }); Object.assign(l, n); save(); renderLayers(); };
-$('#propsBox').addEventListener('mousedown', (e) => { if (e.target === $('#propsBox')) closeProps(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && propsOpen) closeProps(); });
 function selLayer() { const s = byName(editing); return s && s.layers.findIndex((x) => x.id === sel); }
 $('#srcCog').onclick = () => { if (!sel || !curLayer()) { flash('Pick a source first, then press the settings button.', false); return; } propsOpen = true; renderLayers(); };
@@ -3149,7 +3149,7 @@ function filterWindow(o) {
   const esc = (e) => { if (e.key === 'Escape') { if (d.querySelector('.menu2')) menuOff(); else cancel(); } };
   const cancel = () => { o.cancel(); close(); };
   d.querySelector('.fl-c').onclick = cancel; d.querySelector('.fl-ok').onclick = () => { o.ok(); close(); };
-  m.onclick = (e) => { if (e.target === m) cancel(); }; document.addEventListener('keydown', esc); document.addEventListener('pointerdown', away, true);
+  document.addEventListener('keydown', esc); document.addEventListener('pointerdown', away, true);
   d.querySelector('.as-rs').onclick = () => { o.reset(); cur = null; draw(); };
   const title = (k) => (o.defs.find((x) => x[0] === k) || [])[1] || '';
   function draw() {
@@ -4273,9 +4273,54 @@ function openSettings(pane) {
 function closeSettings() { $('#setBox').hidden = true; clearInterval(chanT); chanT = 0; }
 const SP_MAP = { general: 'general', channels: 'stream', video: 'video', output: 'recording', audio: 'audio', hotkeys: 'hotkeys', advanced: 'advanced' };
 const openSettingsAny = (pane) => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings(SP_MAP[pane] || 'general'); return; } } catch {} openSettings(pane); };
-$('#setBtn').onclick = () => openSettingsAny(); $('#navSet').onclick = () => openSettingsAny(); $('#setClose').onclick = closeSettings; $('#setOk').onclick = closeSettings;
-$('#setBox').addEventListener('mousedown', (e) => { if (e.target === $('#setBox')) closeSettings(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#setBox').hidden) closeSettings(); });
+$('#setBtn').onclick = () => openSettingsAny(); $('#navSet').onclick = () => openSettingsAny();
+// This Settings window works like a normal one: a change waits until you press Apply (stays open) or OK (closes).
+// Cancel, the x and Esc close it and drop anything not applied yet. Clicking outside it does nothing.
+// (The buttons that do something straight away - Add channel, Import, Reset - still do, like in any app.)
+(function () {
+  const box = $('#setBox'); let applying = false;
+  const pend = new Map(); // a changed box -> its value before you changed it
+  const looks = []; // theme / colour buttons pressed, waiting for Apply
+  const tracked = (t) => t && t.matches && t.matches('input,select,textarea') && !t.closest('[data-sp="channels"],[data-sp="hotkeys"]');
+  const val = (t) => (t.type === 'checkbox' || t.type === 'radio' ? t.checked : t.value);
+  const remember = (e) => { const t = e.target; if (!box.hidden && tracked(t) && !pend.has(t)) pend.set(t, { v: val(t), seen: false }); };
+  const dirty = () => { $('#setApply').disabled = ![...pend.values()].some((x) => x.seen) && !looks.length; };
+  box.addEventListener('focusin', remember, true); box.addEventListener('pointerdown', remember, true);
+  ['input', 'change'].forEach((ev) => box.addEventListener(ev, (e) => {
+    if (applying || box.hidden || !tracked(e.target)) return;
+    e.stopImmediatePropagation(); // the app doesn't see it yet
+    if (!pend.has(e.target)) pend.set(e.target, { v: e.type === 'change' ? null : val(e.target), seen: true }); else pend.get(e.target).seen = true;
+    dirty();
+  }, true));
+  // theme and main colour: show which is picked, but only use it on Apply
+  box.addEventListener('click', (e) => {
+    const b = !applying && e.target.closest('#lookTheme button, #lookCols .sw'); if (!b) return;
+    e.stopImmediatePropagation(); looks.push(b);
+    b.parentElement.querySelectorAll(b.matches('.sw') ? '.sw' : 'button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dirty();
+  }, true);
+  function apply() {
+    applying = true;
+    try {
+      pend.forEach((x, el) => { if (x.seen) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } });
+      looks.forEach((b) => b.click());
+    } finally { applying = false; }
+    pend.clear(); looks.length = 0; dirty();
+  }
+  function drop() {
+    pend.forEach((x, el) => { if (x.v === null) return; if (el.type === 'checkbox' || el.type === 'radio') el.checked = x.v; else el.value = x.v; });
+    if (looks.length) { // put the theme / colour buttons back to what is really in use
+      let a = {}; try { a = JSON.parse(localStorage.getItem('ms_access') || '{}') || {}; } catch {}
+      document.querySelectorAll('#lookTheme button').forEach((x) => x.setAttribute('aria-pressed', String((a.theme || 'dark') === x.dataset.v)));
+      const cur = String(a.accent || '#3b6cff').toLowerCase(); document.querySelectorAll('#lookCols .sw').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === cur)));
+    }
+    pend.clear(); looks.length = 0; dirty();
+  }
+  $('#setApply').onclick = apply;
+  $('#setOk').onclick = () => { apply(); closeSettings(); };
+  $('#setCancel').onclick = $('#setClose').onclick = () => { drop(); closeSettings(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { drop(); closeSettings(); } });
+})();
 // ----- options (saved on this computer) -----
 let snapOn = true, askStop = false;
 try { snapOn = localStorage.getItem('ms_snap') !== '0'; askStop = localStorage.getItem('ms_askstop') === '1'; } catch {}

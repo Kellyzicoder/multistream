@@ -79,7 +79,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .tp.sy { background:linear-gradient(90deg,#f4f6f5 50%,#0c110e 50%); } .tp.sy i.a { left:32%; right:8%; top:12px; height:6px; background:#8a948f; } .tp.sy i.b { left:32%; right:8%; top:26px; bottom:8px; background:rgba(128,128,128,.35); }
 
   /* ---------- settings window (sidebar + grouped options) ---------- */
-  .swin { width:min(900px,100%); height:min(640px,calc(100vh - 40px)); display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 30px 90px rgba(0,0,0,.55); overflow:hidden; }
+  .swin { width:min(1000px,100%); height:min(860px,calc(100vh - 40px)); display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 30px 90px rgba(0,0,0,.55); overflow:hidden; }
   .swin-h { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--rule); font-size:14px; font-weight:600; }
   .swin-x { border:0; background:transparent; color:var(--muted); font-size:20px; line-height:1; padding:4px 8px; border-radius:8px; }
   .swin-x:hover { background:var(--btn); color:var(--text); }
@@ -175,7 +175,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .as-seg { display:flex; gap:10px; } .as-seg > div { flex:1; display:flex; flex-direction:column; gap:8px; min-width:0; } .as-seg i { display:block; height:5px; border-radius:3px; background:rgba(255,255,255,.18); } .as-seg i.done { background:#4ade80; }
   .as-seg span { font-size:12px; color:#8a93ad; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .as-seg .cur span { color:var(--text); font-weight:600; }
   .pop2 { position:fixed; inset:0; z-index:80; background:rgba(5,7,16,.72); display:grid; place-items:center; padding-left:var(--navw); box-sizing:border-box; animation:xpIn .2s ease-out; }
-  .pop2 > [role=dialog] { width:min(980px, calc(100vw - var(--navw) - 40px)); height:min(640px, calc(100vh - 40px)); display:flex; border-radius:26px; overflow:hidden; background:rgba(20,26,54,.97); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); color:var(--text); }
+  .pop2 > [role=dialog] { width:min(1080px, calc(100vw - var(--navw) - 40px)); height:min(860px, calc(100vh - 40px)); display:flex; border-radius:26px; overflow:hidden; background:rgba(20,26,54,.97); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); color:var(--text); }
   html.t-light .pop2 > [role=dialog] { background:var(--card); border-color:var(--line); }
   .pop2 .pane, .pop2 .pane.on { flex:1; display:flex; flex-direction:column; padding:22px 26px 20px; gap:18px; min-width:0; overflow:auto; }
   .pop2 .hd { display:flex; align-items:center; gap:12px; } .pop2 .hd .ic2 { width:38px; height:38px; border-radius:11px; background:color-mix(in srgb, var(--blue) 16%, transparent); display:grid; place-items:center; color:#5b86ff; flex:none; } .pop2 .hd .ic2 svg { width:19px; height:19px; }
@@ -916,7 +916,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .mv-chip b { padding:1px 7px; border-radius:6px; background:rgba(255,255,255,.12); font-size:11px; }
   /* ---------- Settings (as in the design) ---------- */
   #setOverlay { background:rgba(5,7,16,.72); -webkit-backdrop-filter:none; backdrop-filter:none; padding:20px 20px 20px calc(var(--navw) + 20px); }
-  #setOverlay .set2 { width:min(1040px,100%); height:min(700px,calc(100vh - 40px)); flex-direction:row; border-radius:26px; background:rgba(20,26,54,.97); -webkit-backdrop-filter:blur(24px) saturate(140%); backdrop-filter:blur(24px) saturate(140%); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); color:#eef1f8; animation:msPop2 .4s cubic-bezier(.2,.8,.2,1) both; }
+  #setOverlay .set2 { width:min(1100px,100%); height:min(900px,calc(100vh - 40px)); flex-direction:row; border-radius:26px; background:rgba(20,26,54,.97); -webkit-backdrop-filter:blur(24px) saturate(140%); backdrop-filter:blur(24px) saturate(140%); border:1px solid rgba(255,255,255,.14); box-shadow:0 30px 80px rgba(0,0,0,.5); color:#eef1f8; animation:msPop2 .4s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes msPop2 { from { opacity:0; transform:scale(.96) translateY(10px); } to { opacity:1; transform:none; } }
   html.t-light #setOverlay .set2 { background:var(--card); color:var(--text); border-color:var(--line); }
   #setOverlay .snav { width:220px; flex:none; padding:22px 14px; border-right:1px solid rgba(255,255,255,.1); gap:2px; background:transparent; overflow:auto; }
@@ -1752,7 +1752,6 @@ $('#allOff').onclick = () => setAll(false);
 const overlay = $('#overlay');
 $('#addBtn').onclick = () => { overlay.classList.add('open'); $('#n-name').focus(); };
 $('#addCancel').onclick = () => overlay.classList.remove('open');
-overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
 $('#add').onclick = async () => {
   const name = $('#n-name').value.trim();
   if (!name) return alert('Please type a name');
@@ -1873,7 +1872,6 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   if (hint) { w.querySelector('.sub').hidden = false; w.querySelector('.sub').textContent = hint; }
   const i = w.querySelector('input'); i.value = value || '';
   const end = (v) => { w.remove(); ok(v); };
-  w.onclick = (e) => { if (e.target === w) end(null); };
   w.querySelector('.a1').onclick = () => end(null); w.querySelector('.a2').onclick = () => end(i.value);
   i.onkeydown = (e) => { if (e.key === 'Enter') end(i.value); if (e.key === 'Escape') end(null); };
   document.body.appendChild(w); i.focus(); i.select();
@@ -1940,7 +1938,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     w.querySelector('h2').textContent = vid ? 'Play a video' : 'Show scene';
     const pv = w.querySelector('.pv'), card = w.querySelector('.card2');
     const close = () => { const v = pv.querySelector('video'); if (v) v.pause(); w.remove(); };
-    w.querySelector('.x').onclick = close; w.querySelector('.c').onclick = close; w.onclick = (e) => { if (e.target === w) close(); };
+    w.querySelector('.x').onclick = close; w.querySelector('.c').onclick = close;
     w.querySelector('.o').onclick = () => { close(); done(y); };
     const row = (label, el, full) => { const r = document.createElement('div'); r.className = full ? 'rf' : 'r'; const l = document.createElement('span'); l.className = 'l'; l.textContent = label; r.append(l, el); card.appendChild(r); return r; };
     const sel = (opts, val, set) => { const s2 = document.createElement('select'); s2.className = 'i2'; opts.forEach(([v, t]) => s2.add(new Option(t, v))); s2.value = val; s2.onchange = () => set(s2.value); return s2; };
@@ -1984,7 +1982,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     const w = document.createElement('div'); w.className = 'pop2';
     w.innerHTML = '<div role="dialog" aria-label="Auto start"><div class="pane"><div class="hd"><span class="ic2">' + I.clock + '</span><h2>Auto start</h2><button type="button" class="pn" title="Click to rename the plan"></button><button type="button" class="x" aria-label="Close">' + I.x + '</button></div><div class="bd2"><div class="col"><div class="cap">What happens, in order · drag to change the order</div><div class="stl" style="display:flex;flex-direction:column;gap:8px"></div></div><div class="col"><div class="cap">When to start</div><div class="card2 w1"></div><div class="cap">If something goes wrong</div><div class="card2 w2"></div></div></div><div class="ft"><button type="button" class="b2 c">Cancel</button><button type="button" class="b2 p o">Save plan</button></div></div></div>';
     const close = () => w.remove();
-    w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.x').onclick = close; w.querySelector('.c').onclick = close;
+    w.querySelector('.x').onclick = close; w.querySelector('.c').onclick = close;
     const pn = w.querySelector('.pn'); const paintName = () => { pn.textContent = 'Plan: ' + (P.name || 'My plan'); }; paintName();
     pn.onclick = async () => { const v = await window.askText('Name of the plan', P.name || ''); if (v != null && v.trim()) { P.name = v.trim(); paintName(); } };
     const tog = (on, set) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tg' + (on ? ' on' : ''); b.onclick = () => { const v = !b.classList.contains('on'); b.classList.toggle('on', v); set(v); }; return b; };
@@ -2326,7 +2324,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     const w = document.createElement('div'); w.className = 'mdl'; const d = document.createElement('div'); d.style.width = 'min(560px, 94vw)'; w.appendChild(d);
     d.innerHTML = '<h3>Update title for all channels</h3><label>Title<input type="text" maxlength="100" class="u1"></label><label>Description<input type="text" maxlength="5000" class="u2"></label><p class="note">Changes the title on YouTube and Facebook now. Viewers see it in a moment.</p><div class="row"><span class="grow"></span><button type="button" class="btn c">Cancel</button><button type="button" class="btn pri o">Update</button></div>';
     const a = titleFor('all'); d.querySelector('.u1').value = a.title; d.querySelector('.u2').value = a.description;
-    w.onclick = (e) => { if (e.target === w) w.remove(); }; d.querySelector('.c').onclick = () => w.remove();
+    d.querySelector('.c').onclick = () => w.remove();
     d.querySelector('.o').onclick = async () => {
       const title = d.querySelector('.u1').value.trim(), description = d.querySelector('.u2').value.trim(); if (!title) return;
       const r = await api('/api/golive/title', 'POST', { title, description });
@@ -2427,7 +2425,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   function addChannel(pre) {
     let pick = pre || 'yt';
     const w = document.createElement('div'); w.className = 'mdl'; const d = document.createElement('div'); w.appendChild(d);
-    const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); };
+    const close = () => w.remove();
     function draw() {
       d.innerHTML = '<h3>Add a channel</h3><button type="button" class="x" aria-label="Close">×</button><div class="pf-grid"></div><div class="pf-box"></div>';
       d.querySelector('.x').onclick = close;
@@ -2470,7 +2468,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   // ---------- Edit a channel ----------
   function editChannel(ch) {
     const w = document.createElement('div'); w.className = 'mdl'; const d = document.createElement('div'); d.style.width = 'min(680px, 94vw)'; w.appendChild(d);
-    const close = () => w.remove(); w.onclick = (e) => { if (e.target === w) close(); };
+    const close = () => w.remove();
     const st2 = stateOf(ch, st && st.obsLive);
     d.innerHTML = '<div class="row"><div class="who">' + tileHTML(ch.c) + '<div><b></b><small></small></div></div><span class="grow"></span><button type="button" class="x" aria-label="Close" style="position:static">×</button></div><div class="f" style="display:flex;flex-direction:column;gap:14px"></div><div class="row"><button type="button" class="btn del rm">Remove channel</button><span class="grow"></span><button type="button" class="btn c">Cancel</button><button type="button" class="btn pri o">Save</button></div>';
     d.querySelector('.who b').textContent = ch.name;
@@ -3348,7 +3346,7 @@ function syncAcc() {
   document.querySelectorAll('#sws button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (cur || SWATCHES[0]))));
   document.querySelectorAll('#ps2 button').forEach((b) => { b.setAttribute('aria-pressed', String((d.panel || '') === b.dataset.v)); b.classList.toggle('used', (acc.panel || '') === b.dataset.v); });
 }
-function changeAcc(k, v) { draft[k] = v; applyAcc(draft); syncAcc(); if (window.setDirty) setDirty('appearance'); }
+function changeAcc(k, v) { draft[k] = v; syncAcc(); if (window.setDirty) setDirty('appearance'); } // the look changes on Apply or OK, not before
 SWATCHES.forEach((c) => {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.v = c; b.style.background = c; b.setAttribute('aria-label', SW_NAMES[SWATCHES.indexOf(c)]);
@@ -3359,7 +3357,7 @@ document.querySelectorAll('#themes button').forEach((b) => { b.onclick = () => c
 document.querySelectorAll('#setOverlay .opt button').forEach((b) => { b.onclick = () => changeAcc(b.parentElement.dataset.key, b.dataset.v); });
 document.querySelectorAll('#setOverlay input[type=checkbox][data-key]').forEach((i) => { i.onchange = () => changeAcc(i.dataset.key, i.checked ? 'on' : ''); });
 document.querySelectorAll('#ps2 button').forEach((b) => { b.onclick = () => changeAcc('panel', b.dataset.v); });
-$('#accReset').onclick = () => { draft = {}; applyAcc(draft); syncAcc(); if (window.setDirty) setDirty('appearance'); };
+$('#accReset').onclick = () => { draft = {}; syncAcc(); if (window.setDirty) setDirty('appearance'); };
 function saveAcc() { acc = { ...draft }; try { localStorage.setItem('ms_access', JSON.stringify(acc)); } catch {} }
 function undoAcc() { draft = { ...acc }; applyAcc(acc); }
 if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (!$('#setOverlay').classList.contains('open')) applyAcc(acc); });
@@ -3685,7 +3683,7 @@ if ($('#s2Svc')) {
 const setOverlay = $('#setOverlay');
 const paneLoaders = { stream: () => { loadYt(); loadFb(); }, system: loadSys, hotkeys: () => hkLoad() };
 ['general', 'output', 'audio', 'video', 'advanced'].forEach((k) => { paneLoaders[k] = () => mirrorLoad(k); });
-const paneSavers = { appearance: async () => { saveAcc(); syncAcc(); return true; }, stream: saveFb, studio: mirrorSave, hotkeys: hkSave };
+const paneSavers = { appearance: async () => { saveAcc(); applyAcc(acc); syncAcc(); return true; }, stream: saveFb, studio: mirrorSave, hotkeys: hkSave };
 const paneOrder = ['appearance', 'stream', 'studio', 'hotkeys'];
 // Production settings (General, Recording, Audio, Video, Advanced): the boxes here work the same boxes in the Production running in this window
 const stuWin = () => { try { const w = window.msStudioWin && window.msStudioWin(); return w && w.document && w.document.getElementById('outQ') ? w : null; } catch { return null; } };
