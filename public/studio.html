@@ -722,6 +722,32 @@ html.a-calm body { background:var(--bg) !important; }
   #modeBtn.on { background:color-mix(in srgb, var(--sel) 22%, transparent) !important; color:var(--text) !important; font-weight:600 !important; box-shadow:inset 0 0 0 1px var(--sel) !important; }
   .ptitle { font-size:22px !important; }
   .advd { margin-top:14px; } .advd > summary { cursor:pointer; font-size:13px; color:var(--muted); padding:6px 0; }
+  .homeb { width:38px; height:36px; display:grid; place-items:center; flex:none; padding:0 !important; border-radius:10px !important; }
+  .homeb[hidden] { display:none !important; }
+
+  /* new Production layout: top row, Scenes & Sources in columns, buttons in the top row */
+  .ptop { height:auto; min-height:40px; margin:2px 4px 4px; padding:0; gap:8px; align-items:center; }
+  .ptact { display:flex; align-items:center; gap:8px; } .ptact button { width:auto; white-space:nowrap; padding:7px 14px; border-radius:10px; font-size:13px; font-weight:600; }
+  .ptact #goBtn { background:#fff; color:#0b0f1e; border-color:#fff; } .ptact #goBtn:hover { background:#e9ecf5; }
+  #modeBtn { display:inline-flex; align-items:center; gap:9px; } #modeBtn::after { content:""; width:30px; height:17px; border-radius:99px; background:var(--gl2, #2a3150); box-shadow:inset 0 0 0 1px var(--gl-line); background-image:radial-gradient(circle at 8px 50%, #aab1c8 6px, transparent 6.5px); transition:background .15s; }
+  #modeBtn.on::after { background-color:#fff; background-image:radial-gradient(circle at 22px 50%, #0b0f1e 6px, transparent 6.5px); }
+  #ptop .stageTabs { position:static; display:flex; gap:2px; margin:0 0 0 6px; } #ptop .stageTabs[hidden] { display:none; }
+  .transw { display:flex; flex-direction:column; align-items:stretch; gap:4px; } .trsub { background:transparent; border:0; box-shadow:none; color:var(--muted); font-size:11px; padding:2px 4px; cursor:pointer; }
+  .trsub:hover { color:var(--text); }
+  .sscombo { flex:1.4; min-width:420px; } .sscombo h2 { display:flex; align-items:center; }
+  .ssv { margin-left:auto; display:flex; gap:2px; padding:2px; border-radius:8px; background:var(--field); } .ssv button { border:0; background:transparent; color:var(--muted); font-size:11px; padding:3px 9px; border-radius:6px; text-transform:none; letter-spacing:0; }
+  .ssv button.on { background:#fff; color:#0b0f1e; }
+  .ssbody { flex:1; min-height:0; display:flex; } .sscol { flex:1; min-width:0; display:flex; flex-direction:column; } .sscol .list { flex:1; overflow:auto; }
+  body:not(.cols) .sc2 { display:none; }
+  body.cols .sc1 { border-right:1px solid var(--gl-line); }
+  .ssh { display:flex; align-items:center; padding:6px 10px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--gl-line); } .ssh b { font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body:not(.cols) .sc1 .ssh { display:none; }
+  .plusb { width:24px; height:24px; border-radius:7px; padding:0; display:grid; place-items:center; background:#fff; color:#0b0f1e; border:0; cursor:pointer; flex:none; }
+  body.cols .scn .chev { display:none; } body.cols .scn { margin:3px 6px; }
+  body.cols .scn .dot { width:auto; height:auto; background:transparent; box-shadow:none; color:#ff4d5a; font-size:10px; font-weight:700; letter-spacing:.06em; margin-left:auto; }
+  body.cols .scn.on { background:#fff; color:#0b0f1e; }
+  body.cols #scenes .scn .chev { display:none !important; } body.cols #scenes .scn { padding-top:6px; padding-bottom:6px; min-height:0; margin:2px 6px; }
+  body.cols #layers .lyr { margin:2px 6px; padding:5px 6px 5px 10px; }
 </style>
 </head>
 <body>
@@ -756,20 +782,19 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <button type="button" id="navSet" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </aside>
 <div class="obs">
-  <header class="ptop" id="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
+  <header class="ptop" id="ptop"><button type="button" class="homeb" id="homeBtn" title="Home: all the pages" aria-label="Home" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button><div class="stageTabs" id="stageTabs" role="tablist" aria-label="Picture shape" hidden>
+      <button type="button" role="tab" aria-selected="true" class="stageTab on" data-tab="wide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/></svg><span>Landscape</span><small class="tch" id="tabWideCh"></small><i class="tlive" title="Live"></i></button>
+      <button type="button" role="tab" aria-selected="false" class="stageTab" data-tab="insta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/></svg><span>Portrait</span><small class="tch" id="tabTallCh"></small><i class="tlive" title="Live"></i></button>
+    </div><span class="grow"></span><span class="ptact" id="ptAct"><button id="modeBtn" type="button" aria-pressed="true" title="Off (simple): one live picture, a click on a scene puts it on air. On: a Preview and a Live picture with a Transition button.">Studio mode</button><button id="vcBtn" hidden>Start virtual camera</button><button id="recBtn">Start recording</button><button id="sendBtn" hidden>Start streaming</button><button id="goBtn" type="button" title="Go live on the channels that are on. Asks for a title first if there is none.">Start streaming</button></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
   <div class="stageCol" id="stageCol">
     <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
          Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
-    <div class="stageTabs" id="stageTabs" role="tablist" aria-label="Picture shape" hidden>
-      <button type="button" role="tab" aria-selected="true" class="stageTab on" data-tab="wide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/></svg><span>Landscape</span><small class="tch" id="tabWideCh"></small><i class="tlive" title="Live"></i></button>
-      <button type="button" role="tab" aria-selected="false" class="stageTab" data-tab="insta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/></svg><span>Portrait</span><small class="tch" id="tabTallCh"></small><i class="tlive" title="Live"></i></button>
-    </div>
     <div class="stage">
       <div class="screen" id="pvScreen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
       <div class="mid">
-        <button id="transBtn" class="trans" title="Put the Preview scene on air (Live)">Transition</button>
+        <div class="transw"><button id="transBtn" class="trans" title="Put the Preview scene on air (Live)">Transition</button><button type="button" id="trOpen2" class="trsub" title="Change the type and the length" aria-haspopup="dialog"><span id="trSum">Fade · 0.5 s</span> ›</button></div>
         <p class="note" id="hint">Pick a scene, then press Transition to put it on air.</p>
       </div>
       <div class="screen" id="lvScreen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
@@ -785,8 +810,8 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
 
   <!-- docks along the bottom, like OBS -->
   <div class="docks">
-    <section class="dock"><h2>Scenes<button type="button" class="hb2" id="addScene" title="Add scene" aria-label="Add scene">+</button></h2>
-      <div class="list" id="scenes"></div>
+    <section class="dock sscombo"><h2>Scenes &amp; Sources<span class="ssv" role="group" aria-label="View"><button type="button" data-ssv="list">List</button><button type="button" data-ssv="cols">Columns</button></span></h2>
+      <div class="ssbody"><div class="sscol sc1"><div class="ssh"><b>Scenes</b><button type="button" class="plusb" id="addScene" title="Add a scene" aria-label="Add a scene"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="scenes"></div></div><div class="sscol sc2"><div class="ssh"><b id="srcHd">Sources</b><button type="button" class="plusb" id="addSrc2" title="Add a source" aria-label="Add a source"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="srcCol"></div></div></div>
       <div class="tb" hidden><button id="delScene" title="Remove scene">Remove</button></div>
     </section>
     <section class="dock gone" aria-hidden="true"><h2>Sources<button type="button" class="hb2" id="srcCog" title="Source settings" aria-label="Source settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="hb2" id="addBtn" title="Add source" aria-label="Add source">+</button></h2>
@@ -806,13 +831,8 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
         <label class="lbl">Duration <span class="trms"><input id="trMs" type="number" min="50" max="5000" step="50" aria-label="Duration in milliseconds"> ms</span></label>
       </div>
     </section>
-    <section class="dock narrow"><h2>Controls</h2>
+    <section class="dock narrow gone" aria-hidden="true"><h2>Controls</h2>
       <div class="pad ctl">
-        <button id="modeBtn" type="button" aria-pressed="true" title="Off (simple): one live picture, a click on a scene puts it on air. On: a Preview and a Live picture with a Transition button.">Studio mode: On</button>
-        <button id="sendBtn" hidden>Start streaming</button>
-        <button id="goBtn" type="button" title="Go live on the channels that are on. Asks for a title first if there is none.">Start streaming</button>
-        <button id="recBtn">Start recording</button>
-        <button id="vcBtn" hidden>Start virtual camera</button>
         <button id="setBtn">Settings</button>
       </div>
     </section>
@@ -1830,6 +1850,14 @@ const isHeard = (a) => a.monitor === 'only' || a.monitor === 'both';
 // The choice only matters when a video with sound is in the Production: with only sound inputs (like one sound desk), you
 // always hear the whole stream, and the choice is not shown.
 $('#trOpen').onclick = (e) => { e.stopPropagation(); document.body.classList.toggle('tr-open'); };
+const TR_NAME = { cut: 'Cut', fade: 'Fade', slide: 'Slide', circle: 'Circle wipe', line: 'Line wipe', colour: 'Colour wipe', flow: 'Flow', stack: 'Stack', zoom: 'Zoom', dip: 'Dip' };
+function trSummary() { const t = $('#trType').value, ms = Number($('#trMs').value) || 0; $('#trSum').textContent = (TR_NAME[t] || t) + (t === 'cut' ? '' : ' · ' + (ms / 1000).toFixed(ms % 100 ? 2 : 1).replace(/\.0$/, '.0') + ' s'); }
+$('#trOpen2').onclick = (e) => {
+  e.stopPropagation(); const on = document.body.classList.toggle('tr-open');
+  if (on) { const r = $('#trOpen2').getBoundingClientRect(), c = document.querySelector('.trdock'); c.style.top = Math.max(8, r.top - c.offsetHeight - 8) + 'px'; c.style.left = Math.max(8, Math.min(innerWidth - 308, r.left + r.width / 2 - 150)) + 'px'; c.style.right = 'auto'; }
+};
+['trType', 'trMs'].forEach((id) => { $('#' + id).addEventListener('input', trSummary); $('#' + id).addEventListener('change', trSummary); });
+setTimeout(trSummary, 0); setInterval(trSummary, 1500);
 // the Audio Mixer's ⋯ menu: the things used now and then (Advanced audio, Transitions), out of the way the rest of the time
 $('#mxMore').onclick = (e) => {
   e.stopPropagation(); if (ctxMenu && ctxMenu.dataset.m === 'mx') { closeCtx(); return; }
@@ -1838,7 +1866,7 @@ $('#mxMore').onclick = (e) => {
   m.dataset.m = 'mx'; m.style.left = Math.max(4, r.right - m.getBoundingClientRect().width) + 'px';
 };
 $('#trClose').onclick = () => document.body.classList.remove('tr-open');
-document.addEventListener('pointerdown', (e) => { if (document.body.classList.contains('tr-open') && !e.target.closest('.trdock,#trOpen')) document.body.classList.remove('tr-open'); });
+document.addEventListener('pointerdown', (e) => { if (document.body.classList.contains('tr-open') && !e.target.closest('.trdock,#trOpen,#trOpen2')) document.body.classList.remove('tr-open'); });
 const videoHasSound = () => (studio.scenes || []).some((sc) => (sc.layers || []).some((l) => l.type === 'video' && !l.muted && (l.vol == null || l.vol > 0)));
 const wholeNow = () => monPref.whole || !videoHasSound();
 function applyMonitorMix() {
@@ -2261,20 +2289,28 @@ function dragRow(d, kind, key, onDrop) {
 // hiding, locking and right-click menus); click its arrow again to fold it away.
 let foldShut = false;
 const FOLD_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+let ssCols = true; try { ssCols = localStorage.getItem('ms_ssview') !== 'list'; } catch {}
+function applySsView() {
+  document.body.classList.toggle('cols', ssCols);
+  document.querySelectorAll('[data-ssv]').forEach((b) => { const on = (b.dataset.ssv === 'cols') === ssCols; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+document.querySelectorAll('[data-ssv]').forEach((b) => (b.onclick = () => { ssCols = b.dataset.ssv === 'cols'; try { localStorage.setItem('ms_ssview', ssCols ? 'cols' : 'list'); } catch {} applySsView(); renderScenes(); }));
+$('#addSrc2').onclick = (e) => { e.stopPropagation(); openAddSource(); };
 function renderScenes() {
   const box = $('#scenes'), lay = $('#layers');
+  applySsView(); $('#srcHd').textContent = ssCols ? 'Sources' + (editing ? ' — ' + editing : '') : 'Sources';
   document.querySelector('.dock.gone').appendChild(lay); // keep the sources list safe while the scenes are drawn again
   box.textContent = '';
   if (!studio.scenes.length) box.appendChild(emptyPanel('No scenes yet', 'A scene is one picture: a camera, slides or a welcome screen.', 'Add a scene', () => $('#addScene').click()));
   studio.scenes.forEach((s) => {
-    const open = s.name === editing && !foldShut;
+    const open = !ssCols && s.name === editing && !foldShut;
     const d = document.createElement('div'); d.className = 'scn' + (s.name === editing ? ' on' : '') + (open ? ' open' : '');
     d.setAttribute('aria-expanded', String(open));
     const chev = document.createElement('span'); chev.className = 'chev'; chev.innerHTML = FOLD_SVG; chev.title = open ? 'Hide its sources' : 'Show its sources';
     chev.onclick = (e) => { if (s.name !== editing) return; e.stopPropagation(); foldShut = !foldShut; renderScenes(); }; // the open scene's arrow folds it
     const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name; d.append(chev, n);
     // a red dot marks the scene that is on air (Program)
-    if (s.name === studio.current) { const a = document.createElement('span'); a.className = 'dot'; a.title = 'On air'; d.appendChild(a); }
+    if (s.name === studio.current) { const a = document.createElement('span'); a.className = 'dot'; a.title = 'On air'; if (ssCols) a.textContent = 'ON AIR'; d.appendChild(a); }
     d.onclick = () => { if (s.name !== editing) foldShut = false; editing = s.name; sel = ''; if (!studioMode && s.name !== studio.current) setCurrent(s.name); else renderAll(); };
     // the click before the double-click draws the list again, so find the name again
     d.ondblclick = () => renameInPlace([...document.querySelectorAll('#scenes .scn .n')].find((x) => x.textContent === s.name) || n, s.name, (v) => { if (v && v !== s.name && !studio.scenes.some((x) => x.name === v)) { if (studio.current === s.name) { studio.current = v; dirtyCurrent = true; } s.name = v; editing = v; save(); } renderAll(); });
@@ -2292,6 +2328,7 @@ function renderScenes() {
       f.append(lay, add); box.appendChild(f);
     }
   });
+  if (ssCols) $('#srcCol').appendChild(lay);
 }
 // a small menu at a point or under a button (right-click on a scene, File / Edit / View / Help, Scene collection)
 function menuAt(x, y, title, items, below) {
@@ -2330,6 +2367,16 @@ const mbarItems = {
   view: () => [['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
 };
+// Home button (only when the Production runs inside the main window) and the commands the app's menu bar sends here
+try { if (parent !== window && typeof parent.msHome === 'function') { $('#homeBtn').hidden = false; $('#homeBtn').onclick = () => parent.msHome(); } } catch {}
+const menuCmds = {
+  newScene: () => $('#addScene').click(), importObs: () => $('#impBtn').click(), studioMode: () => $('#modeBtn').click(), resetPanels: () => $('#resetLayout').click(),
+  mixerH: () => document.querySelector('[data-mxl=h]').click(), mixerV: () => document.querySelector('[data-mxl=v]').click(),
+  copySource: () => { const cl = curLayer(); if (cl) { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); } },
+  pasteSource: () => { if (clip) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })); },
+  removeSource: () => { if (curLayer()) $('#srcDel').click(); }, sourceSettings: () => { if (curLayer()) $('#srcCog').click(); }, filters: () => { const cl = curLayer(); if (cl) openFilters(cl); },
+};
+window.addEventListener('message', (e) => { if (e.source !== window && e.source !== parent) return; const c = e.data && e.data.msMenu; if (typeof c === 'string' && Object.prototype.hasOwnProperty.call(menuCmds, c)) { try { menuCmds[c](); } catch {} } });
 document.querySelectorAll('#mbar button').forEach((b) => {
   b.onclick = (e) => { e.stopPropagation(); const open = ctxMenu && ctxMenu.dataset.m === b.dataset.m; closeCtx(); if (open) return; const r = b.getBoundingClientRect(); const m = menuAt(r.left, r.bottom + 6, '', mbarItems[b.dataset.m](), true); m.dataset.m = b.dataset.m; b.classList.add('on'); };
 });
@@ -2346,7 +2393,7 @@ $('#pColl').onclick = async (e) => {
 let studioMode = false; try { studioMode = localStorage.getItem('ms_studiomode') === '1'; } catch {}
 function applyMode() {
   document.body.classList.toggle('single', !studioMode);
-  const b = $('#modeBtn'); b.setAttribute('aria-pressed', String(studioMode)); b.classList.toggle('on', studioMode); b.textContent = 'Studio mode: ' + (studioMode ? 'On' : 'Off');
+  const b = $('#modeBtn'); b.setAttribute('aria-pressed', String(studioMode)); b.classList.toggle('on', studioMode); b.textContent = 'Studio mode';
 }
 $('#modeBtn').onclick = () => {
   studioMode = !studioMode; try { localStorage.setItem('ms_studiomode', studioMode ? '1' : '0'); } catch {}
@@ -4686,10 +4733,10 @@ In the Preview: drag to move, drag corners or edges to resize, <kbd>Alt</kbd>+dr
 (function () {
   const row = document.querySelector('.docks'); if (!row) return;
   const names = ['scenes', 'sources', 'mixer', 'transitions', 'controls'];
-  const LV = 2; // a saved layout from before the new design is not used
+  const LV = 3; // a saved layout from before the new design is not used
   const docks = [...row.querySelectorAll('.dock')]; docks.forEach((d, i) => { d.dataset.id = names[i]; });
   // the starting layout is like OBS: Scenes and Sources on the left, Controls and Transitions on the right, Audio Mixer along the bottom
-  const fresh = () => ({ v: LV, order: ['scenes', 'sources', 'transitions', 'mixer', 'controls'], float: {}, pos: { scenes: 'left' }, fx: { sources: 250, transitions: 200, mixer: 590, controls: 230 }, h: 250, wl: 230, wr: 0 });
+  const fresh = () => ({ v: LV, order: ['scenes', 'sources', 'transitions', 'mixer', 'controls'], float: {}, pos: {}, fx: { scenes: 560, mixer: 700 }, h: 280, wl: 0, wr: 0 });
   const side = { left: document.getElementById('dockL'), right: document.getElementById('dockR') };
   let L = fresh();
   try { const j = JSON.parse(localStorage.getItem('ms_layout') || 'null'); if (j && j.v === LV && Array.isArray(j.order)) { L.order = j.order.filter((x) => names.includes(x)); names.forEach((n) => { if (!L.order.includes(n)) L.order.push(n); }); if (j.float && typeof j.float === 'object') L.float = j.float; if (j.pos && typeof j.pos === 'object') L.pos = j.pos; if (j.fx && typeof j.fx === 'object') L.fx = j.fx; ['h', 'wl', 'wr'].forEach((k) => { if (Number.isFinite(j[k])) L[k] = j[k]; }); } } catch {}
