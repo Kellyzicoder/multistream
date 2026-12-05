@@ -118,7 +118,9 @@
   .scenebar, .wsctl { display:none; }
   body.ws-focus #splitB { display:none !important; }
   /* the scenes as plain buttons, one click to pick */
-  body.ws-focus .scenebar { display:flex; flex-wrap:wrap; gap:10px; flex:none; margin:0 0 12px; padding:12px 14px; border-radius:20px; background:var(--gl); border:1px solid var(--gl-line); }
+  body.ws-focus .scenebar { display:flex; flex-direction:column; gap:8px; flex:none; width:210px; margin:0 4px 0 0; padding:12px; border-radius:20px; background:var(--gl); border:1px solid var(--gl-line); overflow:auto; align-self:stretch; }
+  .scenebar .sbtn > span:first-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .scenebar .sadd { justify-content:center; }
   .scenebar .sbtn { position:relative; display:flex; align-items:center; gap:10px; padding:11px 12px 11px 16px; border-radius:14px; border:1.5px solid var(--gl-line); background:rgba(255,255,255,.05); color:var(--text); font:inherit; font-size:14.5px; font-weight:650; cursor:pointer; }
   .scenebar .sbtn:hover { background:rgba(255,255,255,.09); }
   .scenebar .sbtn.pv { border-color:var(--sel); }
@@ -127,19 +129,22 @@
   .scenebar .sbtn .ed { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; color:var(--muted); background:rgba(255,255,255,.07); font-size:12px; }
   .scenebar .sbtn .ed:hover { color:var(--text); background:rgba(255,255,255,.15); }
   .scenebar .sadd { color:var(--muted); border-style:dashed; padding:11px 16px; font-size:17px; line-height:1; }
-  /* editing one scene: a short panel just above its button, in the page (so the pictures make room instead of being covered) */
-  .scenepop { position:relative; flex:none; margin:0 0 12px; padding:12px 14px; border-radius:16px; background:rgba(18,23,54,.97); border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; }
-  .scenepop::after { content:""; position:absolute; bottom:-8px; left:var(--ax, 40px); width:16px; height:16px; background:rgba(18,23,54,.97); border-right:1px solid rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.16); transform:rotate(45deg); }
+  /* editing one scene: a tall panel beside the scene column, pointing at the scene (the pictures make room instead of being covered) */
+  .scenepop { position:relative; flex:none; width:300px; align-self:stretch; margin:0 4px 0 0; padding:14px; border-radius:16px; background:rgba(18,23,54,.97); border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; }
+  .scenepop .spbody { display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; flex:1; }
+  .scenepop::after { content:""; position:absolute; left:-8px; top:var(--ay, 30px); width:16px; height:16px; background:rgba(18,23,54,.97); border-left:1px solid rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.16); transform:rotate(45deg); }
   html.t-light .scenepop, html.t-light .scenepop::after { background:#fff; }
   .scenepop .sph { display:flex; align-items:center; gap:10px; } .scenepop .sph b { font-size:15px; }
   .scenepop .sph .sp1 { flex:1; } .scenepop .sph button { padding:6px 12px; border-radius:10px; font-size:13px; }
-  .scenepop #layers { display:flex; flex-wrap:wrap; gap:8px; padding:0; max-height:none; overflow:visible; }
+  .scenepop #layers { display:flex; flex-direction:column; gap:6px; padding:0; max-height:none; overflow:visible; }
   .scenepop #layers .lyr { margin:0; padding:6px 10px; border-radius:10px; border:1px solid var(--gl-line); background:rgba(255,255,255,.05); }
-  .scenepop .padd { padding:6px 12px; border-radius:10px; border:1.5px dashed var(--gl-line); background:transparent; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; }
-  .scenepop > .srcbar { position:static; transform:none; margin:0; max-width:none; box-shadow:none; align-self:flex-start; }
+  .scenepop .padd { width:100%; padding:8px 12px; border-radius:10px; border:1.5px dashed var(--gl-line); background:transparent; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; }
+  .scenepop > .srcbar { position:static; transform:none; margin:0; max-width:none; box-shadow:none; align-self:stretch; flex-wrap:wrap; }
   /* Focus: only the Live picture (the Preview shows up while you edit a scene), the sound standing up on the right */
   body.ws-focus:not(.ws-edit) .stage > .screen:first-child, body.ws-focus:not(.ws-edit) .stage > .mid { display:none !important; }
   body.ws-edit .stage > .screen:first-child { display:flex !important; }
+  /* while editing in Focus the panel takes some width, so Preview sits above Live with Transition between them */
+  body.ws-focus.ws-edit .stage { flex-direction:column; align-items:stretch; } body.ws-focus.ws-edit .stage > .screen { flex:1 1 0; min-height:0; } body.ws-focus.ws-edit .stage > .mid { flex-direction:row; justify-content:center; }
   body.ws-focus .docks { display:none !important; }
   body.ws-focus #dockR { width:auto !important; min-width:180px; }
   body.ws-focus .wsctl { display:flex; gap:10px; margin-left:auto; align-items:center; }
@@ -796,6 +801,9 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <header class="ptop" id="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button><span class="wsctl" id="wsCtl"><button type="button" id="wsRec">Start recording</button><button type="button" id="wsGo">Start streaming</button><button type="button" id="wsSet" title="Settings" aria-label="Settings">⚙</button></span></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
+  <!-- Focus workspace: the scenes as a column of buttons on the left, and editing one scene (opened from its ✎) in a tall panel beside it -->
+<div class="scenebar" id="sceneBar" role="group" aria-label="Scenes"></div>
+<div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone">Done</button></div><div class="spbody"><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div></div>
   <div class="stageCol" id="stageCol">
     <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
          Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
@@ -818,9 +826,6 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
     <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
-  <!-- Focus workspace: editing one scene (opened from its ✎), and the scenes as plain buttons -->
-  <div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone">Done</button></div><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div>
-  <div class="scenebar" id="sceneBar" role="group" aria-label="Scenes"></div>
   <div class="split h" id="splitB" title="Drag to make the bottom panels taller or shorter"></div>
 
   <!-- docks along the bottom, like OBS -->
@@ -2335,6 +2340,7 @@ function renderScenes() {
     }
   });
   renderSceneBar();
+  if (scenePopFor) requestAnimationFrame(() => { try { placeScenePop(); } catch {} });
 }
 // ---------- the Focus workspace: the scenes as plain buttons, and editing one scene from its ✎ ----------
 // Only the Live picture shows, so a click puts the scene straight on air.
@@ -2374,11 +2380,19 @@ function openScenePop(name) {
   pop.appendChild($('#srcBar')); // Properties / Filters for the source you pick, in the panel
   renderAll();
   requestAnimationFrame(() => {
-    const b = [...document.querySelectorAll('#sceneBar .sbtn')].find((x) => x.dataset.name === name);
-    if (b) pop.style.setProperty('--ax', Math.round(b.getBoundingClientRect().left + b.offsetWidth / 2 - pop.getBoundingClientRect().left - 8) + 'px');
+    placeScenePop();
     try { fitStage(); } catch {}
   });
 }
+// the panel stands full height beside the scene column, and its little arrow points at the scene you clicked
+function placeScenePop() {
+  const pop = $('#scenePop'); if (pop.hidden) return;
+  const b = [...document.querySelectorAll('#sceneBar .sbtn')].find((x) => x.dataset.name === scenePopFor); if (!b) return;
+  const pr = pop.getBoundingClientRect(), br = b.getBoundingClientRect();
+  pop.style.setProperty('--ay', Math.max(12, Math.min(pr.height - 28, Math.round(br.top + br.height / 2 - pr.top - 8))) + 'px');
+}
+window.addEventListener('resize', () => { try { placeScenePop(); } catch {} });
+$('#sceneBar').addEventListener('scroll', () => { try { placeScenePop(); } catch {} }); // a long list of scenes scrolls: the arrow follows
 function closeScenePop() {
   if (!scenePopFor && $('#scenePop').hidden) return;
   scenePopFor = ''; document.body.classList.remove('ws-edit');
