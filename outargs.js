@@ -86,11 +86,13 @@ function needsCap(dest, out) {
 // the ffmpeg arguments for the video part of a channel: copy as is, or a smaller copy for a limited site
 // Instagram is watched on a phone held upright. A wide picture can be sent as it is, or made tall (9:16):
 //   fill = cut the sides off; blur = the whole picture with a blurred copy behind it; bars = the whole picture with black bars
+//   custom = the Production's own Portrait layout, made by the OBS engine as a second picture (see server.js).
+//   Without the engine (or if its tall picture fails) it is made the 'fill' way instead.
 const TALL = { w: 720, h: 1280, kbps: 4000 };
 // The picture filter for a tall (9:16) output.
 function tallFilter(mode) {
   const { w, h } = TALL;
-  if (mode === 'fill') return `scale=-2:${h},crop=${w}:${h}`;
+  if (mode === 'fill' || mode === 'custom') return `scale=-2:${h},crop=${w}:${h}`;
   if (mode === 'bars') return `scale=${w}:-2,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:black`;
   if (mode === 'blur') return `split[a][b];[a]scale=-2:${h},crop=${w}:${h},boxblur=24:4[bg];[b]scale=${w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;
   return '';

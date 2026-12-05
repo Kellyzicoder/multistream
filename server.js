@@ -38,6 +38,8 @@ const { Writable } = require('stream');
 // Version 3 has no OBS connection at all.
 const DASHBOARD_PORT = Number(process.env.PORT) || 3000;
 const hub = createHub();
+// the Production's Portrait layout, made by the OBS engine as a second, tall picture (only for channels set to it)
+const tallHub = createHub();
 const HUB_IN = ['-f', 'flv', '-i', 'pipe:0'];
 // The desktop app sets these two. Run on its own (npm start) they fall back to the old behaviour.
 const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
@@ -286,7 +288,10 @@ function startDestination(d) {
   setStatus(d.id, 'starting');
   // No re-encoding (low CPU): the Studio sends H.264 + AAC, which every platform accepts.
   // The one exception: Facebook and Instagram take 1080p at most, so a bigger picture gets a smaller copy.
-  const cv = outargs.channelVideoArgs(d, studioOut, studioEncoder.key);
+  // "My Portrait layout": the engine's own tall picture is passed on as it is. When the engine isn't making one
+  // (not installed, the older way, or it failed to start), the channel gets the 'fill' copy instead.
+  const ownTall = d.tall === 'custom' && tallIn && tallIn.want;
+  const cv = ownTall ? { args: ['-c', 'copy'], capped: false, tall: 'custom' } : outargs.channelVideoArgs(d, studioOut, studioEncoder.key);
   const args = [
     '-loglevel', 'warning',
     '-nostats', '-progress', 'pipe:1', '-stats_period', '1', // numbers for the dashboard
@@ -301,7 +306,7 @@ function startDestination(d) {
   procs.set(d.id, p);
   p.stdin.on('error', () => {});
   // if this channel falls far behind (slow internet), it is stopped and starts again by itself
-  hub.subscribe(p.stdin, () => { try { p.kill('SIGKILL'); } catch {} });
+  (ownTall ? tallHub : hub).subscribe(p.stdin, () => { try { p.kill('SIGKILL'); } catch {} });
   // what we are really sending: average of the last few readings, because the sending comes in bursts
   const rate = makeRateTracker();
   const recent = [];
@@ -1619,7 +1624,7 @@ app.put('/api/destinations/:id', (req, res) => {
   if (url !== undefined && hasKey && hostOf(url) !== hostOf(d.url) && !(key !== undefined && key !== '')) return res.status(400).json({ error: 'You changed the server. Type the stream key again.' });
   if (cap1080 !== undefined) d.cap1080 = cap1080 === null ? undefined : Boolean(cap1080);
   const tallWas = d.tall || '';
-  if (tall !== undefined) { if (['fill', 'blur', 'bars'].includes(tall)) d.tall = tall; else delete d.tall; }
+  if (tall !== undefined) { if (['fill', 'blur', 'bars', 'custom'].includes(tall)) d.tall = tall; else delete d.tall; }
   const changedTarget = (url !== undefined && url !== d.url) || (key !== undefined && key !== '' && key !== d.key) || (d.tall || '') !== tallWas;
   if (name !== undefined) d.name = String(name);
   if (url !== undefined) d.url = String(url);
@@ -2031,8 +2036,43 @@ async function engineIngest(o) {
   await new Promise((r) => setTimeout(r, 400)); // ffmpeg is listening before the engine knocks
   return { server: `rtmp://127.0.0.1:${port}/live`, key, w: out.w, h: out.h, fps: out.fps, kbps: out.kbps };
 }
+// The second, tall picture (the Production's Portrait layout), when a channel is set to "My Portrait layout".
+// The same kind of receiver, feeding its own hub; only the channels set to it take from there.
+let tallIn = null; // { want, ff, port, key }
+const tallWanted = () => destinations.some((d) => d.enabled && d.tall === 'custom');
+async function engineIngestTall() {
+  engineIngestTallStop();
+  const port = await freePort();
+  const key = crypto.randomBytes(12).toString('hex');
+  const me = { want: true, ff: null, port, key };
+  tallIn = me;
+  const listen = () => {
+    if (!me.want || tallIn !== me) return;
+    const ff = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-listen', '1', '-f', 'flv', '-i', `rtmp://127.0.0.1:${port}/live/${key}`,
+      '-c', 'copy', '-flvflags', 'no_duration_filesize', '-f', 'flv', 'pipe:1'], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    me.ff = ff;
+    let stop = null;
+    ff.stdout.once('data', (first) => { stop = tallHub.publish(ff.stdout); tallHub.write(first); });
+    ff.on('close', () => { if (stop) stop(); });
+    ff.stderr.on('data', (d) => console.log('[portrait] ' + String(d).trim().split('\n').pop().slice(0, 200)));
+    ff.on('exit', () => { if (me.want && tallIn === me) setTimeout(listen, 300); }); // the engine reconnects by itself
+  };
+  listen();
+  await new Promise((r) => setTimeout(r, 400)); // ffmpeg is listening before the engine knocks
+  return { server: `rtmp://127.0.0.1:${port}/live`, key, w: outargs.TALL.w, h: outargs.TALL.h, kbps: outargs.TALL.kbps };
+}
+// Stops the tall input. Channels set to it then get the 'fill' copy when they next start.
+function engineIngestTallStop() {
+  const me = tallIn;
+  tallIn = null;
+  if (!me) return;
+  me.want = false;
+  if (me.ff) { try { me.ff.kill('SIGKILL'); } catch {} }
+  tallHub.end();
+}
 // Stops the engine input.
 function engineIngestStop() {
+  engineIngestTallStop();
   const me = engineIn;
   engineIn = null;
   if (!me) return;
@@ -2134,7 +2174,7 @@ module.exports = { stopAll, shutdown, handle, openPipe,
   // the Studio's scenes as saved, for the OBS engine (rev changes whenever they change)
   studioNow: () => ({ studio, rev: studioRev, assets: ASSET_DIR }),
   // the OBS engine's video comes in here (see engineIngest)
-  engineIngest, engineIngestStop, overlayBase,
+  engineIngest, engineIngestStop, engineIngestTall, engineIngestTallStop, tallWanted, overlayBase,
   // a recording made by the OBS engine: where it goes and what it is called, then "it is saved"
   engineRecName: () => {
     fs.mkdirSync(REC_DIR, { recursive: true });

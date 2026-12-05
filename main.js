@@ -245,8 +245,11 @@ handleIpc('ms-engine-send', async (e, o) => {
   try {
     await engineSend(true);
     const ing = await relay.engineIngest(o || {});
-    const r = engine().startStream(ing);
+    // a channel set to "My Portrait layout": the engine also makes the tall picture, sent to its own receiver
+    const tall = relay.tallWanted && relay.tallWanted() ? await relay.engineIngestTall() : null;
+    const r = engine().startStream(ing, tall);
     if (!r.ok) relay.engineIngestStop();
+    else if (tall && !r.tall) relay.engineIngestTallStop(); // the tall picture failed: those channels get the 'fill' copy
     return r;
   } catch (err) {
     try { relay.engineIngestStop(); } catch (_) {}
