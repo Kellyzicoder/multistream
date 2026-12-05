@@ -113,17 +113,12 @@
   /* the source bar: only while a source is picked, floating over the bottom of the picture panel */
   .stageCol { position:relative; }
   .stageCol > .srcbar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; margin:0; max-width:calc(100% - 28px); box-shadow:var(--gl-sh); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); }
-  /* ---------- workspaces (Settings → Workspace): Classic is the panels as before; Simple and Focus are calmer ---------- */
+  /* ---------- workspaces (Settings → Workspace): Classic is the panels as before; Focus is calmer ---------- */
   .dock.wsoff { display:none !important; }
   .scenebar, .wsctl { display:none; }
-  body.ws-simple #splitB, body.ws-focus #splitB { display:none !important; }
-  body.ws-simple .docks { height:auto !important; flex:none; }
-  body.ws-simple .docks > .dock { flex:1 1 0 !important; min-height:0; }
-  body.ws-simple .pad.ctl { display:flex; flex-direction:row; flex-wrap:wrap; gap:8px; }
-  body.ws-simple .pad.ctl > button:not([hidden]) { flex:1 1 140px; margin:0; }
-  body.ws-simple .dock #audio { max-height:180px; }
+  body.ws-focus #splitB { display:none !important; }
   /* the scenes as plain buttons, one click to pick */
-  body.ws-simple .scenebar, body.ws-focus .scenebar { display:flex; flex-wrap:wrap; gap:10px; flex:none; margin:0 0 12px; padding:12px 14px; border-radius:20px; background:var(--gl); border:1px solid var(--gl-line); }
+  body.ws-focus .scenebar { display:flex; flex-wrap:wrap; gap:10px; flex:none; margin:0 0 12px; padding:12px 14px; border-radius:20px; background:var(--gl); border:1px solid var(--gl-line); }
   .scenebar .sbtn { position:relative; display:flex; align-items:center; gap:10px; padding:11px 12px 11px 16px; border-radius:14px; border:1.5px solid var(--gl-line); background:rgba(255,255,255,.05); color:var(--text); font:inherit; font-size:14.5px; font-weight:650; cursor:pointer; }
   .scenebar .sbtn:hover { background:rgba(255,255,255,.09); }
   .scenebar .sbtn.pv { border-color:var(--sel); }
@@ -823,7 +818,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
     <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
-  <!-- Simple and Focus workspaces: editing one scene (opened from its ✎), and the scenes as plain buttons -->
+  <!-- Focus workspace: editing one scene (opened from its ✎), and the scenes as plain buttons -->
   <div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone">Done</button></div><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div>
   <div class="scenebar" id="sceneBar" role="group" aria-label="Scenes"></div>
   <div class="split h" id="splitB" title="Drag to make the bottom panels taller or shorter"></div>
@@ -893,7 +888,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
           <div class="f"><label>Theme</label><span class="lookbtns" id="lookTheme"><button type="button" data-v="system">System</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
           <div class="f"><label>Main colour</label><span class="lookcols" id="lookCols"></span></div>
           <p class="note">Theme and main colour are the same as on the Livestream page (Settings, Appearance).</p>
-          <div class="f"><label>Workspace</label><select id="optWs"><option value="classic">Classic (the panels as before)</option><option value="simple">Simple (Preview and Live, scenes as buttons)</option><option value="focus">Focus (Live picture, sound on the right)</option></select></div>
+          <div class="f"><label>Workspace</label><select id="optWs"><option value="classic">Classic (the panels as before)</option><option value="focus">Focus (Live picture, sound on the right)</option></select></div>
           <div class="f"><label>Snap items</label><label class="chk"><input type="checkbox" id="optSnap"> Snap items to edges, the centre and each other</label></div>
           <div class="f"><label>Stopping the stream</label><label class="chk"><input type="checkbox" id="optConfirm"> Confirm before stopping the stream</label></div>
           <div class="f"><label>Panels</label><span><button id="resetLayout" type="button">Reset panels</button> <span class="note">Drag a panel by its title to move it. Drag it up to float it; drop it on the bottom row to put it back.</span></span></div>
@@ -2303,7 +2298,7 @@ function dragRow(d, kind, key, onDrop) {
   d.addEventListener('dragleave', clear);
   d.addEventListener('drop', (e) => { clear(); if (!dragRowKey.startsWith(kind + ':')) return; e.preventDefault(); const from = dragRowKey.slice(kind.length + 1); dragRowKey = ''; if (from !== key) onDrop(from, below(e)); });
 }
-let scenePopFor = ''; // the scene being edited from its ✎ (Simple and Focus workspaces)
+let scenePopFor = ''; // the scene being edited from its ✎ (Focus workspace)
 // Scenes work like folders: click one and it opens to show its sources under it (the same list, with all its moving,
 // hiding, locking and right-click menus); click its arrow again to fold it away.
 let foldShut = false;
@@ -2341,9 +2336,8 @@ function renderScenes() {
   });
   renderSceneBar();
 }
-// ---------- the Simple and Focus workspaces: the scenes as plain buttons, and editing one scene from its ✎ ----------
-// A click picks the scene (Simple: like the scene list, so with Studio mode it goes to Preview; double-click puts it on
-// air). In Focus, where only the Live picture shows, a click puts it straight on air.
+// ---------- the Focus workspace: the scenes as plain buttons, and editing one scene from its ✎ ----------
+// Only the Live picture shows, so a click puts the scene straight on air.
 function renderSceneBar() {
   const bar = $('#sceneBar'); if (!bar) return;
   bar.textContent = '';
@@ -2399,7 +2393,7 @@ $('#spRename').onclick = () => {
 };
 // Settings → Workspace. Classic is the panels as before (and stays the default); the choice is kept on this computer.
 (function () {
-  const WS = ['classic', 'simple', 'focus'];
+  const WS = ['classic', 'focus']; // a saved 'simple' (now removed) falls back to Classic
   let ws = 'classic'; try { const v = localStorage.getItem('ms_ws'); if (WS.includes(v)) ws = v; } catch {}
   window.msWs = 'classic';
   const tabs = $('#stageTabs'), col = $('#stageCol'), top = $('#ptop');
@@ -2408,7 +2402,7 @@ $('#spRename').onclick = () => {
     if (!WS.includes(v)) v = 'classic';
     if (scenePopFor) closeScenePop();
     window.msWs = v;
-    document.body.classList.toggle('ws-simple', v === 'simple'); document.body.classList.toggle('ws-focus', v === 'focus');
+    document.body.classList.toggle('ws-focus', v === 'focus');
     // Focus: Landscape / Portrait is a small switch in the top bar
     if (v === 'focus') top.insertBefore(tabs, $('#wsCtl')); else if (tabs.parentElement !== col) col.insertBefore(tabs, col.firstChild);
     // Focus: the sound standing up, like a sound desk (your own choice comes back when you leave Focus)
@@ -2466,7 +2460,7 @@ const mbarItems = {
   // the scene collections live here now (the picker on the top bar is gone): the one in use is ticked
   file: () => { const cur = ($('#pColl b') || {}).textContent || ''; return [['New scene', () => $('#addScene').click()], ['Import scenes from OBS...', () => $('#impBtn').click()], ['Export this scene collection', () => window.msColl('export')], null].concat((collNames.length ? collNames : cur ? [cur] : []).map((n) => [n, () => { if (n !== cur) window.msColl('switch', n); }, false, n === cur]), [['New scene collection...', () => window.msColl('new')], ['Manage scene collections', () => { try { if (parent !== window && parent.showPage) { parent.showPage('coll'); return; } } catch {} window.open('/#coll'); }], null, ['Preview window', () => $('#projBtn').click()], ['Settings', () => $('#setBtn').click()]]); },
   edit: () => { const cl = curLayer(); return [['Undo', () => histGo(-1)], ['Redo', () => histGo(1)], null, ['Copy source', () => { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); }, !cl], ['Paste source', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })), !clip], ['Remove source', () => $('#srcDel').click(), !cl], null, ['Source settings', () => $('#srcCog').click(), !cl], ['Filters', () => { if (cl) openFilters(cl); }, !cl]]; },
-  view: () => [['Workspace: Classic', () => window.msSetWorkspace('classic'), false, window.msWs === 'classic'], ['Workspace: Simple', () => window.msSetWorkspace('simple'), false, window.msWs === 'simple'], ['Workspace: Focus', () => window.msSetWorkspace('focus'), false, window.msWs === 'focus'], null, ['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
+  view: () => [['Workspace: Classic', () => window.msSetWorkspace('classic'), false, window.msWs === 'classic'], ['Workspace: Focus', () => window.msSetWorkspace('focus'), false, window.msWs === 'focus'], null, ['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
 };
 document.querySelectorAll('#mbar button').forEach((b) => {
@@ -4897,7 +4891,7 @@ In the Preview: drag to move, drag corners or edges to resize, <kbd>Alt</kbd>+dr
     const ws = window.msWs || 'classic';
     docks.forEach((d) => d.classList.remove('wsoff'));
     if (ws !== 'classic') {
-      // Simple: the mixer and Controls along the bottom. Focus: the mixer on the right, Controls in the top bar.
+      // Focus: the mixer on the right, Controls in the top bar.
       // The scenes are buttons (see the workspace code). Your own Classic layout is kept for when you switch back.
       const put = { scenes: null, sources: row, transitions: row, mixer: ws === 'focus' ? side.right : row, controls: ws === 'focus' ? null : row };
       names.forEach((id) => { const d = byId(id); if (!d) return; d.classList.toggle('wsoff', !put[id]); (put[id] || row).appendChild(d); d.classList.remove('float'); Object.assign(d.style, { left: '', top: '', width: '', height: '', zIndex: '', flex: '' }); });
