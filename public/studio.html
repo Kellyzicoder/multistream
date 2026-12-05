@@ -113,49 +113,6 @@
   /* the source bar: only while a source is picked, floating over the bottom of the picture panel */
   .stageCol { position:relative; }
   .stageCol > .srcbar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; margin:0; max-width:calc(100% - 28px); box-shadow:var(--gl-sh); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); }
-  /* ---------- workspaces (Settings → Workspace): Classic is the panels as before; Focus is calmer ---------- */
-  .dock.wsoff { display:none !important; }
-  .scenebar, .wsctl { display:none; }
-  body.ws-focus #splitB { display:none !important; }
-  /* the scenes as plain buttons, one click to pick */
-  body.ws-focus .scenebar { display:flex; flex-direction:column; gap:8px; flex:none; width:210px; margin:0 4px 0 0; padding:12px; border-radius:20px; background:var(--gl); border:1px solid var(--gl-line); overflow:auto; align-self:stretch; }
-  .scenebar .sbtn > span:first-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .scenebar .sadd { justify-content:center; }
-  .scenebar .sbtn { position:relative; display:flex; align-items:center; gap:10px; padding:11px 12px 11px 16px; border-radius:14px; border:1.5px solid var(--gl-line); background:rgba(255,255,255,.05); color:var(--text); font:inherit; font-size:14.5px; font-weight:650; cursor:pointer; }
-  .scenebar .sbtn:hover { background:rgba(255,255,255,.09); }
-  .scenebar .sbtn.pv { border-color:var(--sel); }
-  .scenebar .sbtn.air { border-color:#ff4d5a; box-shadow:0 0 0 1px #ff4d5a inset; }
-  .scenebar .sbtn .lv { display:none; color:#ff4d5a; font-size:11px; font-weight:800; letter-spacing:.04em; } .scenebar .sbtn.air .lv { display:inline; }
-  .scenebar .sbtn .ed { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; color:var(--muted); background:rgba(255,255,255,.07); font-size:12px; }
-  .scenebar .sbtn .ed:hover { color:var(--text); background:rgba(255,255,255,.15); }
-  .scenebar .sadd { color:var(--muted); border-style:dashed; padding:11px 16px; font-size:17px; line-height:1; }
-  /* editing one scene: a tall panel floating beside the scene column, over the other panels (they do not move), pointing at the scene */
-  .upper { position:relative; }
-  .scenepop { position:relative; flex:none; position:absolute; z-index:30; left:var(--px, 230px); top:0; bottom:0; width:340px; margin:0; padding:14px; border-radius:16px; background:#141a3a; border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; }
-  .scenepop .spbody { display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; flex:1; }
-  .scenepop::after { content:""; position:absolute; left:-8px; top:var(--ay, 30px); width:16px; height:16px; background:#141a3a; border-left:1px solid rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.16); transform:rotate(45deg); }
-  html.t-light .scenepop, html.t-light .scenepop::after { background:#fff; }
-  .scenepop .sph { display:flex; align-items:center; gap:10px; } .scenepop .sph b { font-size:15px; }
-  .scenepop .sph .spx { width:32px; height:32px; padding:0 !important; display:grid; place-items:center; font-size:14px; }
-  .scenepop > .screen { flex:none; height:210px; min-height:0; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; }
-  .scenepop .sph .sp1 { flex:1; } .scenepop .sph button { padding:6px 12px; border-radius:10px; font-size:13px; }
-  .scenepop #layers { display:flex; flex-direction:column; gap:6px; padding:0; max-height:none; overflow:visible; }
-  .scenepop #layers .lyr { margin:0; padding:6px 10px; border-radius:10px; border:1px solid var(--gl-line); background:rgba(255,255,255,.05); }
-  .scenepop .padd { width:100%; padding:8px 12px; border-radius:10px; border:1.5px dashed var(--gl-line); background:transparent; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; }
-  .scenepop > .srcbar { position:static; transform:none; margin:0; max-width:none; box-shadow:none; align-self:stretch; flex-wrap:wrap; }
-  /* Focus: only the Live picture (the Preview shows up while you edit a scene), the sound standing up on the right */
-  body.ws-focus .stage > #pvScreen, body.ws-focus .stage > .mid { display:none !important; }
-  body.ws-focus .stage > #lvScreen { display:flex !important; } /* the Live picture always shows in Focus, Studio mode on or off */
-  body.ws-focus .docks { display:none !important; }
-  body.ws-focus #dockR { width:auto !important; min-width:180px; }
-  body.ws-focus .wsctl { display:flex; gap:10px; margin-left:auto; align-items:center; }
-  .wsctl button { padding:9px 18px; border-radius:999px; font:inherit; font-size:14px; font-weight:700; }
-  .wsctl button.on { background:#ff4d5a; border-color:#ff4d5a; color:#fff; }
-  /* Focus: Landscape / Portrait is a small switch in the top bar instead of a row of tabs */
-  .ptop > .stageTabs { margin:0 0 0 16px; padding:3px; overflow:visible; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid var(--gl-line); }
-  .ptop > .stageTabs .stageTab { height:32px; border-radius:9px; padding:0 12px; }
-  .ptop > .stageTabs .stageTab.on { box-shadow:none; background:rgba(255,255,255,.14); }
-  .ptop > .stageTabs .stageTab .tch, .ptop > .stageTabs .stageTab::before { display:none; }
   /* the mixer's extra buttons live in one ⋯ menu */
   .mxh .mxmore { font-size:16px; line-height:1; letter-spacing:1px; padding:0 8px; }
   .stage { flex:1; min-height:0; display:flex; align-items:center; gap:10px; padding:10px; }
@@ -370,7 +327,6 @@
   /* ---------- Studio Mode off: only the live picture ---------- */
   body.single .stage > .mid, body.single .stage > #lvScreen { display:none; }
   body.single .stage > .screen:first-child { max-width:min(100%, calc((100vh - 360px) * 16 / 9)); margin:0 auto; }
-  body.ws-edit #scenePop #ev { border-width:2px; border-color:var(--sel); box-shadow:none; } body.ws-edit #scenePop .onair #ev { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5); }
   body.single #ev { border-color:var(--red); box-shadow:0 0 0 3px var(--red), 0 0 40px rgba(255,77,90,.5), 0 14px 44px rgba(0,0,0,.45); }
   /* ---------- right-click menu on the pictures ---------- */
   .ctxm { position:fixed; z-index:70; min-width:250px; max-width:340px; padding:6px; border-radius:16px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); box-shadow:var(--gl-sh), inset 0 1px 0 var(--gl-hi); }
@@ -800,12 +756,9 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <button type="button" id="navSet" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </aside>
 <div class="obs">
-  <header class="ptop" id="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button><span class="wsctl" id="wsCtl"><button type="button" id="wsRec">Start recording</button><button type="button" id="wsGo">Start streaming</button><button type="button" id="wsSet" title="Settings" aria-label="Settings">⚙</button></span></header>
+  <header class="ptop" id="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
-  <!-- Focus workspace: the scenes as a column of buttons on the left, and editing one scene (opened from its ✎) in a tall panel beside it -->
-<div class="scenebar" id="sceneBar" role="group" aria-label="Scenes"></div>
-<div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone" class="spx" title="Close (Esc)" aria-label="Close">✕</button></div><div class="spbody"><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div></div>
   <div class="stageCol" id="stageCol">
     <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
          Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
@@ -895,7 +848,6 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
           <div class="f"><label>Theme</label><span class="lookbtns" id="lookTheme"><button type="button" data-v="system">System</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
           <div class="f"><label>Main colour</label><span class="lookcols" id="lookCols"></span></div>
           <p class="note">Theme and main colour are the same as on the Livestream page (Settings, Appearance).</p>
-          <div class="f"><label>Workspace</label><select id="optWs"><option value="classic">Classic (the panels as before)</option><option value="focus">Focus (Live picture, sound on the right)</option></select></div>
           <div class="f"><label>Snap items</label><label class="chk"><input type="checkbox" id="optSnap"> Snap items to edges, the centre and each other</label></div>
           <div class="f"><label>Stopping the stream</label><label class="chk"><input type="checkbox" id="optConfirm"> Confirm before stopping the stream</label></div>
           <div class="f"><label>Panels</label><span><button id="resetLayout" type="button">Reset panels</button> <span class="note">Drag a panel by its title to move it. Drag it up to float it; drop it on the bottom row to put it back.</span></span></div>
@@ -1789,7 +1741,7 @@ setFps(30);
 // The Program picture is small while nothing is sent (saves the computer's work) and full size while sending.
 let mvBig = false; // the Program picture is 1080p only because the Multiview's big box needs it
 function fitStage() {
-  document.querySelectorAll('.stage .screen, #tallPanel, #scenePop .screen').forEach((sc) => {
+  document.querySelectorAll('.stage .screen, #tallPanel').forEach((sc) => {
     const c = sc.querySelector('canvas.v'); if (!c || !sc.clientWidth || !c.width) return;
     const cap = sc.querySelector('.cap'), W = sc.clientWidth - 6, H = sc.clientHeight - (cap ? cap.offsetHeight + 10 : 0) - 6, ar = c.width / c.height;
     const w = Math.max(60, Math.floor(Math.min(W, H * ar))), key = w + ':' + ar.toFixed(3);
@@ -2305,15 +2257,13 @@ function dragRow(d, kind, key, onDrop) {
   d.addEventListener('dragleave', clear);
   d.addEventListener('drop', (e) => { clear(); if (!dragRowKey.startsWith(kind + ':')) return; e.preventDefault(); const from = dragRowKey.slice(kind.length + 1); dragRowKey = ''; if (from !== key) onDrop(from, below(e)); });
 }
-const pvScreen = $('#pvScreen'); // the Preview picture (it moves into the scene panel while you edit in Focus)
-let scenePopFor = ''; // the scene being edited from its ✎ (Focus workspace)
 // Scenes work like folders: click one and it opens to show its sources under it (the same list, with all its moving,
 // hiding, locking and right-click menus); click its arrow again to fold it away.
 let foldShut = false;
 const FOLD_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
 function renderScenes() {
   const box = $('#scenes'), lay = $('#layers');
-  document.querySelector(scenePopFor ? '#spList' : '.dock.gone').appendChild(lay); // keep the sources list safe while the scenes are drawn again
+  document.querySelector('.dock.gone').appendChild(lay); // keep the sources list safe while the scenes are drawn again
   box.textContent = '';
   if (!studio.scenes.length) box.appendChild(emptyPanel('No scenes yet', 'A scene is one picture: a camera, slides or a welcome screen.', 'Add a scene', () => $('#addScene').click()));
   studio.scenes.forEach((s) => {
@@ -2335,119 +2285,14 @@ function renderScenes() {
       a.splice(below ? t + 1 : t, 0, it); save(); renderAll();
     });
     box.appendChild(d);
-    if (open && !scenePopFor) {
+    if (open) {
       const f = document.createElement('div'); f.className = 'fold'; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Sources in ' + s.name);
       const add = document.createElement('button'); add.type = 'button'; add.className = 'fadd'; add.textContent = '+ Add source';
       add.onclick = (e) => { e.stopPropagation(); openAddSource(); };
       f.append(lay, add); box.appendChild(f);
     }
   });
-  renderSceneBar();
-  if (scenePopFor) requestAnimationFrame(() => { try { placeScenePop(); } catch {} });
 }
-// ---------- the Focus workspace: the scenes as plain buttons, and editing one scene from its ✎ ----------
-// Only the Live picture shows, so a click puts the scene straight on air.
-function renderSceneBar() {
-  const bar = $('#sceneBar'); if (!bar) return;
-  bar.textContent = '';
-  const ws = window.msWs || 'classic'; if (ws === 'classic') return;
-  if (scenePopFor && !byName(scenePopFor)) { closeScenePop(); return; } // the scene being edited was renamed elsewhere or removed
-  const focus = ws === 'focus';
-  studio.scenes.forEach((s) => {
-    const b = document.createElement('div'); b.className = 'sbtn'; b.dataset.name = s.name; b.tabIndex = 0; b.setAttribute('role', 'button');
-    if (s.name === studio.current) b.classList.add('air');
-    else if (!focus && studioMode && s.name === editing) b.classList.add('pv');
-    if (scenePopFor === s.name) b.classList.add('pv');
-    const n = document.createElement('span'); n.textContent = s.name;
-    const lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = 'LIVE';
-    const ed = document.createElement('span'); ed.className = 'ed'; ed.textContent = '✎'; ed.title = 'Edit this scene'; ed.setAttribute('role', 'button'); ed.setAttribute('aria-label', 'Edit ' + s.name);
-    ed.onclick = (e) => { e.stopPropagation(); if (scenePopFor === s.name) closeScenePop(); else openScenePop(s.name); };
-    b.append(n, lv, ed);
-    const pick = () => {
-      if (scenePopFor && scenePopFor !== s.name) closeScenePop();
-      editing = s.name; sel = '';
-      if ((focus || !studioMode) && s.name !== studio.current) setCurrent(s.name); else renderAll();
-    };
-    b.onclick = pick;
-    b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
-    if (!focus) b.ondblclick = () => { if (studioMode && editing === s.name && s.name !== studio.current) $('#transBtn').click(); };
-    bar.appendChild(b);
-  });
-  const add = document.createElement('div'); add.className = 'sbtn sadd'; add.tabIndex = 0; add.setAttribute('role', 'button'); add.textContent = '+'; add.title = 'New scene'; add.setAttribute('aria-label', 'New scene');
-  add.onclick = () => $('#addScene').click(); bar.appendChild(add);
-}
-function openScenePop(name) {
-  scenePopFor = name; editing = name; sel = '';
-  document.body.classList.add('ws-edit');
-  const pop = $('#scenePop'); pop.hidden = false; $('#spName').textContent = name;
-  pop.querySelector('.sph').after(pvScreen); // the Preview of this scene, in the panel (the Live picture behind stays as it is)
-  pop.appendChild($('#srcBar')); // Properties / Filters for the source you pick, in the panel
-  renderAll();
-  requestAnimationFrame(() => {
-    placeScenePop();
-    try { fitStage(); } catch {}
-  });
-}
-// the panel floats full height just right of the scene column, and its little arrow points at the scene you clicked
-function placeScenePop() {
-  const pop = $('#scenePop'); if (pop.hidden) return;
-  const b = [...document.querySelectorAll('#sceneBar .sbtn')].find((x) => x.dataset.name === scenePopFor); if (!b) return;
-  const bar = $('#sceneBar'); pop.style.setProperty('--px', (bar.offsetLeft + bar.offsetWidth + 8) + 'px');
-  const pr = pop.getBoundingClientRect(), br = b.getBoundingClientRect();
-  pop.style.setProperty('--ay', Math.max(12, Math.min(pr.height - 28, Math.round(br.top + br.height / 2 - pr.top - 8))) + 'px');
-}
-window.addEventListener('resize', () => { try { placeScenePop(); } catch {} });
-$('#sceneBar').addEventListener('scroll', () => { try { placeScenePop(); } catch {} }); // a long list of scenes scrolls: the arrow follows
-function closeScenePop() {
-  if (!scenePopFor && $('#scenePop').hidden) return;
-  scenePopFor = ''; document.body.classList.remove('ws-edit');
-  $('#scenePop').hidden = true; $('#stageCol').appendChild($('#srcBar'));
-  document.querySelector('.stage').prepend(pvScreen); // the Preview goes back where it lives
-  renderAll(); try { fitStage(); } catch {}
-}
-$('#spDone').onclick = () => closeScenePop();
-// Esc closes the panel too (but not while typing)
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scenePopFor && !e.target.closest('input, textarea, select, [contenteditable]') && !document.querySelector('.modal:not([hidden]), .dlg[open]')) closeScenePop(); });
-$('#spAdd').onclick = () => openAddSource();
-$('#spRename').onclick = () => {
-  const s = byName(scenePopFor); if (!s) return;
-  renameInPlace($('#spName'), s.name, (v) => { if (v && v !== s.name && !studio.scenes.some((x) => x.name === v)) { if (studio.current === s.name) { studio.current = v; dirtyCurrent = true; } s.name = v; editing = v; scenePopFor = v; $('#spName').textContent = v; save(); } renderAll(); });
-};
-// Settings → Workspace. Classic is the panels as before (and stays the default); the choice is kept on this computer.
-(function () {
-  const WS = ['classic', 'focus']; // a saved 'simple' (now removed) falls back to Classic
-  let ws = 'classic'; try { const v = localStorage.getItem('ms_ws'); if (WS.includes(v)) ws = v; } catch {}
-  window.msWs = 'classic';
-  const tabs = $('#stageTabs'), col = $('#stageCol'), top = $('#ptop');
-  let mixWas = null;
-  function setWs(v) {
-    if (!WS.includes(v)) v = 'classic';
-    if (scenePopFor) closeScenePop();
-    window.msWs = v;
-    document.body.classList.toggle('ws-focus', v === 'focus');
-    // Focus: Landscape / Portrait is a small switch in the top bar
-    if (v === 'focus') top.insertBefore(tabs, $('#wsCtl')); else if (tabs.parentElement !== col) col.insertBefore(tabs, col.firstChild);
-    // Focus: the sound standing up, like a sound desk (your own choice comes back when you leave Focus)
-    if (v === 'focus' && mixLayout !== 'v') { mixWas = mixLayout; mixLayout = 'v'; } else if (v !== 'focus' && mixWas) { mixLayout = mixWas; mixWas = null; }
-    try { paintMixLayout(); renderAudio(); } catch {}
-    try { if (window.msRelayout) window.msRelayout(); } catch {}
-    $('#optWs').value = v;
-    renderSceneBar(); syncCtl();
-    try { fitStage(); } catch {}
-  }
-  window.msSetWorkspace = (v) => { try { localStorage.setItem('ms_ws', v); } catch {} setWs(v); };
-  $('#optWs').onchange = () => window.msSetWorkspace($('#optWs').value);
-  // Focus: Record, streaming and Settings in the top bar (the same buttons as in Controls, without the timer)
-  const go = $('#goBtn'), rec = $('#recBtn');
-  function syncCtl() {
-    const g = $('#wsGo'), r = $('#wsRec');
-    g.textContent = /stop/i.test(go.textContent) ? 'Stop streaming' : 'Start streaming'; g.classList.toggle('on', /stop/i.test(go.textContent)); g.disabled = go.disabled;
-    r.textContent = /stop/i.test(rec.textContent) ? 'Stop recording' : 'Start recording'; r.classList.toggle('on', /stop/i.test(rec.textContent)); r.disabled = rec.disabled;
-  }
-  [go, rec].forEach((b) => new MutationObserver(syncCtl).observe(b, { childList: true, characterData: true, subtree: true, attributes: true }));
-  $('#wsGo').onclick = () => go.click(); $('#wsRec').onclick = () => rec.click(); $('#wsSet').onclick = () => $('#setBtn').click();
-  setTimeout(() => setWs(ws), 0); // after the panels are set up
-})();
 // a small menu at a point or under a button (right-click on a scene, File / Edit / View / Help, Scene collection)
 function menuAt(x, y, title, items, below) {
   closeCtx();
@@ -2482,7 +2327,7 @@ const mbarItems = {
   // the scene collections live here now (the picker on the top bar is gone): the one in use is ticked
   file: () => { const cur = ($('#pColl b') || {}).textContent || ''; return [['New scene', () => $('#addScene').click()], ['Import scenes from OBS...', () => $('#impBtn').click()], ['Export this scene collection', () => window.msColl('export')], null].concat((collNames.length ? collNames : cur ? [cur] : []).map((n) => [n, () => { if (n !== cur) window.msColl('switch', n); }, false, n === cur]), [['New scene collection...', () => window.msColl('new')], ['Manage scene collections', () => { try { if (parent !== window && parent.showPage) { parent.showPage('coll'); return; } } catch {} window.open('/#coll'); }], null, ['Preview window', () => $('#projBtn').click()], ['Settings', () => $('#setBtn').click()]]); },
   edit: () => { const cl = curLayer(); return [['Undo', () => histGo(-1)], ['Redo', () => histGo(1)], null, ['Copy source', () => { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); }, !cl], ['Paste source', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })), !clip], ['Remove source', () => $('#srcDel').click(), !cl], null, ['Source settings', () => $('#srcCog').click(), !cl], ['Filters', () => { if (cl) openFilters(cl); }, !cl]]; },
-  view: () => [['Workspace: Classic', () => window.msSetWorkspace('classic'), false, window.msWs === 'classic'], ['Workspace: Focus', () => window.msSetWorkspace('focus'), false, window.msWs === 'focus'], null, ['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
+  view: () => [['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
 };
 document.querySelectorAll('#mbar button').forEach((b) => {
@@ -2824,9 +2669,7 @@ const ICON = { camera: 'Video capture', window: 'Window', image: 'Picture', vide
 function renderLayers() {
   const s = byName(editing), box = $('#layers'); box.textContent = '';
   $('#editName').textContent = editing ? '(' + editing + ')' : ''; $('#airName').textContent = studio.current ? '(' + studio.current + ')' : '';
-  // in the Focus scene panel the picture is the scene you are editing: it only says Live (and goes red) when that scene is on air
-  const popAir = !!scenePopFor && editing === studio.current; pvScreen.classList.toggle('onair', popAir);
-  $('#evT').textContent = scenePopFor ? (popAir ? 'Live' : (studioMode ? 'Preview' : 'Editing, not on air')) : (studioMode ? 'Preview' : 'Live');
+  $('#evT').textContent = studioMode ? 'Preview' : 'Live';
   $('#hint').textContent = sel ? 'Drag to move. Drag a corner or edge to resize. Hold Alt and drag an edge to crop.' : (studioMode ? 'Pick a scene, then press Transition to put it on air. Click an item in the Preview to move it.' : 'Click a scene to put it on air. Click an item in the picture to move it.');
   if (!s) { box.appendChild(emptyPanel('Start here', 'Click + to make your first scene. A scene is one screen layout, like "Welcome" or "Sermon".', 'Add a scene', () => $('#addScene').click())); $('#propsBox').hidden = true; return; }
   const hasAudioHere = studio.audio.some((a) => (s.audio || []).includes(a.id));
@@ -4212,7 +4055,7 @@ function cropBy(l, d, dx, dy) {
 // Click anywhere else in the app (not on the source list, its tools, a slider, a window or a menu) and the selected source is let go.
 document.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !sel || !e.target.closest) return;
-  if (e.target.closest('input, select, textarea, canvas, .lyr, .modal, .dlg, .ctxm, .menu2, [role="menu"], [role="menuitem"], [role="slider"], #srcBar, #propsBox, #scenePop, .au, .fdr, [draggable="true"], [contenteditable]')) return; // (the scene's edit panel keeps it too)
+  if (e.target.closest('input, select, textarea, canvas, .lyr, .modal, .dlg, .ctxm, .menu2, [role="menu"], [role="menuitem"], [role="slider"], #srcBar, #propsBox, .au, .fdr, [draggable="true"], [contenteditable]')) return; // (the scene's edit panel keeps it too)
   sel = ''; renderLayers();
 });
 ev.addEventListener('pointerdown', (e) => {
@@ -4866,10 +4709,6 @@ In the Preview: drag to move, drag corners or edges to resize, <kbd>Alt</kbd>+dr
   const maxH = () => Math.max(200, Math.min(innerHeight * 0.6, innerHeight - 300));
   const clampW = (w) => Math.max(180, Math.min(w, Math.min(420, innerWidth * 0.35)));
   function applySizes() {
-    if ((window.msWs || 'classic') !== 'classic') { // a workspace sizes its own panels
-      row.style.height = ''; side.left.style.width = ''; side.right.style.width = ''; splitL.hidden = splitR.hidden = true; docks.forEach((d) => { d.style.flex = ''; });
-      return;
-    }
     const wide = innerWidth > 1000;
     row.style.height = L.h && wide ? Math.max(180, Math.min(L.h, maxH())) + 'px' : '';
     [['left', 'wl', splitL], ['right', 'wr', splitR]].forEach(([k, key, sp]) => { const el = side[k]; el.style.width = L[key] && el.childElementCount && wide ? clampW(L[key]) + 'px' : ''; sp.hidden = !el.childElementCount || !wide; });
@@ -4912,20 +4751,8 @@ In the Preview: drag to move, drag corners or edges to resize, <kbd>Alt</kbd>+dr
   }
   dragSplit(splitB, 'b'); dragSplit(splitL, 'l'); dragSplit(splitR, 'r');
   function layout() {
-    const ws = window.msWs || 'classic';
-    docks.forEach((d) => d.classList.remove('wsoff'));
-    if (ws !== 'classic') {
-      // Focus: the mixer on the right, Controls in the top bar.
-      // The scenes are buttons (see the workspace code). Your own Classic layout is kept for when you switch back.
-      const put = { scenes: null, sources: row, transitions: row, mixer: ws === 'focus' ? side.right : row, controls: ws === 'focus' ? null : row };
-      names.forEach((id) => { const d = byId(id); if (!d) return; d.classList.toggle('wsoff', !put[id]); (put[id] || row).appendChild(d); d.classList.remove('float'); Object.assign(d.style, { left: '', top: '', width: '', height: '', zIndex: '', flex: '' }); });
-      document.querySelectorAll('.rz').forEach((x) => x.remove());
-      applySizes();
-      return;
-    }
     L.order.forEach((id) => { const d = byId(id); if (d) (side[L.pos[id]] || row).appendChild(d); }); docks.forEach(paint); applySizes(); handles();
   }
-  window.msRelayout = layout;
   const floatAt = (d, x, y, w, h) => { L.fx = {}; L.float[d.dataset.id] = { x, y, w: Math.max(w, 260), h: Math.max(h, 200) }; layout(); front(d); save(); };
   // put a panel on the bottom row, or in the left or right column, in the place nearest the pointer
   const dockTo = (d, where, cx, cy) => {
