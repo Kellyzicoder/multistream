@@ -3299,8 +3299,8 @@ if (XPAGES[location.hash.slice(1)]) setTimeout(() => showPage(location.hash.slic
 else if (location.hash !== '#control-room' && location.hash !== '#multiview') setTimeout(() => showPage('studio'), 0); // the app opens on the Production
 
 // Appearance and accessibility: saved in this browser only
-const SWATCHES = ['#3b6cff', '#22c55e', '#a855f7', '#f97316', '#f5f5f5'];
-const SW_NAMES = ['Blue', 'Green', 'Purple', 'Orange', 'White'];
+const SWATCHES = ['#f5f5f5', '#3b6cff', '#22c55e', '#a855f7', '#f97316']; // the first one is the default
+const SW_NAMES = ['White', 'Blue', 'Green', 'Purple', 'Orange'];
 const OLD_ACCENT = { blue: '#3b9eff', purple: '#a78bfa', orange: '#fb923c' };
 const root = document.documentElement;
 let acc = {};
@@ -3330,13 +3330,14 @@ function applyAcc(a) {
   if (a.bigbtn) cl.add('a-bigbtn');
   if (a.nomotion) cl.add('a-nomotion');
   if (a.calm) cl.add('a-calm');
-  if (validHex(a.accent || '')) {
+  { // no colour picked: the default one (white)
+    const pick = validHex(a.accent || '') ? a.accent : SWATCHES[0];
     // a white main colour on the light (white) theme would not show: it becomes dark there
-    const acc = light && lum(a.accent) > 0.8 ? '#1f2933' : a.accent;
+    const acc = light && lum(pick) > 0.8 ? '#1f2933' : pick;
     root.style.setProperty('--blue', acc);
     root.style.setProperty('--link', light ? mix(acc, 0, 0.35) : mix(acc, 255, 0.25));
     root.style.setProperty('--onblue', lum(acc) > 0.3 ? '#05130a' : '#ffffff');
-  } else ['--blue', '--link', '--onblue'].forEach((k) => root.style.removeProperty(k));
+  }
 }
 function syncAcc() {
   const d = draft;
