@@ -260,7 +260,9 @@ function encoderChoices() {
 }
 
 // out: { server, key, w, h, fps, kbps }
-function startStream(out) {
+// tall (optional): { server, key, w, h, kbps } for the Portrait layout, a second, tall picture. If that part fails,
+// the main stream still goes ahead (result tall: false) and those channels get the older 'fill' copy instead.
+function startStream(out, tall) {
   if (!started) return { ok: false, error: 'The engine is not on' };
   stopStream();
   // frames a second
@@ -270,7 +272,11 @@ function startStream(out) {
   for (const id of encoderChoices()) {
     try {
       startWith(id, out, fps);
-      return { ok: true, encoder: id };
+      let tallOk = false;
+      if (tall) {
+        try { tallOk = startTall(tall, fps); } catch (e) { console.error('[engine] portrait picture could not start:', e.message); tallState = { sending: false, error: e.message }; stopTall(); }
+      }
+      return { ok: true, encoder: id, tall: tallOk };
     } catch (e) {
       lastError = e.message;
       console.log('[engine] ' + id + ' did not work here:', e.message);
@@ -323,8 +329,80 @@ function startWith(id, out, fps) {
   stream.start();
 }
 
+// ---- the Portrait layout: a second, tall picture with its own stream ----
+// The engine draws the same scenes a second time into a tall picture (each source at its Portrait place, see
+// engine-scenes.js) and sends it to its own receiver in the app; only channels set to "My Portrait layout" use it.
+// It costs a second picture and a second video maker while it's on, and nothing at all while it's off.
+let tallVideo = null, tallStream = null, tallEncoder = null;
+let tallState = { sending: false, error: '' };
+function startTall(t, fps) {
+  if (!tallVideo) {
+    tallVideo = osn.VideoFactory.create();
+    tallVideo.video = {
+      fpsNum: fps, fpsDen: 1,
+      baseWidth: scenes.TALL[0], baseHeight: scenes.TALL[1], outputWidth: t.w || 720, outputHeight: t.h || 1280,
+      outputFormat: 2, colorspace: 2, range: 1, scaleType: 3, fpsType: 2, // the same as the main picture (see start())
+    };
+  }
+  if (!scenes.setTall(tallVideo, video)) throw new Error('no scenes yet');
+  const kbps = Math.max(500, Math.min(20000, Number(t.kbps) || 4000));
+  let lastError = '';
+  for (const id of encoderChoices()) {
+    try {
+      const settings = { rate_control: 'CBR', bitrate: kbps, keyint_sec: 2, profile: 'high' };
+      if (id === 'obs_x264') settings.preset = 'veryfast';
+      tallEncoder = osn.VideoEncoderFactory.create(id, 'ms-tall-encoder', settings);
+      if (!tallEncoder) throw new Error('could not make the video maker');
+      tallStream = osn.AdvancedStreamingFactory.create();
+      tallStream.videoEncoder = tallEncoder;
+      tallStream.service = osn.ServiceFactory.create('rtmp_custom', 'ms-tall-service', { server: t.server, key: t.key, use_auth: false });
+      tallStream.enforceServiceBitrate = false;
+      tallStream.video = tallVideo;
+      tallStream.delay = osn.DelayFactory.create();
+      const re = osn.ReconnectFactory.create();
+      re.enabled = true; re.retryDelay = 2; re.maxRetries = 1000;
+      tallStream.reconnect = re;
+      tallStream.network = osn.NetworkFactory.create();
+      tallStream.audioTrack = 1; // the same sound as the main stream
+      tallStream.signalHandler = (sig) => {
+        if (!sig || sig.type !== 'streaming') return;
+        if (sig.signal === 'start' || sig.signal === 'activate' || sig.signal === 'reconnect_success') tallState = { sending: true, error: '' };
+        if (sig.signal === 'reconnect') tallState = { sending: false, error: 'Reconnecting...' };
+        if (sig.signal === 'stop') tallState = { sending: false, error: sig.code ? (sig.error || 'stopped (' + sig.code + ')') : '' };
+      };
+      tallStream.start();
+      console.log('[engine] portrait picture with', id, kbps + ' kbps', (t.w || 720) + 'x' + (t.h || 1280));
+      return true;
+    } catch (e) {
+      lastError = e.message;
+      console.log('[engine] portrait: ' + id + ' did not work here:', e.message);
+      stopTallStream();
+    }
+  }
+  throw new Error(lastError || 'no video maker worked');
+}
+function stopTallStream() {
+  if (tallStream) {
+    try { tallStream.stop(true); } catch (e) {}
+    try { osn.AdvancedStreamingFactory.destroy(tallStream); } catch (e) {}
+    tallStream = null;
+  }
+  if (tallEncoder) { try { tallEncoder.release(); } catch (e) {} tallEncoder = null; }
+}
+// Stops the tall picture completely: its stream first, then its items, then the picture itself.
+function stopTall() {
+  stopTallStream();
+  try { scenes.setTall(null, video); } catch (e) {}
+  if (tallVideo) {
+    // the picture can only go once nothing is drawn in it and nothing sends it (it's kept for next time if it can't)
+    try { tallVideo.destroy(); tallVideo = null; } catch (e) { console.log('[engine] portrait picture kept:', e.message); }
+  }
+  tallState = { sending: false, error: '' };
+}
+
 // Stops sending the stream.
 function stopStream() {
+  stopTall();
   if (stream) {
     try { stream.stop(true); } catch (e) {}
     try { osn.AdvancedStreamingFactory.destroy(stream); } catch (e) {}
@@ -406,7 +484,7 @@ async function stopRecord() {
 function streamState() {
   let stats = {};
   if (stream) { try { stats = { kbps: Math.round(stream.kbitsPerSec || 0), dropped: stream.droppedFrames || 0, frames: stream.totalFrames || 0 }; } catch (e) {} }
-  return { ...sendState, active: Boolean(stream), ...stats };
+  return { ...sendState, active: Boolean(stream), ...stats, tall: tallStream ? { ...tallState } : null };
 }
 
 // Stops the stream and the recording.

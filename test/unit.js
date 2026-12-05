@@ -170,6 +170,9 @@ function outTests() {
   }
   assert.strictEqual(oa.channelVideoArgs({ tall: 'fill' }, oa.parseOut(q({ h: '1080', shape: 'portrait' })), 'software').capped, false, 'a tall Studio picture is left alone');
   ok('Instagram: a wide picture is made tall (fill, blur, bars)');
+  // "My Portrait layout" without the engine's tall picture falls back to the fill copy
+  assert.strictEqual(oa.tallFilter('custom'), oa.tallFilter('fill'));
+  ok('Instagram: My Portrait layout falls back to fill without the engine');
 }
 
 // The virtual camera helper must stay running when the Studio stops, and only get whole pictures
