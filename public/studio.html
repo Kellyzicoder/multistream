@@ -748,6 +748,11 @@ html.a-calm body { background:var(--bg) !important; }
   body.cols .scn.on { background:#fff; color:#0b0f1e; }
   body.cols #scenes .scn .chev { display:none !important; } body.cols #scenes .scn { padding-top:6px; padding-bottom:6px; min-height:0; margin:2px 6px; }
   body.cols #layers .lyr { margin:2px 6px; padding:5px 6px 5px 10px; }
+  .ssv button { display:grid; place-items:center; padding:4px 8px; }
+  body:not(.cols) .sc2 { display:none; } body:not(.cols).src-in .sc1 { display:none; } body:not(.cols).src-in .sc2 { display:flex; }
+  .ssback { display:none; align-items:center; gap:3px; border:0; background:transparent; color:var(--text); font:inherit; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; padding:3px 8px 3px 4px; margin-right:8px; border-radius:7px; cursor:pointer; } .ssback:hover { background:var(--field); }
+  body:not(.cols).src-in .ssback { display:inline-flex; }
+  #scenes .scn .chev { display:none !important; }
 </style>
 </head>
 <body>
@@ -810,8 +815,8 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
 
   <!-- docks along the bottom, like OBS -->
   <div class="docks">
-    <section class="dock sscombo"><h2>Scenes &amp; Sources<span class="ssv" role="group" aria-label="View"><button type="button" data-ssv="list">List</button><button type="button" data-ssv="cols">Columns</button></span></h2>
-      <div class="ssbody"><div class="sscol sc1"><div class="ssh"><b>Scenes</b><button type="button" class="plusb" id="addScene" title="Add a scene" aria-label="Add a scene"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="scenes"></div></div><div class="sscol sc2"><div class="ssh"><b id="srcHd">Sources</b><button type="button" class="plusb" id="addSrc2" title="Add a source" aria-label="Add a source"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="srcCol"></div></div></div>
+    <section class="dock sscombo"><h2>Scenes &amp; Sources<span class="ssv" role="group" aria-label="View"><button type="button" data-ssv="list" title="List" aria-label="List"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" data-ssv="cols" title="Columns" aria-label="Columns"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15"/></svg></button></span></h2>
+      <div class="ssbody"><div class="sscol sc1"><div class="ssh"><b>Scenes</b><button type="button" class="plusb" id="addScene" title="Add a scene" aria-label="Add a scene"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="scenes"></div></div><div class="sscol sc2"><div class="ssh"><button type="button" class="ssback" id="ssBack" title="Back to scenes" aria-label="Back to scenes"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Scenes</button><b id="srcHd">Sources</b><button type="button" class="plusb" id="addSrc2" title="Add a source" aria-label="Add a source"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="srcCol"></div></div></div>
       <div class="tb" hidden><button id="delScene" title="Remove scene">Remove</button></div>
     </section>
     <section class="dock gone" aria-hidden="true"><h2>Sources<button type="button" class="hb2" id="srcCog" title="Source settings" aria-label="Source settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="hb2" id="addBtn" title="Add source" aria-label="Add source">+</button></h2>
@@ -2289,21 +2294,23 @@ function dragRow(d, kind, key, onDrop) {
 // hiding, locking and right-click menus); click its arrow again to fold it away.
 let foldShut = false;
 const FOLD_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+let listIn = false; // List view: true while the sources of one scene are open
 let ssCols = true; try { ssCols = localStorage.getItem('ms_ssview') !== 'list'; } catch {}
 function applySsView() {
-  document.body.classList.toggle('cols', ssCols);
+  document.body.classList.toggle('cols', ssCols); document.body.classList.toggle('src-in', !ssCols && listIn);
   document.querySelectorAll('[data-ssv]').forEach((b) => { const on = (b.dataset.ssv === 'cols') === ssCols; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
 }
-document.querySelectorAll('[data-ssv]').forEach((b) => (b.onclick = () => { ssCols = b.dataset.ssv === 'cols'; try { localStorage.setItem('ms_ssview', ssCols ? 'cols' : 'list'); } catch {} applySsView(); renderScenes(); }));
+document.querySelectorAll('[data-ssv]').forEach((b) => (b.onclick = () => { ssCols = b.dataset.ssv === 'cols'; listIn = false; try { localStorage.setItem('ms_ssview', ssCols ? 'cols' : 'list'); } catch {} applySsView(); renderScenes(); }));
+$('#ssBack').onclick = () => { listIn = false; renderScenes(); };
 $('#addSrc2').onclick = (e) => { e.stopPropagation(); openAddSource(); };
 function renderScenes() {
   const box = $('#scenes'), lay = $('#layers');
-  applySsView(); $('#srcHd').textContent = ssCols ? 'Sources' + (editing ? ' — ' + editing : '') : 'Sources';
+  applySsView(); $('#srcHd').textContent = 'Sources' + (editing ? ' — ' + editing : '');
   document.querySelector('.dock.gone').appendChild(lay); // keep the sources list safe while the scenes are drawn again
   box.textContent = '';
   if (!studio.scenes.length) box.appendChild(emptyPanel('No scenes yet', 'A scene is one picture: a camera, slides or a welcome screen.', 'Add a scene', () => $('#addScene').click()));
   studio.scenes.forEach((s) => {
-    const open = !ssCols && s.name === editing && !foldShut;
+    const open = false;
     const d = document.createElement('div'); d.className = 'scn' + (s.name === editing ? ' on' : '') + (open ? ' open' : '');
     d.setAttribute('aria-expanded', String(open));
     const chev = document.createElement('span'); chev.className = 'chev'; chev.innerHTML = FOLD_SVG; chev.title = open ? 'Hide its sources' : 'Show its sources';
@@ -2313,7 +2320,7 @@ function renderScenes() {
     if (s.name === studio.current) { const a = document.createElement('span'); a.className = 'dot'; a.title = 'On air'; if (ssCols) a.textContent = 'ON AIR'; d.appendChild(a); }
     d.onclick = () => { if (s.name !== editing) foldShut = false; editing = s.name; sel = ''; if (!studioMode && s.name !== studio.current) setCurrent(s.name); else renderAll(); };
     // the click before the double-click draws the list again, so find the name again
-    d.ondblclick = () => renameInPlace([...document.querySelectorAll('#scenes .scn .n')].find((x) => x.textContent === s.name) || n, s.name, (v) => { if (v && v !== s.name && !studio.scenes.some((x) => x.name === v)) { if (studio.current === s.name) { studio.current = v; dirtyCurrent = true; } s.name = v; editing = v; save(); } renderAll(); });
+    d.ondblclick = (e) => { if (!ssCols && e && e.isTrusted) { editing = s.name; sel = ''; listIn = true; renderAll(); return; } renameInPlace([...document.querySelectorAll('#scenes .scn .n')].find((x) => x.textContent === s.name) || n, s.name, (v) => { if (v && v !== s.name && !studio.scenes.some((x) => x.name === v)) { if (studio.current === s.name) { studio.current = v; dirtyCurrent = true; } s.name = v; editing = v; save(); } renderAll(); }); }
     d.addEventListener('contextmenu', (e) => showSceneMenu(e, s));
     dragRow(d, 'scene', s.name, (from, below) => {
       const a = studio.scenes, i = a.findIndex((x) => x.name === from); if (i < 0) return;
@@ -2328,7 +2335,7 @@ function renderScenes() {
       f.append(lay, add); box.appendChild(f);
     }
   });
-  if (ssCols) $('#srcCol').appendChild(lay);
+  $('#srcCol').appendChild(lay);
 }
 // a small menu at a point or under a button (right-click on a scene, File / Edit / View / Help, Scene collection)
 function menuAt(x, y, title, items, below) {
