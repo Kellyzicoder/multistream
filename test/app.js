@@ -218,7 +218,7 @@ async function until(fn, ms, what) {
   console.log('screen capture:', JSON.stringify(scr));
 
   // video size: 1080p, with a bitrate above what Facebook allows
-  await studio.click('#setBtn');
+  await studio.evaluate(() => document.getElementById('setBtn').click()); // Settings is in the menu bar and on Home now, so the button is hidden
   const panes = await studio.evaluate(() => [...document.querySelectorAll('#setNav button')].map((b) => b.textContent));
   assert.deepStrictEqual(panes, ['General', 'Channels', 'Video', 'Recording', 'Audio', 'Hotkeys', 'Advanced']);
   // Channels (like Restream): both test channels are listed, the limit is shown, add and remove work
