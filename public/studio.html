@@ -1013,12 +1013,20 @@ let saveT = 0, lastRev = 0, dirtyCurrent = false, serverPreview = '';
 const uid = () => Math.random().toString(36).slice(2, 8);
 const byName = (n) => studio.scenes.find((s) => s.name === n);
 const sceneOf = (n) => byName(n);
+// The OBS engine draws the Portrait layout for channels set to "My Portrait layout". So it draws exactly what the
+// Portrait tab shows, each source is saved with its portrait place (tb) and where it's drawn in the wide picture (lb),
+// worked out here the same way the Portrait tab does. Only for a wide scene collection (a tall one has no Portrait tab).
+function withTallPlaces(list) {
+  if (SH >= SW) return list;
+  const r = (b) => b.map((v) => Math.round(Number(v) || 0));
+  return list.map((sc) => ({ ...sc, layers: (sc.layers || []).map((l) => { try { return { ...l, tb: r(tallBoxOf(l)), lb: r(boundsOf(l)) }; } catch { return l; } }) }));
+}
 function save() {
   histPush();
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     saveT = 0;
-    const body = { scenes: studio.scenes, audio: studio.audio };
+    const body = { scenes: withTallPlaces(studio.scenes), audio: studio.audio };
     if (dirtyCurrent) { body.current = studio.current; dirtyCurrent = false; }
     try { const r = await fetch('/api/studio', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json()); if (r.rev) lastRev = r.rev; } catch {}
   }, 300);
