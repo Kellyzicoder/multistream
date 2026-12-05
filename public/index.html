@@ -1130,6 +1130,8 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .homeb { width:38px; height:36px; padding:0 !important; display:grid; place-items:center; flex:none; }
   .homeb svg { width:17px; height:17px; }
   .pgt[hidden] { display:none !important; }
+  /* Auto start card sits under the Channels list instead of floating over the page */
+  #chCard + .asrun, .asrun.docked { position:static !important; width:auto !important; margin:10px 0 0 !important; }
 </style>
 </head>
 <body>
@@ -2976,6 +2978,7 @@ function showPage(p) {
   syncPreview();
 }
 // Home screen: opens over the page; choosing a page closes it. The Production's own Home button calls window.msHome().
+  try { const ar = document.getElementById('asRun'), cc = document.getElementById('chCard'); if (ar && cc && cc.parentNode) cc.parentNode.insertBefore(ar, cc.nextSibling); } catch {}
 const homeOpen = (on) => { document.documentElement.classList.toggle('home-open', on); if (on) { const c = document.querySelector('#pageTabs [aria-current="page"]'); if (c) c.focus({ preventScroll: true }); } };
 window.msHome = () => homeOpen(!document.documentElement.classList.contains('home-open'));
 $('#homeBtn').onclick = () => homeOpen(true); $('#homeClose').onclick = () => homeOpen(false);
