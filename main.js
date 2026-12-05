@@ -552,6 +552,11 @@ const openSettingsPane = (pane) => {
 };
 // Clicks a button inside a window (used by the menu items).
 const clickIn = (w, sel) => { if (w && !w.isDestroyed()) w.webContents.executeJavaScript(`(function(){const b=document.querySelector(${JSON.stringify(sel)});if(b)b.click();})()`).catch(() => {}); };
+// Sends a menu command to the Production: the one inside the main window, or the Production window if that is the focused one.
+const studioCmd = (cmd) => {
+  const w = focusedWin(); if (!w || w.isDestroyed()) return;
+  w.webContents.executeJavaScript(`(function(){const f=document.querySelector('#studioView iframe');const t=f&&f.contentWindow?f.contentWindow:window;t.postMessage({msMenu:${JSON.stringify(cmd)}},'*');})()`).catch(() => {});
+};
 // Opens a folder in Explorer or Finder, making it first if it does not exist.
 const openFolder = (dir) => { try { fs.mkdirSync(dir, { recursive: true }); } catch {} shell.openPath(dir); };
 // Remux: copy recordings into MP4 files without encoding again (fast, same quality), like OBS
@@ -588,6 +593,9 @@ function buildMenu() {
   const template = [
     ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
     { label: 'File', submenu: [
+      { label: 'New scene', click: () => studioCmd('newScene') },
+      { label: 'Import scenes from OBS...', click: () => studioCmd('importObs') },
+      { type: 'separator' },
       { label: 'Show Recordings', click: () => openFolder(process.env.MULTISTREAM_RECORDINGS) },
       { label: 'Remux Recordings', click: () => remuxRecordings() },
       { type: 'separator' },
@@ -596,7 +604,15 @@ function buildMenu() {
       { type: 'separator' },
       { label: 'Exit', role: 'quit' },
     ] },
-    { role: 'editMenu' },
+    { label: 'Edit', submenu: [
+      { role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
+      { type: 'separator' },
+      { label: 'Copy source', click: () => studioCmd('copySource') },
+      { label: 'Paste source', click: () => studioCmd('pasteSource') },
+      { label: 'Remove source', click: () => studioCmd('removeSource') },
+      { label: 'Source settings', click: () => studioCmd('sourceSettings') },
+      { label: 'Filters', click: () => studioCmd('filters') },
+    ] },
     { label: 'Scene Collection', submenu: [
       { label: 'New...', click: () => collDo('new') },
       { label: 'Duplicate...', click: () => collDo('duplicate') },
@@ -610,7 +626,11 @@ function buildMenu() {
     ] },
     { label: 'View', submenu: [
       { label: 'Fullscreen Interface', accelerator: 'F11', click: () => { const w = focusedWin(); if (w) w.setFullScreen(!w.isFullScreen()); } },
-      { label: 'Reset Panels', click: () => clickIn(studioWin || win, '#resetLayout') },
+      { label: 'Studio mode', click: () => studioCmd('studioMode') },
+      { label: 'Meters side to side', click: () => studioCmd('mixerH') },
+      { label: 'Meters up and down', click: () => studioCmd('mixerV') },
+      { type: 'separator' },
+      { label: 'Reset Panels', click: () => studioCmd('resetPanels') },
       { type: 'separator' },
       { label: 'Open Multiview', submenu: [
         ...ds.map((d) => ({ label: `Display ${d.n}${d.main ? ' (main)' : ''}: ${d.w}x${d.h}`, click: () => openMultiview(d.id) })),
