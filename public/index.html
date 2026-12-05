@@ -1112,10 +1112,29 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .fbalso input { width:18px; height:18px; accent-color:var(--blue); }
   .fbpages button { text-align:left; padding:12px 16px; border-radius:14px; border:1px solid var(--line); background:var(--field); color:var(--text); font-size:14px; font-weight:500; cursor:pointer; }
   .fbpages button[aria-checked="true"] { background:var(--blue); border-color:var(--blue); color:var(--onblue, #fff); font-weight:600; }
+
+  /* ---- Home screen: the side menu is gone; the Home button opens every page as a big button ---- */
+  html, html.nav-small { --navw:0px !important; }
+  body { padding-left:0 !important; }
+  .snv { display:none !important; position:fixed !important; inset:0 !important; width:auto !important; z-index:60 !important; padding:0 28px 28px !important; border:0 !important; background:var(--bg, #0a0e1f) !important; overflow:auto; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:min-content; gap:16px; align-content:start; }
+  html.home-open .snv { display:grid !important; }
+  .snv-top, .snv-sp, .snv-live { display:none !important; }
+  #pageTabs { display:contents !important; }
+  .home-head { grid-column:1 / -1; display:flex; align-items:center; gap:14px; padding:22px 0 8px; }
+  .home-head b { font-size:20px; font-weight:700; } .home-head span { color:var(--muted); }
+  .home-head button { margin-left:auto; display:flex; align-items:center; gap:8px; border:0; border-radius:10px; padding:9px 14px; background:var(--btn); color:var(--text); font-weight:600; }
+  #pageTabs button, .snv-b { flex-direction:column !important; align-items:flex-start !important; justify-content:flex-end !important; gap:6px !important; height:150px; padding:20px !important; border-radius:16px !important; border:1px solid var(--gl-line, var(--line)) !important; background:var(--card, rgba(24,30,64,.72)) !important; font-size:15px !important; font-weight:700 !important; color:var(--text) !important; }
+  #pageTabs button svg, .snv-b svg { width:26px !important; height:26px !important; margin-bottom:auto; }
+  #pageTabs button[aria-current="page"] { border-color:var(--text) !important; }
+  html.nav-small #pageTabs span, html.nav-small .snv-b span { display:inline !important; }
+  .homeb { width:38px; height:36px; padding:0 !important; display:grid; place-items:center; flex:none; }
+  .homeb svg { width:17px; height:17px; }
+  .pgt[hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<aside class="snv" id="sideNav" aria-label="Menu">
+<aside class="snv" id="sideNav" aria-label="Home">
+  <div class="home-head"><b>Home</b><span>Pick where to go</span><button type="button" id="homeClose" title="Close (Esc)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close</button></div>
   <div class="snv-top">
     <span class="snv-logo"><svg viewBox="20 16 60 76" fill="none" aria-hidden="true"><path d="M31 59V28L50 47L69 28V59" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="85" r="6" fill="var(--red)"/></svg></span>
     <span class="snv-name">Multistream</span>
@@ -1136,6 +1155,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   <div class="snv-live" id="navLive" title="Is the Production sending?"><i></i><b id="navLiveT">Offline</b><span id="navLiveS">Ready</span></div>
 </aside>
 <header class="top">
+  <button type="button" class="hb homeb" id="homeBtn" title="Home: all the pages" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
   <h1 class="pgt" id="pageTitle">Livestream</h1><span class="hl-badge" id="pageBadge" hidden></span><span class="mv-chip" id="mvShape" hidden></span>
   <span class="sp"></span>
   <span class="gl-acts" id="rcActs" hidden><span class="rc-where" id="rcWhere"></span><button type="button" class="hb pl" id="rcOpen">Open folder</button><button type="button" class="hb pl" id="rcDone" title="Recordings that you moved to the Done folder">Done folder</button><button type="button" class="hb pl" id="rcRemux">Remux to MP4</button></span>
@@ -2943,7 +2963,7 @@ function showPage(p) {
   document.documentElement.classList.toggle('on-studio', page === 'studio');
   $('#glActs').hidden = page !== 'dash'; $('#rcActs').hidden = page !== 'rec'; $('#mvActs').hidden = page !== 'cr'; $('#anActs').hidden = page !== 'stats'; if (page !== 'cr') $('#mvShape').hidden = true;
   { let small = false; try { small = localStorage.getItem('ms_nav_small') === '1'; } catch {} document.documentElement.classList.toggle('nav-small', page === 'cr' || small); } $('#scActs').hidden = page !== 'coll';
-  $('#pageTitle').textContent = page === 'cr' ? 'Multiview' : XPAGES[page] ? XPAGES[page].title : 'Livestream';
+  $('#pageTitle').textContent = page === 'cr' ? 'Multiview' : XPAGES[page] ? XPAGES[page].title : 'Livestream'; $('#pageTitle').hidden = page === 'dash' || page === 'studio'; // the Livestream and the Production show no page name
   $('.app').hidden = page !== 'dash';
   $('#crView').hidden = page !== 'cr';
   document.querySelectorAll('.xpage').forEach((x) => { x.hidden = !(XPAGES[page] && x.id === XPAGES[page].el); });
@@ -2955,7 +2975,12 @@ function showPage(p) {
   pollThumbs();
   syncPreview();
 }
-pageTabs.forEach((b) => { b.onclick = () => { if (b.dataset.page === page) return; showPage(b.dataset.page); }; }); // the open tab stays as it is
+// Home screen: opens over the page; choosing a page closes it. The Production's own Home button calls window.msHome().
+const homeOpen = (on) => { document.documentElement.classList.toggle('home-open', on); if (on) { const c = document.querySelector('#pageTabs [aria-current="page"]'); if (c) c.focus({ preventScroll: true }); } };
+window.msHome = () => homeOpen(!document.documentElement.classList.contains('home-open'));
+$('#homeBtn').onclick = () => homeOpen(true); $('#homeClose').onclick = () => homeOpen(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('home-open')) { e.preventDefault(); homeOpen(false); } });
+pageTabs.forEach((b) => { b.onclick = () => { homeOpen(false); if (b.dataset.page === page) return; showPage(b.dataset.page); }; }); // the open page stays as it is
 // the side menu: big (with words) or small (icons only); remembered on this computer
 // "on" is the choice made with the arrow; it is kept for every page. The Production and the Multiview always show the narrow menu, whatever the choice.
 function setNavSmall(on) {
@@ -3831,7 +3856,7 @@ async function applySettings() {
 // Output has two tabs like OBS: Streaming and Recording
 $('#otabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-ot]'); if (!b) return; document.querySelectorAll('#otabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); document.querySelectorAll('.pane[data-pane="output"] .g2[data-ot]').forEach((g) => { g.hidden = g.dataset.ot !== b.dataset.ot; }); });
 $('#setNav').addEventListener('click', (e) => { const b = e.target.closest('button[data-pane]'); if (b) showPane(b.dataset.pane); });
-$('#setBtn').onclick = () => openSettings('appearance');
+$('#setBtn').onclick = () => { homeOpen(false); openSettings('appearance'); };
 $('#ytBtn').onclick = () => openSettings('stream');
 $('#fbBtn').onclick = () => openSettings('stream');
 window.msOpenSettings = (n) => openSettings(n);

@@ -722,6 +722,8 @@ html.a-calm body { background:var(--bg) !important; }
   #modeBtn.on { background:color-mix(in srgb, var(--sel) 22%, transparent) !important; color:var(--text) !important; font-weight:600 !important; box-shadow:inset 0 0 0 1px var(--sel) !important; }
   .ptitle { font-size:22px !important; }
   .advd { margin-top:14px; } .advd > summary { cursor:pointer; font-size:13px; color:var(--muted); padding:6px 0; }
+  .homeb { width:38px; height:36px; display:grid; place-items:center; flex:none; padding:0 !important; border-radius:10px !important; }
+  .homeb[hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -756,7 +758,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <button type="button" id="navSet" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </aside>
 <div class="obs">
-  <header class="ptop" id="ptop"><h1 class="ptitle">Production</h1><nav class="mbar" id="mbar" aria-label="Menu bar"><button type="button" data-m="file">File</button><button type="button" data-m="edit">Edit</button><button type="button" data-m="view">View</button><button type="button" data-m="settings">Settings</button><button type="button" data-m="help">Help</button></nav><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
+  <header class="ptop" id="ptop"><button type="button" class="homeb" id="homeBtn" title="Home: all the pages" aria-label="Home" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></button><span class="grow"></span><button type="button" class="pcoll" id="pColl" title="Scene collection" hidden></button></header>
   <!-- Preview (the scene you are editing) and Program (what viewers see), like OBS Studio Mode -->
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
   <div class="stageCol" id="stageCol">
@@ -2330,6 +2332,16 @@ const mbarItems = {
   view: () => [['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
 };
+// Home button (only when the Production runs inside the main window) and the commands the app's menu bar sends here
+try { if (parent !== window && typeof parent.msHome === 'function') { $('#homeBtn').hidden = false; $('#homeBtn').onclick = () => parent.msHome(); } } catch {}
+const menuCmds = {
+  newScene: () => $('#addScene').click(), importObs: () => $('#impBtn').click(), studioMode: () => $('#modeBtn').click(), resetPanels: () => $('#resetLayout').click(),
+  mixerH: () => document.querySelector('[data-mxl=h]').click(), mixerV: () => document.querySelector('[data-mxl=v]').click(),
+  copySource: () => { const cl = curLayer(); if (cl) { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); } },
+  pasteSource: () => { if (clip) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })); },
+  removeSource: () => { if (curLayer()) $('#srcDel').click(); }, sourceSettings: () => { if (curLayer()) $('#srcCog').click(); }, filters: () => { const cl = curLayer(); if (cl) openFilters(cl); },
+};
+window.addEventListener('message', (e) => { if (e.source !== window && e.source !== parent) return; const c = e.data && e.data.msMenu; if (typeof c === 'string' && Object.prototype.hasOwnProperty.call(menuCmds, c)) { try { menuCmds[c](); } catch {} } });
 document.querySelectorAll('#mbar button').forEach((b) => {
   b.onclick = (e) => { e.stopPropagation(); const open = ctxMenu && ctxMenu.dataset.m === b.dataset.m; closeCtx(); if (open) return; const r = b.getBoundingClientRect(); const m = menuAt(r.left, r.bottom + 6, '', mbarItems[b.dataset.m](), true); m.dataset.m = b.dataset.m; b.classList.add('on'); };
 });
