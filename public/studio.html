@@ -951,8 +951,9 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
     ['clear', 'blur', 'solid'].forEach((k) => document.documentElement.classList.toggle('ps-' + k, a.panel === k));
     const r = document.documentElement.style;
     // a white main colour on the light (white) theme would not show: it becomes dark there
-    if (hexOk(a.accent)) { const acc = light && lum(a.accent) > 0.8 ? '#1f2933' : a.accent; r.setProperty('--sel', acc); r.setProperty('--onsel', lum(acc) > 0.3 ? '#05130a' : '#ffffff'); }
-    else { r.removeProperty('--sel'); r.removeProperty('--onsel'); }
+    // no colour picked: the default one, white
+    const pick = hexOk(a.accent) ? a.accent : '#f5f5f5';
+    const acc = light && lum(pick) > 0.8 ? '#1f2933' : pick; r.setProperty('--sel', acc); r.setProperty('--onsel', lum(acc) > 0.3 ? '#05130a' : '#ffffff');
   }
   apply(); window.msApplyLook = () => { apply(); try { phColors(); } catch {} };
   window.addEventListener('storage', (e) => { if (e.key === 'ms_access') { apply(); try { phColors(); } catch {} } });
@@ -3584,7 +3585,7 @@ function stopSend() {
 }
 // Theme and main colour (the same setting as the Stream page: Settings, Appearance). White is one of the colours.
 (function () {
-  const COLS = ['#3b6cff', '#22c55e', '#14b8a6', '#6366f1', '#a78bfa', '#fb923c', '#eab308', '#ffffff'];
+  const COLS = ['#f5f5f5', '#3b6cff', '#22c55e', '#14b8a6', '#6366f1', '#a78bfa', '#fb923c', '#eab308']; // the first one is the default
   const th = document.getElementById('lookTheme'), cols = document.getElementById('lookCols'); if (!th || !cols) return;
   const get = () => { try { return JSON.parse(localStorage.getItem('ms_access') || '{}') || {}; } catch { return {}; } };
   const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 7; hex.className = 'hexin'; hex.placeholder = '#3b6cff'; hex.title = 'Any colour, for example #ff0080';
