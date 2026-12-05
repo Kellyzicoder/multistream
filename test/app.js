@@ -103,17 +103,18 @@ async function until(fn, ms, what) {
   await dash.evaluate(() => localStorage.removeItem('ms_studio_window'));
   // close the Welcome screen that a new start shows, so the side menu can be clicked
   await dash.evaluate(() => { try { sessionStorage.setItem('ms_welcomed', '1'); } catch {} const w = document.getElementById('welcome'); if (w) w.classList.remove('open'); document.documentElement.classList.remove('wl-first'); });
-  await dash.click('#pageTabs [data-page=studio]');
+  const goTab = async (pg) => { await dash.click('#homeBtn'); await dash.click('#pageTabs [data-page=' + pg + ']'); }; // the side menu is now behind the Home icon
+  await goTab('studio');
   await until(() => dash.evaluate(() => { const f = document.querySelector('#studioView iframe'); try { return Boolean(f && f.contentWindow && typeof f.contentWindow.msStart === 'function'); } catch { return false; } }), 30000, 'the Studio inside the window');
   assert.strictEqual(app.windows().length, 1, 'no second window was opened');
   assert.ok(await dash.evaluate(() => !document.getElementById('studioView').hidden), 'the Studio page shows');
-  await dash.click('#pageTabs [data-page=dash]'); await sleep(800);
+  await goTab('dash'); await sleep(800);
   assert.ok(await dash.evaluate(() => document.getElementById('studioView').hidden && Boolean(document.querySelector('#studioView iframe'))), 'Go Live shows and the Studio keeps running');
   ok('Studio opens inside the window (one window only) and keeps running on the Go Live page');
   await dash.evaluate(() => localStorage.setItem('ms_studio_window', '1')); // test only: the rest of the test needs the Stream page and the Studio side by side
 
   // 5. open the Studio from the dashboard
-  const [studio] = await Promise.all([app.waitForEvent('window', { timeout: 30000 }), dash.click('#pageTabs [data-page=studio]')]);
+  const [studio] = await Promise.all([app.waitForEvent('window', { timeout: 30000 }), goTab('studio')]);
   watch(studio, 'studio');
   await studio.waitForLoadState('domcontentloaded');
   await sleep(3000);
