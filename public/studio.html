@@ -129,22 +129,23 @@
   .scenebar .sbtn .ed { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; color:var(--muted); background:rgba(255,255,255,.07); font-size:12px; }
   .scenebar .sbtn .ed:hover { color:var(--text); background:rgba(255,255,255,.15); }
   .scenebar .sadd { color:var(--muted); border-style:dashed; padding:11px 16px; font-size:17px; line-height:1; }
-  /* editing one scene: a tall panel beside the scene column, pointing at the scene (the pictures make room instead of being covered) */
-  .scenepop { position:relative; flex:none; width:300px; align-self:stretch; margin:0 4px 0 0; padding:14px; border-radius:16px; background:rgba(18,23,54,.97); border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; }
+  /* editing one scene: a tall panel floating beside the scene column, over the other panels (they do not move), pointing at the scene */
+  .upper { position:relative; }
+  .scenepop { position:relative; flex:none; position:absolute; z-index:30; left:var(--px, 230px); top:0; bottom:0; width:340px; margin:0; padding:14px; border-radius:16px; background:#141a3a; border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; }
   .scenepop .spbody { display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; flex:1; }
-  .scenepop::after { content:""; position:absolute; left:-8px; top:var(--ay, 30px); width:16px; height:16px; background:rgba(18,23,54,.97); border-left:1px solid rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.16); transform:rotate(45deg); }
+  .scenepop::after { content:""; position:absolute; left:-8px; top:var(--ay, 30px); width:16px; height:16px; background:#141a3a; border-left:1px solid rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.16); transform:rotate(45deg); }
   html.t-light .scenepop, html.t-light .scenepop::after { background:#fff; }
   .scenepop .sph { display:flex; align-items:center; gap:10px; } .scenepop .sph b { font-size:15px; }
+  .scenepop .sph .spx { width:32px; height:32px; padding:0 !important; display:grid; place-items:center; font-size:14px; }
+  .scenepop > .screen { flex:none; height:210px; min-height:0; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; }
   .scenepop .sph .sp1 { flex:1; } .scenepop .sph button { padding:6px 12px; border-radius:10px; font-size:13px; }
   .scenepop #layers { display:flex; flex-direction:column; gap:6px; padding:0; max-height:none; overflow:visible; }
   .scenepop #layers .lyr { margin:0; padding:6px 10px; border-radius:10px; border:1px solid var(--gl-line); background:rgba(255,255,255,.05); }
   .scenepop .padd { width:100%; padding:8px 12px; border-radius:10px; border:1.5px dashed var(--gl-line); background:transparent; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; }
   .scenepop > .srcbar { position:static; transform:none; margin:0; max-width:none; box-shadow:none; align-self:stretch; flex-wrap:wrap; }
   /* Focus: only the Live picture (the Preview shows up while you edit a scene), the sound standing up on the right */
-  body.ws-focus:not(.ws-edit) .stage > .screen:first-child, body.ws-focus:not(.ws-edit) .stage > .mid { display:none !important; }
-  body.ws-edit .stage > .screen:first-child { display:flex !important; }
-  /* while editing in Focus the panel takes some width, so Preview sits above Live with Transition between them */
-  body.ws-focus.ws-edit .stage { flex-direction:column; align-items:stretch; } body.ws-focus.ws-edit .stage > .screen { flex:1 1 0; min-height:0; } body.ws-focus.ws-edit .stage > .mid { flex-direction:row; justify-content:center; }
+  body.ws-focus .stage > #pvScreen, body.ws-focus .stage > .mid { display:none !important; }
+  body.ws-focus .stage > #lvScreen { display:flex !important; } /* the Live picture always shows in Focus, Studio mode on or off */
   body.ws-focus .docks { display:none !important; }
   body.ws-focus #dockR { width:auto !important; min-width:180px; }
   body.ws-focus .wsctl { display:flex; gap:10px; margin-left:auto; align-items:center; }
@@ -367,8 +368,9 @@
   .rzx { top:10px; bottom:10px; right:0; width:7px; cursor:col-resize; border-radius:999px; } .rzy { left:10px; right:10px; bottom:0; height:7px; cursor:row-resize; border-radius:999px; }
   @media (max-width:1000px) { .split, .rz { display:none; } }
   /* ---------- Studio Mode off: only the live picture ---------- */
-  body.single .stage > .mid, body.single .stage > .screen + .mid + .screen { display:none; }
+  body.single .stage > .mid, body.single .stage > #lvScreen { display:none; }
   body.single .stage > .screen:first-child { max-width:min(100%, calc((100vh - 360px) * 16 / 9)); margin:0 auto; }
+  body.ws-edit #scenePop #ev { border-width:2px; border-color:var(--sel); box-shadow:none; } body.ws-edit #scenePop .onair #ev { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5); }
   body.single #ev { border-color:var(--red); box-shadow:0 0 0 3px var(--red), 0 0 40px rgba(255,77,90,.5), 0 14px 44px rgba(0,0,0,.45); }
   /* ---------- right-click menu on the pictures ---------- */
   .ctxm { position:fixed; z-index:70; min-width:250px; max-width:340px; padding:6px; border-radius:16px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); box-shadow:var(--gl-sh), inset 0 1px 0 var(--gl-hi); }
@@ -579,7 +581,7 @@ html.a-calm body { background:var(--bg) !important; }
   .upper { gap:16px; } .upper .sdock { min-width:0; }
   .upper .stageCol { border-radius:20px; background:var(--gl); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur); border:1px solid var(--gl-line); padding:0 22px; gap:18px; }
   .stageCol .screen .cap { font-size:12px; color:var(--soft); margin-bottom:8px; } .stageCol .screen .cap span { color:var(--soft); } .livetag { color:#ff6b74; }
-  .stageCol canvas.v { border-radius:14px; border:2px solid var(--sel); } .stage .screen + .mid + .screen canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
+  .stageCol canvas.v { border-radius:14px; border:2px solid var(--sel); } .stage #lvScreen canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
   body.single .stage canvas.v { border-width:3px; border-color:#ff4d5a; box-shadow:0 0 0 3px rgba(255,77,90,.5), 0 0 28px rgba(255,77,90,.55); }
   /* each picture box is exactly the picture's shape, as big as fits, in the middle (sized by fitStage) */
   .stageCol canvas.v, html.tall .stageCol canvas.v { flex:none; align-self:center; max-height:none; max-width:none; margin:0; }
@@ -803,7 +805,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <div class="upper"><aside class="sdock" id="dockL" aria-label="Panels on the left"></aside><div class="split v" id="splitL" title="Drag to make the left panels wider or narrower" hidden></div>
   <!-- Focus workspace: the scenes as a column of buttons on the left, and editing one scene (opened from its ✎) in a tall panel beside it -->
 <div class="scenebar" id="sceneBar" role="group" aria-label="Scenes"></div>
-<div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone">Done</button></div><div class="spbody"><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div></div>
+<div class="scenepop" id="scenePop" hidden><div class="sph"><b id="spName"></b><span class="sp1"></span><button type="button" id="spRename">Rename</button><button type="button" id="spDone" class="spx" title="Close (Esc)" aria-label="Close">✕</button></div><div class="spbody"><div id="spList"></div><div><button type="button" class="padd" id="spAdd">+ Add source</button></div></div></div>
   <div class="stageCol" id="stageCol">
     <!-- shown only while a destination is set to use its own Instagram shape - switches between the normal
          Preview/Live pair and the Instagram picture, instead of splitting the screen between both at once -->
@@ -812,12 +814,12 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
       <button type="button" role="tab" aria-selected="false" class="stageTab" data-tab="insta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/></svg><span>Portrait</span><small class="tch" id="tabTallCh"></small><i class="tlive" title="Live"></i></button>
     </div>
     <div class="stage">
-      <div class="screen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
+      <div class="screen" id="pvScreen"><div class="cap"><span id="evT">Preview</span> <span id="editName"></span></div><canvas id="ev" class="v" width="960" height="540"></canvas></div>
       <div class="mid">
         <button id="transBtn" class="trans" title="Put the Preview scene on air (Live)">Transition</button>
         <p class="note" id="hint">Pick a scene, then press Transition to put it on air.</p>
       </div>
-      <div class="screen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
+      <div class="screen" id="lvScreen"><div class="cap">Live <span id="airName"></span> <b class="livetag" id="liveTag" hidden>● LIVE</b></div><canvas id="cv" class="v" width="1280" height="720"></canvas></div>
     </div>
     <!-- the Instagram (9:16) picture, edited the same way as the normal one, but as its own tab rather than a
          third picture squeezed in beside the other two -->
@@ -1787,7 +1789,7 @@ setFps(30);
 // The Program picture is small while nothing is sent (saves the computer's work) and full size while sending.
 let mvBig = false; // the Program picture is 1080p only because the Multiview's big box needs it
 function fitStage() {
-  document.querySelectorAll('.stage .screen, #tallPanel').forEach((sc) => {
+  document.querySelectorAll('.stage .screen, #tallPanel, #scenePop .screen').forEach((sc) => {
     const c = sc.querySelector('canvas.v'); if (!c || !sc.clientWidth || !c.width) return;
     const cap = sc.querySelector('.cap'), W = sc.clientWidth - 6, H = sc.clientHeight - (cap ? cap.offsetHeight + 10 : 0) - 6, ar = c.width / c.height;
     const w = Math.max(60, Math.floor(Math.min(W, H * ar))), key = w + ':' + ar.toFixed(3);
@@ -2303,6 +2305,7 @@ function dragRow(d, kind, key, onDrop) {
   d.addEventListener('dragleave', clear);
   d.addEventListener('drop', (e) => { clear(); if (!dragRowKey.startsWith(kind + ':')) return; e.preventDefault(); const from = dragRowKey.slice(kind.length + 1); dragRowKey = ''; if (from !== key) onDrop(from, below(e)); });
 }
+const pvScreen = $('#pvScreen'); // the Preview picture (it moves into the scene panel while you edit in Focus)
 let scenePopFor = ''; // the scene being edited from its ✎ (Focus workspace)
 // Scenes work like folders: click one and it opens to show its sources under it (the same list, with all its moving,
 // hiding, locking and right-click menus); click its arrow again to fold it away.
@@ -2377,6 +2380,7 @@ function openScenePop(name) {
   scenePopFor = name; editing = name; sel = '';
   document.body.classList.add('ws-edit');
   const pop = $('#scenePop'); pop.hidden = false; $('#spName').textContent = name;
+  pop.querySelector('.sph').after(pvScreen); // the Preview of this scene, in the panel (the Live picture behind stays as it is)
   pop.appendChild($('#srcBar')); // Properties / Filters for the source you pick, in the panel
   renderAll();
   requestAnimationFrame(() => {
@@ -2384,10 +2388,11 @@ function openScenePop(name) {
     try { fitStage(); } catch {}
   });
 }
-// the panel stands full height beside the scene column, and its little arrow points at the scene you clicked
+// the panel floats full height just right of the scene column, and its little arrow points at the scene you clicked
 function placeScenePop() {
   const pop = $('#scenePop'); if (pop.hidden) return;
   const b = [...document.querySelectorAll('#sceneBar .sbtn')].find((x) => x.dataset.name === scenePopFor); if (!b) return;
+  const bar = $('#sceneBar'); pop.style.setProperty('--px', (bar.offsetLeft + bar.offsetWidth + 8) + 'px');
   const pr = pop.getBoundingClientRect(), br = b.getBoundingClientRect();
   pop.style.setProperty('--ay', Math.max(12, Math.min(pr.height - 28, Math.round(br.top + br.height / 2 - pr.top - 8))) + 'px');
 }
@@ -2397,9 +2402,12 @@ function closeScenePop() {
   if (!scenePopFor && $('#scenePop').hidden) return;
   scenePopFor = ''; document.body.classList.remove('ws-edit');
   $('#scenePop').hidden = true; $('#stageCol').appendChild($('#srcBar'));
+  document.querySelector('.stage').prepend(pvScreen); // the Preview goes back where it lives
   renderAll(); try { fitStage(); } catch {}
 }
 $('#spDone').onclick = () => closeScenePop();
+// Esc closes the panel too (but not while typing)
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scenePopFor && !e.target.closest('input, textarea, select, [contenteditable]') && !document.querySelector('.modal:not([hidden]), .dlg[open]')) closeScenePop(); });
 $('#spAdd').onclick = () => openAddSource();
 $('#spRename').onclick = () => {
   const s = byName(scenePopFor); if (!s) return;
@@ -2816,7 +2824,9 @@ const ICON = { camera: 'Video capture', window: 'Window', image: 'Picture', vide
 function renderLayers() {
   const s = byName(editing), box = $('#layers'); box.textContent = '';
   $('#editName').textContent = editing ? '(' + editing + ')' : ''; $('#airName').textContent = studio.current ? '(' + studio.current + ')' : '';
-  $('#evT').textContent = studioMode ? 'Preview' : 'Live';
+  // in the Focus scene panel the picture is the scene you are editing: it only says Live (and goes red) when that scene is on air
+  const popAir = !!scenePopFor && editing === studio.current; pvScreen.classList.toggle('onair', popAir);
+  $('#evT').textContent = scenePopFor ? (popAir ? 'Live' : (studioMode ? 'Preview' : 'Editing, not on air')) : (studioMode ? 'Preview' : 'Live');
   $('#hint').textContent = sel ? 'Drag to move. Drag a corner or edge to resize. Hold Alt and drag an edge to crop.' : (studioMode ? 'Pick a scene, then press Transition to put it on air. Click an item in the Preview to move it.' : 'Click a scene to put it on air. Click an item in the picture to move it.');
   if (!s) { box.appendChild(emptyPanel('Start here', 'Click + to make your first scene. A scene is one screen layout, like "Welcome" or "Sermon".', 'Add a scene', () => $('#addScene').click())); $('#propsBox').hidden = true; return; }
   const hasAudioHere = studio.audio.some((a) => (s.audio || []).includes(a.id));
