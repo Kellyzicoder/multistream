@@ -8,7 +8,7 @@
     "start": "node server.js",
     "app": "electron .",
     "dist": "electron-builder",
-    "test": "node test/unit.js",
+    "test": "node test/unit.js && node test/engine-tall.js",
     "test:app": "node test/app.js"
   },
   "dependencies": {

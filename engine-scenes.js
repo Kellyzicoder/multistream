@@ -60,6 +60,11 @@ let onAir = '';
 // The size of the picture in pixels.
 let size = [1920, 1080];
 let last = null;          // the last data, so changed settings can be put back after a picture loads
+// The Portrait layout, made as a second, tall picture while a channel is set to "My Portrait layout" and you're live.
+// The engine draws the same scenes twice: every source gets a second item in the tall picture, at its Portrait place.
+// Only while that is on: otherwise nothing here changes from before.
+const TALL = [1080, 1920]; // the tall picture's size (the same numbers the Production's Portrait tab uses)
+let tallVideo = null, mainVideo = null;
 
 // True on the Mac.
 const mac = () => process.platform === 'darwin';
@@ -272,7 +277,7 @@ function inputFor(l) {
 }
 
 // ---- where a source sits in the picture (same rules as the Studio's place() and pic()) ----
-function place(item, l, input) {
+function place(item, l, input, cropPx) {
   const x = l.x || 0, y = l.y || 0, w = l.w || size[0], h = l.h || size[1];
   const flipX = l.flipH ? -1 : 1, flipY = l.flipV ? -1 : 1;
   try {
@@ -298,12 +303,39 @@ function place(item, l, input) {
     const c = (l.pfx && l.pfx.crop) || {};
     const sw = input.width || 0, sh = input.height || 0;
     const pc = (v) => Math.min(90, Number(v) || 0) / 100;
-    item.crop = sw && sh
+    item.crop = cropPx ? cropPx : sw && sh
       ? { left: Math.round(sw * pc(c.l)), top: Math.round(sh * pc(c.t)), right: Math.round(sw * pc(c.r)), bottom: Math.round(sh * pc(c.b)) }
       : { left: 0, top: 0, right: 0, bottom: 0 };
     item.visible = l.visible !== false;
     item.deferUpdateEnd();
   } catch (e) { console.log('[engine] place:', e.message); }
+}
+
+// ---- the tall picture: where each source sits in it ----
+// Its place from the Portrait tab (worked out by the Production and saved with the source as tb), or else, for an
+// older save, the same rule the Production uses: something filling the whole picture fills the tall one, anything
+// smaller keeps its shape and its place relative to the frame.
+function tallBox(l) {
+  if (Array.isArray(l.tb) && l.tb.length === 4) return l.tb;
+  if (l.tall) return [l.tall.x, l.tall.y, l.tall.w, l.tall.h];
+  const [W, H] = size, [TW, TH] = TALL;
+  const x = l.x || 0, y = l.y || 0, w = l.w || W, h = l.h || H;
+  if (x <= 1 && y <= 1 && x + w >= W - 1 && y + h >= H - 1) return [0, 0, TW, TH];
+  const k = TW / W, bw = w * k, bh = h * k, cx = (x + w / 2) / W * TW, cy = (y + h / 2) / H * TH;
+  return [Math.max(0, Math.min(TW - bw, cx - bw / 2)), Math.max(0, Math.min(TH - bh, cy - bh / 2)), bw, bh];
+}
+// Places a source's second item in the tall picture.
+function placeTall(item, w) {
+  const l = w.l0, [x, y, bw, bh] = tallBox(l);
+  if (GFX.has(l.type)) {
+    // a graphic is drawn on a full-size page; the tall picture takes just its part of that page (lb = where it is drawn)
+    const [W, H] = size, b = Array.isArray(l.lb) && l.lb.length === 4 ? l.lb : [l.x || 0, l.y || 0, l.w || W, l.h || H];
+    const px = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
+    const crop = { left: px(b[0], W), top: px(b[1], H), right: px(W - b[0] - b[2], W), bottom: px(H - b[1] - b[3], H) };
+    place(item, { x, y, w: bw, h: bh, fit: 'fit', visible: w.l.visible }, w.input, crop);
+    return;
+  }
+  place(item, { ...l, x, y, w: bw, h: bh, fit: l.fit === 'natural' ? 'fit' : l.fit }, w.input);
 }
 
 // ---- the scenes ----
@@ -327,7 +359,7 @@ function buildScene(sc, audio) {
     // graphics fill the whole picture (the page draws them in their place); a name bar is always there, so
     // it can slide out by itself when it is hidden
     const at = GFX.has(l.type) ? { x: 0, y: 0, w: size[0], h: size[1], fit: 'stretch', visible: l.type === 'lower' ? true : l.visible } : l;
-    want.push({ id: l.id, key: got.key, input: got.input, l: at });
+    want.push({ id: l.id, key: got.key, input: got.input, l: at, l0: l });
   });
   // the sound inputs this scene uses (they have no picture, so where they sit does not matter)
   (sc.audio || []).forEach((id) => {
@@ -337,15 +369,25 @@ function buildScene(sc, audio) {
     if (got && !want.some((w) => w.key === got.key)) want.push({ id: 'sound-' + id, key: got.key, input: got.input, sound: true });
   });
   // the same sources in the same order: only move them; otherwise build the scene again
-  const same = want.length === s.items.length && want.every((w, i) => s.items[i].id === w.id && s.items[i].key === w.key);
+  // (and built again when the tall picture starts or stops)
+  const same = want.length === s.items.length && want.every((w, i) => s.items[i].id === w.id && s.items[i].key === w.key) && s.tall === tallVideo;
   if (!same) {
-    s.items.forEach((it) => { try { it.item.remove(); } catch (e) {} });
+    s.items.forEach((it) => { try { it.item.remove(); } catch (e) {} if (it.titem) try { it.titem.remove(); } catch (e) {} });
     s.items = [];
     want.forEach((w) => {
-      try { s.items.push({ id: w.id, key: w.key, item: s.scene.add(w.input) }); } catch (e) { console.log('[engine] add to scene:', e.message); }
+      try {
+        const it = { id: w.id, key: w.key, item: s.scene.add(w.input), titem: null };
+        if (tallVideo && !w.sound) {
+          // with two pictures, each item says which one it belongs to (an item that says nothing is drawn in both)
+          try { it.item.video = mainVideo; } catch (e) { console.log('[engine] wide item:', e.message); }
+          try { it.titem = s.scene.add(w.input); it.titem.video = tallVideo; } catch (e) { console.log('[engine] tall item:', e.message); it.titem = null; }
+        }
+        s.items.push(it);
+      } catch (e) { console.log('[engine] add to scene:', e.message); }
     });
+    s.tall = tallVideo;
   }
-  s.items.forEach((it, i) => { if (!want[i].sound) place(it.item, want[i].l, want[i].input); });
+  s.items.forEach((it, i) => { if (!want[i].sound) { place(it.item, want[i].l, want[i].input); if (it.titem) placeTall(it.titem, want[i]); } });
   s.want = want;
   s.used = true;
 }
@@ -409,7 +451,7 @@ function sync(data, video) {
   // scenes and sources nobody uses any more are let go (a camera is free for other apps again)
   scenes.forEach((sc, name) => {
     if (sc.used) return;
-    sc.items.forEach((it) => { try { it.item.remove(); } catch (e) {} });
+    sc.items.forEach((it) => { try { it.item.remove(); } catch (e) {} if (it.titem) try { it.titem.remove(); } catch (e) {} });
     try { sc.scene.release(); } catch (e) {}
     scenes.delete(name);
   });
@@ -425,24 +467,38 @@ function sync(data, video) {
 function refresh() {
   scenes.forEach((s) => {
     if (!s.want) return;
-    s.items.forEach((it, i) => { const w = s.want[i]; if (w && !w.sound && w.id === it.id) place(it.item, w.l, w.input); });
+    s.items.forEach((it, i) => { const w = s.want[i]; if (w && !w.sound && w.id === it.id) { place(it.item, w.l, w.input); if (it.titem) placeTall(it.titem, w); } });
   });
 }
 
 // Removes every scene and input from the engine.
 function clear() {
   scenes.forEach((sc) => {
-    sc.items.forEach((it) => { try { it.item.remove(); } catch (e) {} });
+    sc.items.forEach((it) => { try { it.item.remove(); } catch (e) {} if (it.titem) try { it.titem.remove(); } catch (e) {} });
     try { sc.scene.release(); } catch (e) {}
   });
-  scenes.clear();
+  scenes.clear(); tallVideo = null;
   inputs.forEach((s) => { if (s.input) try { s.input.release(); } catch (e) {} });
   inputs.clear();
   if (transition) try { transition.release(); } catch (e) {}
   transition = null; transType = ''; onAir = ''; cameras = null; mics = null; last = null; size = [1920, 1080];
 }
 
+// Starts (tall = the tall picture) or stops (tall = null) drawing the Portrait layout. Every scene is built again,
+// so each source gets (or loses) its second item. Returns false if there is nothing to build from yet.
+function setTall(tall, main) {
+  tallVideo = tall || null; mainVideo = main || mainVideo;
+  if (!tall) {
+    // the tall items go; the wide ones stay as they are (they belong to the one picture left)
+    scenes.forEach((sc) => { sc.items.forEach((it) => { if (it.titem) { try { it.titem.remove(); } catch (e) {} it.titem = null; } }); sc.tall = null; });
+    return true;
+  }
+  if (!last) return false;
+  sync(last, mainVideo);
+  return true;
+}
+
 // the engine's name for a Studio scene (for a picture of that scene on a page), or '' if it is not built
 function sceneName(n) { const sc = scenes.get(n); try { return sc ? sc.scene.name : ''; } catch (e) { return ''; } }
 
-module.exports = { init, sync, refresh, clear, sceneName, programName: () => (transition ? transition.name : PROGRAM), NATIVE };
+module.exports = { init, sync, refresh, clear, sceneName, setTall, TALL, programName: () => (transition ? transition.name : PROGRAM), NATIVE };

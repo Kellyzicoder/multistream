@@ -276,6 +276,9 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .insta-prev .picbg { position:absolute; inset:0; background:linear-gradient(135deg,#6b4fbf,#3a1f5e); filter:blur(3px) brightness(.55); transform:scale(1.4); }
   .insta-prev.wide { height:34px; align-self:center; } .insta-prev.wide .pic { position:static; width:100%; height:100%; transform:none; }
   .insta-prev.bars .pic { z-index:1; box-shadow:0 0 0 1px rgba(255,255,255,.15); }
+  /* My Portrait layout: a full-height picture with a name bar near the bottom, like a phone layout */
+  .insta-prev.custom .pic { top:0; height:100%; transform:none; }
+  .insta-prev.custom .pic::after { content:""; position:absolute; left:4px; right:4px; bottom:9px; height:6px; border-radius:2px; background:rgba(255,255,255,.85); }
   #collView { min-height:calc(100vh - 70px); box-sizing:border-box; }
   /* ---------- Recordings (as in the design) ---------- */
   .rc { gap:18px; }
@@ -2528,6 +2531,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
           ['fill', 'Fill the screen', 'Tall, sides cut off', 'fill'],
           ['blur', 'Blurred background', 'Tall, whole picture kept, blurred behind', 'blur'],
           ['bars', 'Black bars', 'Tall, whole picture kept, black bars', 'bars'],
+          ['custom', 'My Portrait layout', 'Exactly what the Portrait tab in Production shows', 'custom'],
         ].forEach(([v, t, sub, cls]) => {
           const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
           const prev = document.createElement('span'); prev.className = 'insta-prev ' + cls;
@@ -2540,7 +2544,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
         const paintInsta = () => grp.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === hid.value));
         paintInsta();
         f.querySelector('.note').before(lb); f.querySelector('.note').before(grp); f.querySelector('.note').before(hid);
-        const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = 'A tall picture is made as a second copy (720 × 1280), so it uses more of the computer. YouTube and Facebook keep the wide picture.'; f.querySelector('.note').before(n2);
+        const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = 'A tall picture is made as a second copy (720 × 1280), so it uses more of the computer. YouTube and Facebook keep the wide picture. My Portrait layout needs the OBS engine; without it, or if it can\'t start, Instagram gets Fill the screen instead. A change made while live is used from the next time you go live.'; f.querySelector('.note').before(n2);
       }
       f.querySelector('.e3').placeholder = x.hasKey ? 'Saved, ends in ' + x.keyEnd + ' (leave empty to keep it)' : 'Paste the stream key';
       f.querySelector('.note').textContent = st2.msg || '';
