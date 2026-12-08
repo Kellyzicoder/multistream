@@ -105,7 +105,7 @@ const chat = createChat({
 });
 
 // what is open right now on each site, so the Go live button can turn into End live
-const session = { youtube: '', facebook: '', fbAlso: [] }; // YouTube broadcast id, Facebook live video id, lives on the extra Pages
+const session = { youtube: '', facebook: '', fbAlso: [], fbVisible: '' }; // YouTube broadcast id, Facebook live video id, lives on the extra Pages
 
 // ---- relay state ----
 let obsLive = false;
@@ -538,7 +538,7 @@ app.get('/api/state', (req, res) => {
     session: { youtube: Boolean(session.youtube), facebook: Boolean(session.facebook), fbAlso: session.fbAlso.map((a) => a.pageId),
       // links to the live videos on Facebook (main Page, then each extra Page by its id)
       ytLink: session.youtube ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(session.youtube) : '',
-      fbLink: session.facebook ? session.fbLink || '' : '', fbLinks: Object.fromEntries(session.fbAlso.map((a) => [a.pageId, a.link || ''])) },
+      fbVisible: session.facebook ? session.fbVisible : '', fbLink: session.facebook ? session.fbLink || '' : '', fbLinks: Object.fromEntries(session.fbAlso.map((a) => [a.pageId, a.link || ''])) },
   });
 });
 
@@ -636,7 +636,7 @@ app.post('/api/facebook/end', async (req, res) => {
   chat.stopFacebook();
   let warning = '';
   try { warning = await fbEndLive(session.facebook, fb.token); } catch { warning = 'Could not reach Facebook'; }
-  session.facebook = '';
+  session.facebook = ''; session.fbVisible = '';
   // the extra Pages end too
   for (const a of session.fbAlso.slice()) {
     const p = (fb.also || []).find((x) => x.pageId === a.pageId);
@@ -1204,8 +1204,8 @@ function fbAlsoDestination(p) {
   return d;
 }
 // a new live video on one Page; gives back { id, url, key }
-async function fbNewLive(pageId, token, status, title, description) {
-  const r = await fetch(`${GRAPH}/${pageId}/live_videos`, { method: 'POST', body: new URLSearchParams({ access_token: token, status, title, ...(description ? { description } : {}) }) });
+async function fbNewLive(pageId, token, status, title, description, plannedAt) {
+  const r = await fetch(`${GRAPH}/${pageId}/live_videos`, { method: 'POST', body: new URLSearchParams({ access_token: token, status, title, ...(description ? { description } : {}), ...(plannedAt ? { planned_start_time: String(Math.floor(plannedAt / 1000)) } : {}) }) });
   const j = await r.json();
   const streamUrl = j.secure_stream_url || j.stream_url;
   if (!r.ok || !streamUrl) {
@@ -1381,9 +1381,11 @@ app.post('/api/facebook/live', async (req, res) => {
   const description = goLiveDescription(req);
   // Test mode: Facebook takes the stream but the video is not published on the Page.
   const status = (req.body || {}).test || (req.body || {}).privacy === 'self' ? 'UNPUBLISHED' : 'LIVE_NOW';
-  let main;
-  try { main = await fbNewLive(fb.pageId, fb.token, status, title, description); }
-  catch (e) { return res.status(502).json({ error: /fetch failed/i.test(e.message) ? 'Could not reach Facebook. Check the internet connection.' : e.message }); }
+  let main = await fbUseScheduled(status);
+  if (!main) {
+    try { main = await fbNewLive(fb.pageId, fb.token, status, title, description); }
+    catch (e) { return res.status(502).json({ error: /fetch failed/i.test(e.message) ? 'Could not reach Facebook. Check the internet connection.' : e.message }); }
+  }
   stopDestination(d.id);
   d.url = main.url; d.key = main.key; d.enabled = true;
   save();
@@ -1391,6 +1393,8 @@ app.post('/api/facebook/live', async (req, res) => {
   startDestination(d);
   session.fbLink = main.link;
   chat.startFacebook(main.id);
+  session.fbVisible = '';
+  if (status === 'LIVE_NOW') checkFbVisible(main);
   let thumbnailError = '';
   try { await fbSetThumbnail(main.id, fb.token); } catch (e) { thumbnailError = e.message; }
   // the extra Pages that are switched on: the same video, each with its own live and its own channel
@@ -1536,6 +1540,132 @@ async function ytSetThumbnail(videoId) {
     throw new Error((j.error && j.error.message) || 'YouTube did not accept the thumbnail');
   }
 }
+
+// ---- Schedule for later: a live made ahead of time on YouTube and Facebook ----
+// scheduled.json keeps what was made, so Start streaming can use it instead of making a second live.
+const SCHED_FILE = path.join(DATA_DIR, 'scheduled.json');
+let sched = null; // { time, privacy, yt: { id, streamId } | null, fb: { id, url, key, link, status } | null }
+try { sched = JSON.parse(fs.readFileSync(SCHED_FILE, 'utf8')); } catch {}
+function saveSched() {
+  if (sched && !sched.yt && !sched.fb) sched = null;
+  try { if (sched) fs.writeFileSync(SCHED_FILE, JSON.stringify(sched, null, 2), { mode: 0o600 }); else fs.rmSync(SCHED_FILE, { force: true }); } catch {}
+}
+// a plan is old once its time went by more than 12 hours ago
+function schedFresh() { if (sched && Date.now() - sched.time > 12 * 3600 * 1000) { sched = null; saveSched(); } return sched; }
+// the YouTube stream (the key) and the broadcast, joined together
+async function ytMakeBroadcast(d, o) {
+  const list = await ytApi('GET', 'liveStreams', { part: 'id,cdn', mine: 'true', maxResults: '50' });
+  const streams = list.items || [];
+  let stream = streams.find((s) => s.cdn && s.cdn.ingestionInfo && s.cdn.ingestionInfo.streamName === d.key) || streams[0];
+  if (!stream) {
+    stream = await ytApi('POST', 'liveStreams', { part: 'snippet,cdn' }, {
+      snippet: { title: 'Multistream' },
+      cdn: { ingestionType: 'rtmp', resolution: 'variable', frameRate: 'variable' },
+    });
+  }
+  // Auto start/stop: it goes live when video arrives and ends when it stops.
+  const b = await ytApi('POST', 'liveBroadcasts', { part: 'snippet,status,contentDetails' }, {
+    snippet: { title: o.title, description: o.description, scheduledStartTime: new Date(o.when).toISOString() },
+    status: { privacyStatus: o.privacy, selfDeclaredMadeForKids: false },
+    contentDetails: { enableAutoStart: true, enableAutoStop: true },
+  });
+  await ytApi('POST', 'liveBroadcasts/bind', { id: b.id, part: 'id,contentDetails', streamId: stream.id });
+  return { b, stream };
+}
+// the scheduled YouTube broadcast, if there is one with the same privacy
+async function ytUseScheduled(privacy) {
+  const p = schedFresh(); if (!p || !p.yt) return null;
+  const plan = p.yt; p.yt = null; saveSched();
+  try {
+    if (p.privacy !== privacy) throw new Error('privacy changed');
+    const list = await ytApi('GET', 'liveStreams', { part: 'id,cdn', mine: 'true', maxResults: '50' });
+    const stream = (list.items || []).find((s) => s.id === plan.streamId);
+    const got = await ytApi('GET', 'liveBroadcasts', { part: 'snippet,status', id: plan.id });
+    const b = (got.items || [])[0];
+    if (!stream || !b) throw new Error('gone');
+    return { b, stream };
+  } catch { try { await ytApi('DELETE', 'liveBroadcasts', { id: plan.id }); } catch {} return null; }
+}
+// the scheduled Facebook live, started now (gives { id, url, key, link } like fbNewLive)
+async function fbUseScheduled(status) {
+  const p = schedFresh(); if (!p || !p.fb) return null;
+  const plan = p.fb; p.fb = null; saveSched();
+  try {
+    const r = await fetch(`${GRAPH}/${plan.id}`, { method: 'POST', body: new URLSearchParams({ access_token: fb.token, status }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error('not started');
+    return { id: plan.id, url: plan.url, key: plan.key, link: plan.link };
+  } catch {
+    try { await fetch(`${GRAPH}/${plan.id}?${new URLSearchParams({ access_token: fb.token })}`, { method: 'DELETE' }); } catch {}
+    return null;
+  }
+}
+app.get('/api/golive/schedule', (req, res) => {
+  const p = schedFresh();
+  res.json(p ? { time: p.time, yt: Boolean(p.yt), fb: Boolean(p.fb), privacy: p.privacy } : {});
+});
+app.post('/api/golive/schedule', async (req, res) => {
+  if (!isLocal(req)) return res.status(403).json({ error: 'Change this on the main computer' });
+  const time = Date.parse((req.body || {}).time);
+  if (!Number.isFinite(time) || time < Date.now() + 10 * 60 * 1000) return res.status(400).json({ error: 'Pick a time at least 10 minutes from now' });
+  if (time > Date.now() + 30 * 24 * 3600 * 1000) return res.status(400).json({ error: 'Pick a time within the next 30 days' });
+  if (!String((req.body || {}).title || '').trim()) return res.status(400).json({ error: 'Type a title first' });
+  const title = goLiveTitle(req), description = goLiveDescription(req);
+  const test = Boolean((req.body || {}).test);
+  if (schedFresh()) await cancelSchedule();
+  const privacy = test ? 'private' : 'public';
+  const next = { time, privacy, yt: null, fb: null };
+  const done = [], failed = [];
+  if (yt.refreshToken) {
+    try {
+      const d = ytDestination() || addDestination('YouTube');
+      const { b, stream } = await ytMakeBroadcast(d, { title, description, privacy, when: time });
+      next.yt = { id: b.id, streamId: stream.id }; done.push('YouTube');
+    } catch (e) { failed.push('YouTube: ' + e.message); }
+  }
+  if (fb.token && fb.pageId) {
+    try {
+      const l = await fbNewLive(fb.pageId, fb.token, test ? 'SCHEDULED_UNPUBLISHED' : 'SCHEDULED_LIVE', title, description, time);
+      next.fb = { id: l.id, url: l.url, key: l.key, link: l.link }; done.push('Facebook');
+    } catch (e) { failed.push('Facebook: ' + e.message); }
+  }
+  if (!done.length) return res.status(502).json({ error: failed.join('; ') || 'Connect YouTube or Facebook first' });
+  sched = next; saveSched();
+  res.json({ ok: true, time, done, warning: failed.join('; ') });
+});
+async function cancelSchedule() {
+  const p = sched; sched = null; saveSched();
+  if (!p) return '';
+  const bad = [];
+  if (p.yt) { try { await ytApi('DELETE', 'liveBroadcasts', { id: p.yt.id }); } catch (e) { bad.push('YouTube: ' + e.message); } }
+  if (p.fb) { try { const r = await fetch(`${GRAPH}/${p.fb.id}?${new URLSearchParams({ access_token: fb.token })}`, { method: 'DELETE' }); if (!r.ok) bad.push('Facebook did not remove it'); } catch { bad.push('Could not reach Facebook'); } }
+  return bad.join('; ');
+}
+app.delete('/api/golive/schedule', async (req, res) => {
+  if (!isLocal(req)) return res.status(403).json({ error: 'Change this on the main computer' });
+  const warning = await cancelSchedule();
+  res.json({ ok: true, warning: warning ? 'Removed here, but: ' + warning + '. Remove it on the site yourself.' : '' });
+});
+
+// ---- Can people see the Facebook live? ----
+// A few seconds after going live, ask Facebook for the public page of the live with no login. This is a hint, not a promise.
+function checkFbVisible(main) {
+  const id = main.id;
+  setTimeout(async () => {
+    if (session.facebook !== id) return;
+    let verdict = 'unknown';
+    try {
+      const url = main.link || `https://www.facebook.com/watch/live/?v=${id}`;
+      const r = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'Accept-Language': 'en' }, signal: AbortSignal.timeout(15000) });
+      const loc = r.headers.get('location') || '';
+      const html = r.status === 200 ? await r.text() : '';
+      if (r.status === 404 || /login|checkpoint/i.test(loc)) verdict = 'blocked';
+      else if (r.status === 200 && /og:(title|video|url)/i.test(html) && !/content isn't available|content is not available/i.test(html)) verdict = 'ok';
+    } catch {}
+    if (session.facebook === id) session.fbVisible = verdict;
+  }, 30000);
+}
+
 // Creates the YouTube live broadcast and starts sending to it.
 app.post('/api/youtube/live', async (req, res) => {
   if (!obsLive) return res.status(400).json({ error: 'Start Streaming in the Studio first' });
@@ -1545,24 +1675,11 @@ app.post('/api/youtube/live', async (req, res) => {
   const title = goLiveTitle(req);
   const description = goLiveDescription(req);
   try {
-    // 1. the stream (the key) that the video is sent to
-    const list = await ytApi('GET', 'liveStreams', { part: 'id,cdn', mine: 'true', maxResults: '50' });
-    const streams = list.items || [];
-    let stream = streams.find((s) => s.cdn && s.cdn.ingestionInfo && s.cdn.ingestionInfo.streamName === d.key) || streams[0];
-    if (!stream) {
-      stream = await ytApi('POST', 'liveStreams', { part: 'snippet,cdn' }, {
-        snippet: { title: 'Multistream' },
-        cdn: { ingestionType: 'rtmp', resolution: 'variable', frameRate: 'variable' },
-      });
-    }
-    // 2. the broadcast (test mode makes it private). Auto start/stop: it goes live when video arrives and ends when it stops.
-    const b = await ytApi('POST', 'liveBroadcasts', { part: 'snippet,status,contentDetails' }, {
-      snippet: { title, description, scheduledStartTime: new Date().toISOString() },
-      status: { privacyStatus: test ? 'private' : ['public', 'unlisted', 'private'].includes((req.body || {}).privacy) ? req.body.privacy : 'public', selfDeclaredMadeForKids: false },
-      contentDetails: { enableAutoStart: true, enableAutoStop: true },
-    });
-    // 3. join the broadcast to the stream
-    await ytApi('POST', 'liveBroadcasts/bind', { id: b.id, part: 'id,contentDetails', streamId: stream.id });
+    const privacy = test ? 'private' : ['public', 'unlisted', 'private'].includes((req.body || {}).privacy) ? req.body.privacy : 'public';
+    // a broadcast made earlier with "Schedule for later" is used if it has the same privacy
+    let made = await ytUseScheduled(privacy);
+    if (!made) made = await ytMakeBroadcast(d, { title, description, privacy, when: Date.now() });
+    const { b, stream } = made;
     // the picture is optional: if YouTube refuses it, the live video still goes ahead
     let thumbnailError = '';
     try { await ytSetThumbnail(b.id); } catch (e) { thumbnailError = e.message; }
