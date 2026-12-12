@@ -753,6 +753,16 @@ html.a-calm body { background:var(--bg) !important; }
   .ssback { display:none; align-items:center; gap:3px; border:0; background:transparent; color:var(--text); font:inherit; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; padding:3px 8px 3px 4px; margin-right:8px; border-radius:7px; cursor:pointer; } .ssback:hover { background:var(--field); }
   body:not(.cols).src-in .ssback { display:inline-flex; }
   #scenes .scn .chev { display:none !important; }
+  /* List view: a folder on each scene, so it looks like it opens (double-click the scene or click the folder) */
+  #scenes .scn .fdi { width:20px; height:20px; flex:none; display:grid; place-items:center; margin:0 4px 0 -2px; border-radius:6px; opacity:.85; cursor:pointer; }
+  #scenes .scn .fdi svg { width:17px; height:17px; } #scenes .scn .fdi .op { display:none; }
+  #scenes .scn:hover .fdi .sh { display:none; } #scenes .scn:hover .fdi .op { display:block; } #scenes .scn .fdi:hover { background:color-mix(in srgb, currentColor 14%, transparent); opacity:1; }
+  body.cols #scenes .scn .fdi { display:none; }
+  /* drag to move: a bright line shows where the item will land (above or below the row under the mouse) */
+  .scn, .lyr { position:relative; }
+  .scn.dropA::before, .scn.dropB::after, .lyr.dropA::before, .lyr.dropB::after { content:''; position:absolute; left:4px; right:4px; height:3px; border-radius:3px; background:#4f8cff; box-shadow:0 0 0 1px rgba(79,140,255,.35), 0 0 10px rgba(79,140,255,.7); pointer-events:none; z-index:3; }
+  .scn.dropA::before, .lyr.dropA::before { top:-3px; } .scn.dropB::after, .lyr.dropB::after { bottom:-3px; }
+  body.rowdrag-scene #scenes, body.rowdrag-source #layers { cursor:grabbing; }
 </style>
 </head>
 <body>
@@ -2286,14 +2296,21 @@ function dragRow(d, kind, key, onDrop) {
   const below = (e) => { const r = d.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
   d.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('input')) { e.preventDefault(); return; } dragRowKey = kind + ':' + key; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', key); } catch {} d.classList.add('drag'); document.body.classList.add('rowdrag-' + kind); });
   d.addEventListener('dragend', () => { dragRowKey = ''; d.classList.remove('drag'); document.body.classList.remove('rowdrag-scene', 'rowdrag-source'); document.querySelectorAll('.dropA, .dropB').forEach((x) => x.classList.remove('dropA', 'dropB')); });
-  d.addEventListener('dragover', (e) => { if (!dragRowKey.startsWith(kind + ':') || dragRowKey === kind + ':' + key) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; const b = below(e); d.classList.toggle('dropA', !b); d.classList.toggle('dropB', b); });
-  d.addEventListener('dragleave', clear);
+  d.addEventListener('dragover', (e) => {
+    if (!dragRowKey.startsWith(kind + ':')) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('.dropA, .dropB').forEach((x) => { if (x !== d) x.classList.remove('dropA', 'dropB'); }); // only one line at a time
+    if (dragRowKey === kind + ':' + key) { clear(); return; } // over itself: it would not move
+    const b = below(e); d.classList.toggle('dropA', !b); d.classList.toggle('dropB', b);
+  });
+  d.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !d.contains(e.relatedTarget)) clear(); }); // moving onto the row's own name or icon is not leaving it
   d.addEventListener('drop', (e) => { clear(); if (!dragRowKey.startsWith(kind + ':')) return; e.preventDefault(); const from = dragRowKey.slice(kind.length + 1); dragRowKey = ''; if (from !== key) onDrop(from, below(e)); });
 }
 // Scenes work like folders: click one and it opens to show its sources under it (the same list, with all its moving,
 // hiding, locking and right-click menus); click its arrow again to fold it away.
 let foldShut = false;
 const FOLD_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+const FOLDER_SVG = '<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><svg class="op" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5V7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h7.8A1.5 1.5 0 0 1 20 9.5V11"/><path d="M3 17.5 5.6 11.8A1.5 1.5 0 0 1 7 11h13.4a1 1 0 0 1 .9 1.4l-2.6 5.7a1.5 1.5 0 0 1-1.4.9H4.5A1.5 1.5 0 0 1 3 17.5z"/></svg>';
 let listIn = false; // List view: true while the sources of one scene are open
 let ssCols = true; try { ssCols = localStorage.getItem('ms_ssview') !== 'list'; } catch {}
 function applySsView() {
@@ -2315,7 +2332,13 @@ function renderScenes() {
     d.setAttribute('aria-expanded', String(open));
     const chev = document.createElement('span'); chev.className = 'chev'; chev.innerHTML = FOLD_SVG; chev.title = open ? 'Hide its sources' : 'Show its sources';
     chev.onclick = (e) => { if (s.name !== editing) return; e.stopPropagation(); foldShut = !foldShut; renderScenes(); }; // the open scene's arrow folds it
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name; d.append(chev, n);
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name; d.append(chev);
+    if (!ssCols) {
+      const fi = document.createElement('span'); fi.className = 'fdi'; fi.innerHTML = FOLDER_SVG; fi.title = 'Open to see its sources';
+      fi.onclick = (e) => { e.stopPropagation(); editing = s.name; sel = ''; listIn = true; renderAll(); };
+      d.appendChild(fi);
+    }
+    d.appendChild(n);
     // a red dot marks the scene that is on air (Program)
     if (s.name === studio.current) { const a = document.createElement('span'); a.className = 'dot'; a.title = 'On air'; if (ssCols) a.textContent = 'ON AIR'; d.appendChild(a); }
     d.onclick = () => { if (s.name !== editing) foldShut = false; editing = s.name; sel = ''; if (!studioMode && s.name !== studio.current) setCurrent(s.name); else renderAll(); };
