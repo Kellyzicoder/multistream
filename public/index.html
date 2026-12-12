@@ -193,7 +193,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .pop2 .tg { width:34px; height:20px; border-radius:10px; background:#2a3150; position:relative; border:0; padding:0; flex:none; } .pop2 .tg::after { content:""; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; background:#8a93ad; transition:left .2s; } .pop2 .tg.on { background:var(--blue); color:var(--onblue); } .pop2 .tg.on::after { left:17px; background:var(--onblue); }
   .pop2 .ft { display:flex; align-items:center; gap:10px; justify-content:flex-end; margin-top:auto; }
   .pop2 .b2 { padding:9px 18px; border-radius:999px; border:0; font-size:13px; font-weight:600; color:var(--text); background:rgba(255,255,255,.08); } .pop2 .b2.p { background:var(--blue); color:var(--onblue); }
-  .pop2 .st { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); } .pop2 .st.drag { opacity:.5; } .pop2 .st.over { border-color:var(--blue); } .pop2 .st.off { opacity:.55; }
+  .pop2 .st { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); } .pop2 .st.drag { opacity:.5; } .pop2 .st { position:relative; } .pop2 .st.dropA::before, .pop2 .st.dropB::after { content:''; position:absolute; left:6px; right:6px; height:3px; border-radius:3px; background:#4f8cff; box-shadow:0 0 10px rgba(79,140,255,.7); pointer-events:none; } .pop2 .st.dropA::before { top:-9px; } .pop2 .st.dropB::after { bottom:-9px; } .pop2 .st.off { opacity:.55; }
   .pop2 .st .gr { color:#5f6886; cursor:grab; display:grid; place-items:center; margin-right:-4px; } .pop2 .st .gr svg { width:14px; height:14px; }
   .pop2 .st .n { width:26px; height:26px; border-radius:50%; background:rgba(59,108,255,.18); color:#9db6ff; display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
   .pop2 .st .ic3 { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; } .pop2 .st .ic3 svg { width:17px; height:17px; }
@@ -2027,9 +2027,13 @@ window.askText = (title, value, hint) => new Promise((ok) => {
         mo.onclick = (e) => { e.stopPropagation(); const m = document.createElement('div'); m.className = 'menu2'; m.style.cssText = 'position:absolute;right:0;top:calc(100% + 6px);left:auto;z-index:5'; [['Change it...', () => stepDetails(x, scenes, (y) => { P.steps[i] = y; drawSteps(); })], ['Move up', () => { if (i) { [P.steps[i - 1], P.steps[i]] = [P.steps[i], P.steps[i - 1]]; drawSteps(); } }], ['Move down', () => { if (i < P.steps.length - 1) { [P.steps[i + 1], P.steps[i]] = [P.steps[i], P.steps[i + 1]]; drawSteps(); } }], ['Remove', () => { P.steps.splice(i, 1); drawSteps(); }]].forEach(([t, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); }); const wrap = document.createElement('span'); wrap.className = 'addm'; wrap.style.position = 'relative'; mo.replaceWith(wrap); wrap.append(mo, m); setTimeout(() => document.addEventListener('click', function f() { m.remove(); document.removeEventListener('click', f); }), 0); };
         d.appendChild(mo);
         d.ondblclick = () => stepDetails(x, scenes, (y) => { P.steps[i] = y; drawSteps(); });
-        d.ondragstart = () => { dragFrom = i; d.classList.add('drag'); }; d.ondragend = () => d.classList.remove('drag');
-        d.ondragover = (e) => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over');
-        d.ondrop = (e) => { e.preventDefault(); if (dragFrom < 0 || dragFrom === i) return; const [m] = P.steps.splice(dragFrom, 1); P.steps.splice(i, 0, m); drawSteps(); };
+        // drag to move: a line shows if it lands above or below this step
+        const below = (e) => { const r = d.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+        const clr = () => d.classList.remove('dropA', 'dropB');
+        d.ondragstart = () => { dragFrom = i; d.classList.add('drag'); }; d.ondragend = () => { d.classList.remove('drag'); list.querySelectorAll('.dropA, .dropB').forEach((x) => x.classList.remove('dropA', 'dropB')); };
+        d.ondragover = (e) => { if (dragFrom < 0) return; e.preventDefault(); list.querySelectorAll('.dropA, .dropB').forEach((x) => { if (x !== d) x.classList.remove('dropA', 'dropB'); }); if (dragFrom === i) { clr(); return; } const b = below(e); d.classList.toggle('dropA', !b); d.classList.toggle('dropB', b); };
+        d.ondragleave = (e) => { if (!e.relatedTarget || !d.contains(e.relatedTarget)) clr(); };
+        d.ondrop = (e) => { e.preventDefault(); clr(); if (dragFrom < 0 || dragFrom === i) return; const b = below(e); const [m] = P.steps.splice(dragFrom, 1); let t = i - (dragFrom < i ? 1 : 0); if (b) t += 1; P.steps.splice(t, 0, m); drawSteps(); };
         list.appendChild(d);
       });
       const am = document.createElement('div'); am.className = 'addm'; am.style.marginTop = '4px';
