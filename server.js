@@ -936,6 +936,21 @@ app.get('/api/analytics', async (req, res) => {
     if (!r.ok) return res.status(502).json({ error: 'The dashboard answered ' + r.status });
     const j = await r.json();
     if (!j || typeof j !== 'object' || !j.platforms) return res.status(502).json({ error: 'That address did not give live numbers' });
+    // The dashboard may not see a live started in Facebook Live Producer (stream key way).
+    // If it says Facebook is not live, ask Facebook itself whether the Page is live right now.
+    const pf = j.platforms.facebook || {};
+    if (pf.status !== 'live' && fb.pageId && fb.token) {
+      try {
+        const q = new URLSearchParams({ access_token: fb.token, broadcast_status: '["LIVE"]', fields: 'id,live_views,creation_time', limit: '1' });
+        const lj = await fetch(`${GRAPH}/${fb.pageId}/live_videos?${q}`).then((x) => x.json());
+        const lv = lj && Array.isArray(lj.data) && lj.data[0];
+        if (lv) {
+          const viewers = Number(lv.live_views) || 0;
+          j.platforms.facebook = { ...pf, status: 'live', viewers, since: pf.since || (lv.creation_time ? Date.parse(lv.creation_time) : undefined), from: 'facebook' };
+          j.total = (Number(j.total) || 0) + viewers;
+        }
+      } catch {}
+    }
     res.json(j);
   } catch (e) { res.status(502).json({ error: e && e.name === 'AbortError' ? 'The dashboard did not answer' : 'Could not reach the dashboard' }); }
 });
