@@ -711,7 +711,11 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   #glDetails { display:none !important; }
   #sdBack { position:fixed; inset:0; z-index:69; background:rgba(3,6,16,.62); }
   #sdBack[hidden] { display:none; }
-  body.sd-open #glDetails:not([hidden]) { display:flex !important; position:fixed; z-index:70; left:50%; top:50%; transform:translate(-50%,-50%); height:min(69vh,660px); width:min(700px,94vw); overflow:auto; background:var(--card); border:1px solid var(--line); box-shadow:0 24px 80px rgba(0,0,0,.55); backdrop-filter:none; flex-direction:column; flex-wrap:nowrap; gap:16px; padding:20px; }
+  body.sd-open #glDetails:not([hidden]) { display:flex !important; position:fixed; z-index:70; left:50%; top:50%; transform:translate(-50%,-50%); height:auto; max-height:94vh; width:min(1060px,95vw); overflow:auto; background:var(--card); border:1px solid var(--line); box-shadow:0 24px 80px rgba(0,0,0,.55); backdrop-filter:none; flex-direction:column; flex-wrap:nowrap; gap:16px; padding:20px; }
+  /* wide: the thumbnail on the left, the words on the right, so everything shows without scrolling */
+  @media (min-width:900px) { body.sd-open #glDetails:not([hidden]) { display:grid !important; grid-template-columns:360px minmax(0,1fr); align-items:start; column-gap:24px; row-gap:16px; padding:22px 24px; }
+    body.sd-open #glDetails .sd-top { grid-column:1 / -1; } body.sd-open #glDetails .tm { grid-column:1 / -1; }
+    body.sd-open #glDetails .thp { height:auto; width:100%; } body.sd-open #glDetails .sd-save { position:static; background:none; padding-top:8px; } }
   /* tall (portrait): the thumbnail on top, the words under it */
   body.sd-open #glDetails .sd-thumb { width:100%; flex:none; }
   body.sd-open #glDetails .thp { height:min(230px,24vh); min-height:0; width:auto; max-width:100%; aspect-ratio:16/9; margin:0 auto; }
@@ -782,6 +786,8 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .app { padding:22px 28px 24px; gap:22px; grid-template-columns:minmax(0,1fr) 330px; height:auto; min-height:0; }
   .mainc { gap:22px; overflow:visible; }
   .side { overflow:visible; } .side > .card { flex:1; } .mainc { display:block; } .stage.glp { height:100%; } .glp-v { flex:1; aspect-ratio:auto; min-height:300px; max-height:none; height:calc(100vh - 470px); }
+  /* before going live the Stream health row is hidden: let the preview use that space instead of leaving it empty */
+  body:has(#glHealth[hidden]) .app:not(.tall) .glp-v { flex:none; aspect-ratio:auto; height:calc(100vh - 200px); max-height:none; }
   /* preview */
   .stage.glp { padding:0; min-height:0; flex:none; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; border-radius:26px; background:linear-gradient(135deg,#1a1f4a,#2a1a48 55%,#0f2a2e); border:0; }
   .glp-v { position:relative; aspect-ratio:16/9; max-height:calc(100vh - 330px); min-height:260px; background:#05070f; }
@@ -837,6 +843,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .sd-save { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:auto; padding:14px 0 2px; position:sticky; bottom:-2px; z-index:2; background:linear-gradient(rgba(14,18,42,0), rgba(14,18,42,.96) 35%); }
   .sd-save .btn-save { padding:10px 26px; border:0; border-radius:12px; background:var(--accent, #3b6cff); color:#fff; font:inherit; font-weight:700; cursor:pointer; } .sd-save .btn-save:hover { filter:brightness(1.08); }
   .sd-ok { color:var(--ok); font-weight:600; font-size:14px; }
+  .keysaved { margin:-6px 0 0; color:var(--ok); font-size:12.5px; line-height:1.45; }
   .sd-pre button { padding:7px 14px; font-size:12.5px; font-weight:600; border:0; background:transparent; color:var(--soft); } .sd-pre button.on { background:var(--blue); color:var(--onblue); } .sd-pre button.add { border:1px dashed var(--gl-line); }
   /* channels */
   .chs { padding:18px 14px 16px; border-radius:26px; display:flex; flex-direction:column; gap:8px; }
@@ -2564,7 +2571,9 @@ window.askText = (title, value, hint) => new Promise((ok) => {
         f.querySelector('.note').before(lb); f.querySelector('.note').before(grp); f.querySelector('.note').before(hid);
         const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = 'A tall picture is made as a second copy (720 × 1280), so it uses more of the computer. YouTube and Facebook keep the wide picture. My Portrait layout needs the OBS engine; without it, or if it can\'t start, Instagram gets Fill the screen instead. A change made while live is used from the next time you go live.'; f.querySelector('.note').before(n2);
       }
-      f.querySelector('.e3').placeholder = x.hasKey ? 'Saved, ends in ' + x.keyEnd + ' (leave empty to keep it)' : 'Paste the stream key';
+      f.querySelector('.e3').placeholder = x.hasKey ? '••••••••••••' + x.keyEnd : 'Paste the stream key';
+      // the saved key is never shown in full (the screen may be on the projector), so say clearly that it is kept
+      if (x.hasKey) { const ks = document.createElement('p'); ks.className = 'keysaved'; ks.textContent = '✓ Stream key saved (ends in ' + x.keyEnd + '). It stays saved, also after the app closes. Leave the box empty to keep it, or paste a new key to change it.'; f.querySelector('.e3').parentElement.after(ks); }
       f.querySelector('.note').textContent = st2.msg || '';
       if (x.status && x.status.state === 'error') { const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn'; rs.textContent = 'Restart'; rs.onclick = async () => { await api('/api/destinations/' + x.id + '/restart', 'POST'); close(); refresh(); }; d.querySelector('.c').before(rs); }
       d.querySelector('.rm').onclick = async () => { if (!await msAsk('Remove ' + x.name + '?')) return; await api('/api/destinations/' + x.id, 'DELETE'); close(); refresh(); };
