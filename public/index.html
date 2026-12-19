@@ -786,8 +786,6 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .app { padding:22px 28px 24px; gap:22px; grid-template-columns:minmax(0,1fr) 330px; height:auto; min-height:0; }
   .mainc { gap:22px; overflow:visible; }
   .side { overflow:visible; } .side > .card { flex:1; } .mainc { display:block; } .stage.glp { height:100%; } .glp-v { flex:1; aspect-ratio:auto; min-height:300px; max-height:none; height:calc(100vh - 470px); }
-  /* before going live the Stream health row is hidden: let the preview use that space instead of leaving it empty */
-  body:has(#glHealth[hidden]) .app:not(.tall) .glp-v { flex:none; aspect-ratio:auto; height:calc(100vh - 200px); max-height:none; }
   /* preview */
   .stage.glp { padding:0; min-height:0; flex:none; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; border-radius:26px; background:linear-gradient(135deg,#1a1f4a,#2a1a48 55%,#0f2a2e); border:0; }
   .glp-v { position:relative; aspect-ratio:16/9; max-height:calc(100vh - 330px); min-height:260px; background:#05070f; }
@@ -2239,7 +2237,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
       $('#addBtn').hidden = false;
     }
     // while live: health under the preview instead of the stream details
-    $('#glHealth').hidden = !live; $('#glDetails').hidden = live; $('#sdBtn').hidden = live; if (live) closeDetails();
+    $('#glHealth').hidden = false; $('#glDetails').hidden = live; $('#sdBtn').hidden = live; if (live) closeDetails();
     syncPreview(); offlinePreview();
   };
   // a tall (9:16) stream: a tall preview with a card about it (as in the design)
@@ -2601,19 +2599,21 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   // ---------- stream health under the preview (while live) ----------
   const HS = { live: 'Good', starting: 'Starting', error: 'Trouble', off: 'Off' };
   setInterval(async () => {
-    if (page !== 'dash' || document.hidden || !(st && st.obsLive)) return;
+    if (page !== 'dash' || document.hidden) return;
+    const live = !!(st && st.obsLive);
     let h; try { h = await api('/api/health'); } catch { return; }
     health = h;
     const mb = (k) => (k / 1000).toFixed(1), bad = h.channels.some((c) => c.enabled && c.state === 'error'), drop = h.frames ? (h.drops / h.frames) * 100 : 0;
     const bg = $('#ghBadge'); bg.className = 'hl-badge ' + (bad || !h.ok ? 'bad' : drop > 1 || h.cpu > 85 ? 'ok' : 'good'); bg.textContent = bad || !h.ok ? '● Needs a look' : drop > 1 || h.cpu > 85 ? '● OK' : '● Excellent';
+    if (!live) { bg.className = 'hl-badge'; bg.textContent = '● Not live yet'; }
     const hist = h.history || [], avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 0, vary = avg ? Math.max(...hist.map((k) => Math.abs(k - avg))) / avg : 0;
-    $('#ghK').textContent = mb(h.kbps); const kn = $('#ghKn'); kn.textContent = vary < 0.35 ? 'Steady' : 'Going up and down'; kn.className = vary < 0.35 ? '' : 'bad';
+    $('#ghK').textContent = mb(h.kbps); const kn = $('#ghKn'); kn.textContent = !live ? 'Starts when you go live' : vary < 0.35 ? 'Steady' : 'Going up and down'; kn.className = !live || vary < 0.35 ? '' : 'bad';
     if (hist.length > 1) { const mx = Math.max(...hist, 1); $('#ghSpark').setAttribute('points', hist.map((v, i) => ((i / (hist.length - 1)) * 120).toFixed(1) + ',' + (18 - (v / mx) * 16).toFixed(1)).join(' ')); }
     $('#ghF').textContent = h.fps ? Math.round(h.fps) : '–'; const fn = $('#ghFn'); fn.textContent = h.fps ? 'Smooth' : ''; fn.className = 'good';
     $('#ghD').textContent = h.drops.toLocaleString(); const dn = $('#ghDn'); dn.textContent = h.frames ? drop.toFixed(1) + '%' + (h.drops ? '' : ' · none lost') : ''; dn.className = drop > 1 ? 'bad' : '';
     $('#ghC').textContent = h.cpu; const cn = $('#ghCn'); cn.textContent = 'Processor · memory ' + h.memory + '%'; cn.className = h.cpu > 85 ? 'bad' : '';
     const ch = $('#ghCh'); ch.textContent = '';
-    h.channels.filter((c) => c.enabled).forEach((c) => { const r = document.createElement('div'); r.innerHTML = tileHTML(platform(c.name).c) + '<span></span><span class="r"></span><span></span>'; r.children[1].textContent = c.name; r.children[2].textContent = c.kbps ? mb(c.kbps) + ' Mbit/s' : ''; r.children[3].className = 'hl-st ' + c.state; r.children[3].textContent = '● ' + (HS[c.state] || c.state); ch.appendChild(r); });
+    h.channels.filter((c) => c.enabled).forEach((c) => { const r = document.createElement('div'); r.innerHTML = tileHTML(platform(c.name).c) + '<span></span><span class="r"></span><span></span>'; r.children[1].textContent = c.name; r.children[2].textContent = c.kbps ? mb(c.kbps) + ' Mbit/s' : ''; r.children[3].className = 'hl-st ' + c.state; r.children[3].textContent = '● ' + (!live && c.state === 'off' ? 'Ready' : HS[c.state] || c.state); ch.appendChild(r); });
     window.__msSize = h.size || '';
   }, 2000);
   $('#ghMore').onclick = () => showPage('health');
@@ -2965,7 +2965,7 @@ function showPage(p) {
   document.documentElement.classList.toggle('on-studio', page === 'studio');
   $('#glActs').hidden = page !== 'dash'; $('#rcActs').hidden = page !== 'rec'; $('#mvActs').hidden = page !== 'cr'; $('#anActs').hidden = page !== 'stats'; if (page !== 'cr') $('#mvShape').hidden = true;
   { let small = false; try { small = localStorage.getItem('ms_nav_small') === '1'; } catch {} document.documentElement.classList.toggle('nav-small', page === 'cr' || small); } $('#scActs').hidden = page !== 'coll';
-  $('#pageTitle').textContent = page === 'cr' ? 'Multiview' : XPAGES[page] ? XPAGES[page].title : 'Livestream';
+  $('#pageTitle').textContent = page === 'cr' ? 'Multiview' : XPAGES[page] ? XPAGES[page].title : 'Livestream'; $('#pageTitle').hidden = page === 'dash';
   $('.app').hidden = page !== 'dash';
   $('#crView').hidden = page !== 'cr';
   document.querySelectorAll('.xpage').forEach((x) => { x.hidden = !(XPAGES[page] && x.id === XPAGES[page].el); });
