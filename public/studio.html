@@ -1908,14 +1908,35 @@ function checkMonitorDevice(quiet) {
   if (!here && !monLost) {
     monLost = true;
     try { if (actx && actx.setSinkId) actx.setSinkId({ type: 'none' }).catch(() => {}); } catch {}
-    let changed = false; studio.audio.forEach((a) => { if (a.monitor === 'both') { a.monitor = 'off'; changed = true; } });
+    let changed = false; monRestore = []; studio.audio.forEach((a) => { if (a.monitor === 'both') { a.monitor = 'off'; monRestore.push(a.id); changed = true; } });
     if (changed) save();
     applyMonitorMix(); syncAudio(); renderAudio(); closeListen();
     if (!quiet) flash('Your headphones were disconnected, so listening stopped. Nothing plays on the speakers, and the stream is not changed.', false);
   } else if (here && monLost) {
-    monLost = false; if (actx && actx.setSinkId) actx.setSinkId(monDev).catch(() => {}); applyMonitorMix();
-    if (!quiet) flash('Your headphones are back. Turn listening on again with the headphones button.', true);
+    monLost = false; if (actx && actx.setSinkId) actx.setSinkId(monDev).catch(() => {});
+    // turn back on the listening that was on before the headphones went away
+    let changed = false; studio.audio.forEach((a) => { if (monRestore.includes(a.id) && a.monitor === 'off') { a.monitor = 'both'; changed = true; } }); monRestore = [];
+    if (changed) save();
+    applyMonitorMix(); syncAudio(); renderAudio();
+    if (!quiet) flash('Your headphones are back, and listening is on again.', true);
   }
+}
+var monRestore = []; // inputs whose listening was on when the headphones went away
+// A device was connected or removed (like Bluetooth headphones). Without this, the sound kept going to the old
+// device until the app was restarted. Point the listening at the right device again, and open again any
+// sound input set to "Default", so it follows the computer's new default.
+function followNewDevices() {
+  if (!actx || !actx.setSinkId) return;
+  if (monDev === '') actx.setSinkId({ type: 'none' }).then(() => actx.setSinkId('')).catch(() => {});
+  else if (monDev && monDev !== 'none' && !monLost) actx.setSinkId({ type: 'none' }).then(() => actx.setSinkId(monDev)).catch(() => {});
+  if (actx.state !== 'running') actx.resume().catch(() => {});
+  let reopen = false;
+  studio.audio.forEach((a) => {
+    if (a.kind === 'desktop' || a.device === 'none' || a.label || (a.device && a.device !== 'default')) return;
+    const n = asrc.get(a.id); if (!n) return;
+    streams.delete('default'); n.dev = 'retry'; reopen = true;
+  });
+  if (reopen) syncAudio();
 }
 // the sound this PC plays (Windows only; the app asks Windows for it)
 let desktopAudioP = null;
@@ -3520,6 +3541,7 @@ async function loadDevices(first = true) {
   cams.forEach((c, k) => { if (!c.ready) cams.delete(k); });
   asrc.forEach((n) => { if (n.err) n.dev = 'retry'; }); // an input that failed is tried again
   fillMon(); renderAudio(); syncAudio(); checkMonitorDevice(first);
+  if (!first) followNewDevices();
   if (!first) { flash('The list of cameras and sound inputs was updated.', true); renderProps(); }
 }
 // plug in a capture box (like the ATEM Mini) and it shows up here by itself
@@ -4653,7 +4675,7 @@ async function poll() {
     if (!rec) return;
     const e = await fetch('/api/studio/status').then((r) => r.json());
     if (rec && Date.now() > stHold) {
-      $('#st').textContent = (e.sending ? 'Sending to the relay' + (e.encoder ? ' (using the ' + e.encoder + ')' : '') : 'Connecting...') + (e.error ? ' - ' + e.error : ''); $('#st').className = 'stat ' + (e.error ? 'bad' : 'ok');
+      $('#st').textContent = e.error ? (e.sending ? '' : 'Connecting... - ') + e.error : e.sending ? '' : 'Connecting...'; $('#st').className = 'stat ' + (e.error ? 'bad' : 'ok');
       // the page is sending but the relay says it is not receiving for about 6 seconds: start again
       deadTicks = e.sending ? 0 : deadTicks + 1;
       if (wantSend && deadTicks >= 8) { deadTicks = 0; dropSend(); scheduleRetry(); }
