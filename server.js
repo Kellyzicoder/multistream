@@ -1474,10 +1474,14 @@ async function ytApi(method, endpoint, query, body) {
     headers: { Authorization: `Bearer ${await ytAccessToken()}`, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
+  const at = Date.parse(r.headers.get('date') || ''); if (Number.isFinite(at)) ytClock = at - Date.now();
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j.error && j.error.message) || 'YouTube returned an error');
   return j;
 }
+// How far YouTube's clock is from this computer's clock. YouTube refuses a start time that is already past, so a
+// computer that is a little behind could not go live. "Start now" uses YouTube's own time plus 30 seconds.
+let ytClock = 0;
 
 // The YouTube settings for the windows (no secrets).
 app.get('/api/youtube', (req, res) => {
@@ -1580,7 +1584,7 @@ async function ytMakeBroadcast(d, o) {
   }
   // Auto start/stop: it goes live when video arrives and ends when it stops.
   const b = await ytApi('POST', 'liveBroadcasts', { part: 'snippet,status,contentDetails' }, {
-    snippet: { title: o.title, description: o.description, scheduledStartTime: new Date(o.when).toISOString() },
+    snippet: { title: o.title, description: o.description, scheduledStartTime: new Date(o.when || Date.now() + ytClock + 30000).toISOString() },
     status: { privacyStatus: o.privacy, selfDeclaredMadeForKids: false },
     contentDetails: { enableAutoStart: true, enableAutoStop: true },
   });
@@ -1693,7 +1697,7 @@ app.post('/api/youtube/live', async (req, res) => {
     const privacy = test ? 'private' : ['public', 'unlisted', 'private'].includes((req.body || {}).privacy) ? req.body.privacy : 'public';
     // a broadcast made earlier with "Schedule for later" is used if it has the same privacy
     let made = await ytUseScheduled(privacy);
-    if (!made) made = await ytMakeBroadcast(d, { title, description, privacy, when: Date.now() });
+    if (!made) made = await ytMakeBroadcast(d, { title, description, privacy }); // no time: starts now
     const { b, stream } = made;
     // the picture is optional: if YouTube refuses it, the live video still goes ahead
     let thumbnailError = '';
