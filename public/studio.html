@@ -523,7 +523,7 @@
   /* dragging a scene or a source to another place in its list */
 html.a-calm body { background:var(--bg) !important; }
   .srcbar { display:flex; align-items:center; gap:8px; padding:6px 14px; min-height:40px; flex:none; font-size:13px; color:var(--muted); margin:0 0 8px; border-radius:14px; background:var(--gl); border:1px solid var(--gl-line); }
-  .srcbar .vbar { display:flex; align-items:center; gap:8px; padding-left:10px; border-left:1px solid var(--line); font-variant-numeric:tabular-nums; } .srcbar .vbar[hidden] { display:none; }
+  .stageCol > .srcbar { background:var(--gl); } .srcbar .vbar { color:var(--text); display:flex; align-items:center; gap:8px; padding-left:10px; border-left:1px solid var(--line); font-variant-numeric:tabular-nums; } .srcbar .vbar[hidden] { display:none; }
   .srcbar #vSeek { width:clamp(120px, 22vw, 340px); accent-color:var(--sel); cursor:pointer; } .srcbar #vStart { white-space:nowrap; }
   .srcbar button:disabled { opacity:.4; cursor:default; border-color:var(--line) !important; }
   .srcbar .sb-n { margin-right:6px; max-width:38ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .srcbar .sb-n.has { color:var(--text); font-weight:600; }
