@@ -530,6 +530,7 @@ html.a-calm body { background:var(--bg) !important; }
   #scenes { padding:4px 0; } #scenes .scn { margin:3px 8px; padding:9px 12px; border-radius:10px; font-size:14px; background:transparent; }
   #scenes .scn.on { background:var(--sel); color:var(--onsel); font-weight:600; }
   #layers { padding:4px 0; } #layers .lyr { margin:2px 8px; padding:6px 6px 6px 12px; gap:10px; border-radius:10px; font-size:14px; background:transparent; }
+  #audio .au.picked { box-shadow:inset 0 0 0 1.5px var(--sel); }
   #layers .lyr.on { background:var(--sel); color:var(--onsel); } #layers .lyr .tico { opacity:1; color:var(--sel); } #layers .lyr.on .tico { color:var(--onsel); }
   #layers .lyr .tico svg { width:16px; height:16px; } #layers .lyr .n { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #layers .lyr.hid .n { opacity:.45; } #layers .lyr button.eye { width:26px; height:26px; border-radius:7px; border:0; background:transparent; display:grid; place-items:center; padding:0; color:inherit; }
@@ -728,7 +729,6 @@ html.a-calm body { background:var(--bg) !important; }
   /* new Production layout: top row, Scenes & Sources in columns, buttons in the top row */
   .ptop { height:auto; min-height:40px; margin:2px 4px 4px; padding:0; gap:8px; align-items:center; }
   .ptact { display:flex; align-items:center; gap:8px; } .ptact button { width:auto; white-space:nowrap; padding:7px 14px; border-radius:10px; font-size:13px; font-weight:600; }
-  .ptact #goBtn { background:#fff; color:#0b0f1e; border-color:#fff; } .ptact #goBtn:hover { background:#e9ecf5; }
   #modeBtn { display:inline-flex; align-items:center; gap:9px; } #modeBtn::after { content:""; width:30px; height:17px; border-radius:99px; background:var(--gl2, #2a3150); box-shadow:inset 0 0 0 1px var(--gl-line); background-image:radial-gradient(circle at 8px 50%, #aab1c8 6px, transparent 6.5px); transition:background .15s; }
   #modeBtn.on::after { background-color:#fff; background-image:radial-gradient(circle at 22px 50%, #0b0f1e 6px, transparent 6.5px); }
   #ptop .stageTabs { position:static; display:flex; gap:2px; margin:0 0 0 6px; } #ptop .stageTabs[hidden] { display:none; }
@@ -2143,7 +2143,7 @@ function renderAudio() {
   const box = $('#audio'); box.textContent = '';
   const HZ = mixLayout === 'h'; box.classList.toggle('hz', HZ);
   if (HZ && studio.audio.length) { const sc = document.createElement('div'); sc.className = 'au hzh'; sc.style.cssText = 'background:none;border:0;padding:0 12px'; sc.innerHTML = '<span></span><div class="hzs">' + MSTEP.map((v, k) => '<span style="left:' + (k / 6 * 100) + '%">' + (v === 0 ? '0 dB' : v === -60 ? '\u2212\u221E' : v) + '</span>').join('') + '</div><span class="hzp"></span>'; box.appendChild(sc); }
-  const s = byName(editing), on = new Set((s && s.audio) || []);
+  const s = byName(editing), on = new Set((s && s.audio) || []); audioProps.clear();
   studio.audio.forEach((a) => {
     const d = document.createElement('div'); d.className = 'au' + (on.has(a.id) ? '' : ' off') + (on.has(a.id) && !a.muted ? ' live' : ''); d.dataset.id = a.id;
     const t = document.createElement('div'); t.className = 't';
@@ -2171,6 +2171,9 @@ function renderAudio() {
     const mon = document.createElement('select'); [['off', 'Off'], ['only', 'Monitor only'], ['both', 'Monitor and output']].forEach(([v, t]) => mon.add(new Option(t, v)));
     mon.value = a.monitor || 'off'; mon.onchange = () => { a.monitor = mon.value; save(); syncAudio(); gateAudio(); };
     // Properties: only the device (like OBS). Listening and delay are in Advanced Audio Properties. The effects are in Filters.
+    { const w = document.createElement('div'); w.className = 'fxr'; const l = document.createElement('span'); l.textContent = 'Name';
+      const nm = document.createElement('input'); nm.type = 'text'; nm.value = a.name; nm.setAttribute('aria-label', 'Name'); nm.onchange = () => { const v = nm.value.trim(); if (v) { a.name = v; audioChanged(); } else nm.value = a.name; };
+      w.append(l, nm); props.appendChild(w); }
     { const w = document.createElement('div'); w.className = 'fxr'; const l = document.createElement('span');
       if (!sl.disabled) { l.textContent = 'Device'; w.append(l, sl); } else { l.textContent = 'This source has no device to choose.'; w.append(l); }
       props.appendChild(w); }
@@ -2208,8 +2211,14 @@ function renderAudio() {
     }
     box.appendChild(d);
     // right-click a sound input (like OBS): rename, mute, hear it in this scene, properties and filters
-    d.addEventListener('contextmenu', (e) => showAudioMenu(e, a, n, fx, on.has(a.id), props));
+    d.addEventListener('contextmenu', (e) => showAudioMenu(e, a, 'mixer'));
+    // click picks it, double-click opens Properties (the fader and the buttons keep their own clicks)
+    const own = (e) => e.target.closest('.fdr, button, input, select');
+    d.addEventListener('click', (e) => { if (!e.target.closest('button, input, select')) pickAudio(a); });
+    d.addEventListener('dblclick', (e) => { if (!own(e)) openAudioProps(a); });
+    audioProps.set(a.id, props);
   });
+  paintAudioSel();
   $('#audNote').textContent = studio.audio.length ? '' : 'No sound inputs yet.';
   if (!studio.audio.length) { box.classList.remove('hz'); box.appendChild(emptyPanel('No sound yet', 'Add a microphone or a sound desk.', 'Add a microphone', () => { openAddSource(); setTimeout(() => { const b = [...document.querySelectorAll('.addsrc2 .as-list button')].find((x) => x.textContent === 'Microphone'); if (b) b.click(); }, 0); })); }
 }
@@ -2414,7 +2423,7 @@ const mbarItems = {
   settings: () => [['General', 'general'], ['Stream', 'channels'], ['Output', 'output'], ['Audio', 'audio'], ['Video', 'video'], ['Hotkeys', 'hotkeys'], ['Advanced', 'advanced']].map(([t, pane]) => [t, () => openSettingsAny(pane)]),
   // the scene collections live here now (the picker on the top bar is gone): the one in use is ticked
   file: () => { const cur = ($('#pColl b') || {}).textContent || ''; return [['New scene', () => $('#addScene').click()], ['Import scenes from OBS...', () => $('#impBtn').click()], ['Export this scene collection', () => window.msColl('export')], null].concat((collNames.length ? collNames : cur ? [cur] : []).map((n) => [n, () => { if (n !== cur) window.msColl('switch', n); }, false, n === cur]), [['New scene collection...', () => window.msColl('new')], ['Manage scene collections', () => { try { if (parent !== window && parent.showPage) { parent.showPage('coll'); return; } } catch {} window.open('/#coll'); }], null, ['Preview window', () => $('#projBtn').click()], ['Settings', () => $('#setBtn').click()]]); },
-  edit: () => { const cl = curLayer(); return [['Undo', () => histGo(-1)], ['Redo', () => histGo(1)], null, ['Copy source', () => { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); }, !cl], ['Paste source', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })), !clip], ['Remove source', () => $('#srcDel').click(), !cl], null, ['Source settings', () => $('#srcCog').click(), !cl], ['Filters', () => { if (cl) openFilters(cl); }, !cl]]; },
+  edit: () => { const cl = curLayer(), ca = curAudio(); return [['Undo', () => histGo(-1)], ['Redo', () => histGo(1)], null, ['Copy source', () => menuCmds.copySource(), !cl && !ca], ['Paste source', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })), !clip], ['Remove source', () => menuCmds.removeSource(), !cl && !ca], null, ['Source settings', () => menuCmds.sourceSettings(), !cl && !ca], ['Filters', () => menuCmds.filters(), !cl && !ca]]; },
   view: () => [['Studio mode', () => $('#modeBtn').click(), false, studioMode], ['Meters side to side', () => document.querySelector('[data-mxl=h]').click()], ['Meters up and down', () => document.querySelector('[data-mxl=v]').click()], null, ['Reset panels', () => $('#resetLayout').click()], ['Full screen', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }]],
   help: () => [['Keyboard shortcuts', () => { try { if (parent !== window && parent.msOpenSettings) { parent.msOpenSettings('hotkeys'); return; } } catch {} $('#keysBox').hidden = !$('#keysBox').hidden; }], ['Help', () => { try { if (parent !== window && parent.showPage) { parent.showPage('help'); return; } } catch {} window.open('/#help'); }]],
 };
@@ -2423,9 +2432,9 @@ try { if (parent !== window && typeof parent.msHome === 'function') { $('#homeBt
 const menuCmds = {
   newScene: () => $('#addScene').click(), importObs: () => $('#impBtn').click(), studioMode: () => $('#modeBtn').click(), resetPanels: () => $('#resetLayout').click(),
   mixerH: () => document.querySelector('[data-mxl=h]').click(), mixerV: () => document.querySelector('[data-mxl=v]').click(),
-  copySource: () => { const cl = curLayer(); if (cl) { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); } },
+  copySource: () => { const cl = curLayer(); if (curAudio()) copyAudio(curAudio()); else if (cl) { clip = JSON.stringify(cl); flash('Copied. Ctrl+V pastes it.', true); } },
   pasteSource: () => { if (clip) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true })); },
-  removeSource: () => { if (curLayer()) $('#srcDel').click(); }, sourceSettings: () => { if (curLayer()) $('#srcCog').click(); }, filters: () => { const cl = curLayer(); if (cl) openFilters(cl); },
+  removeSource: () => { if (curAudio()) removeAudioInput(curAudio()); else if (curLayer()) $('#srcDel').click(); }, sourceSettings: () => { if (curAudio()) openAudioProps(curAudio()); else if (curLayer()) $('#srcCog').click(); }, filters: () => { const cl = curLayer(); if (curAudio()) openAudioFilters(curAudio()); else if (cl) openFilters(cl); },
 };
 window.addEventListener('message', (e) => { if (e.source !== window && e.source !== parent) return; const c = e.data && e.data.msMenu; if (typeof c === 'string' && Object.prototype.hasOwnProperty.call(menuCmds, c)) { try { menuCmds[c](); } catch {} } });
 document.querySelectorAll('#mbar button').forEach((b) => {
@@ -2459,45 +2468,63 @@ function openProjector(src, displayId) {
   projWins[src] = window.open('/projector.html?src=' + src + (displayId != null ? '&d=' + encodeURIComponent(displayId) : ''), '_blank', 'popup,width=960,height=540');
 }
 function closeCtx() { if (ctxMenu) { ctxMenu.remove(); ctxMenu = null; } document.querySelectorAll('#mbar button.on').forEach((b) => b.classList.remove('on')); }
+const goneAudio = new Map(); // deleted sound inputs, so Undo can bring them back
 // Delete a sound input for good: out of every scene and the mixer, and its sound is let go.
 async function removeAudioInput(a) {
-  if (!await msAsk('Delete "' + a.name + '"? It is taken out of every scene and the Audio Mixer.', { ok: 'Delete', danger: true })) return;
+  const used = studio.scenes.filter((sc) => (sc.audio || []).includes(a.id)).length;
+  if (!await msAsk('Do you want to delete "' + a.name + '"? ' + (used > 1 ? 'It is used in ' + used + ' scenes and will be gone from all of them.' : 'It is taken out of the Audio Mixer too.'), { ok: 'Delete', danger: true })) return;
+  histInit(); histLast = 0; goneAudio.set(a.id, a); if (sel === a.id) sel = '';
   const n = asrc.get(a.id); if (n) { try { n.node && n.node.disconnect(); n.gain.disconnect(); n.gate.disconnect(); n.mon.disconnect(); } catch {} asrc.delete(a.id); }
   studio.audio = studio.audio.filter((x) => x.id !== a.id); studio.scenes.forEach((sc) => { sc.audio = (sc.audio || []).filter((x) => x !== a.id); });
   closeListen(); save(); syncAudio(); gateAudio(); renderAudio(); renderLayers();
 }
 // Like OBS: take a sound input out of the scene being edited only (it stays in the mixer and in other scenes)
 function audioOutOfScene(a) { const sc = byName(editing); if (!sc) return; sc.audio = (sc.audio || []).filter((x) => x !== a.id); save(); gateAudio(); renderAudio(); renderLayers(); }
-// the right-click menu on a sound input in the Audio Mixer
-function showAudioMenu(ev, a, nameEl, fx, inScene, props) {
-  ev.preventDefault(); closeCtx();
-  const m = document.createElement('div'); m.className = 'ctxm'; m.setAttribute('role', 'menu');
-  const head = document.createElement('div'); head.className = 'ctxh'; head.textContent = a.name; m.appendChild(head);
-  const item = (t, run) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ctxi'; b.setAttribute('role', 'menuitem'); b.textContent = t; b.onclick = () => { closeCtx(); run(); }; m.appendChild(b); };
-  const sep = () => { const d = document.createElement('div'); d.className = 'ctxs'; m.appendChild(d); };
-  item(a.muted ? 'Unmute' : 'Mute', () => { a.muted = !a.muted; save(); syncAudio(); renderAudio(); });
-  item(inScene ? 'Do not hear it in this scene' : 'Hear it in this scene', () => {
-    const sc = byName(editing); if (!sc) return; sc.audio = sc.audio || [];
-    if (inScene) sc.audio = sc.audio.filter((x) => x !== a.id); else if (!sc.audio.includes(a.id)) sc.audio.push(a.id);
-    save(); gateAudio(); renderAudio();
-  });
-  sep();
-  item('Rename...', () => {
-    // typed in place (a pop-up box does not work in the app)
-    const i = document.createElement('input'); i.type = 'text'; i.value = a.name; i.className = 'n'; i.style.width = '100%';
-    nameEl.replaceWith(i); i.focus(); i.select();
-    let done = false; const finish = (keep) => { if (done) return; done = true; const v = i.value.trim(); if (keep && v) { a.name = v; save(); } renderAudio(); };
-    i.onkeydown = (e) => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); }; i.onblur = () => finish(true);
-  });
-  sep();
-  item('Filters', () => openAudioFilters(a));
-  item('Properties', () => openTools(a, props, 'Properties'));
-  item('Advanced Audio Properties...', () => openAdvancedAudio());
-  sep();
-  item('Delete', () => removeAudioInput(a));
-  document.body.appendChild(m); ctxMenu = m;
-  const r = m.getBoundingClientRect(); m.style.left = Math.max(4, Math.min(ev.clientX, innerWidth - r.width - 4)) + 'px'; m.style.top = Math.max(4, Math.min(ev.clientY, innerHeight - r.height - 4)) + 'px';
-  const first = m.querySelector('.ctxi'); if (first) first.focus();
+// ---------------- sound inputs act like the other sources: click to pick, double-click to edit, copy, paste, delete ----------------
+// "sel" holds the id of the picked source; a sound input uses the same one, so only one thing is picked at a time.
+function curAudio() { return sel ? studio.audio.find((a) => a.id === sel) || null : null; }
+function paintAudioSel() { document.querySelectorAll('#audio .au[data-id]').forEach((d) => d.classList.toggle('picked', d.dataset.id === sel)); }
+function pickAudio(a) { if (sel !== a.id) { sel = a.id; renderLayers(); } }
+const audioProps = new Map(); // sound input id -> its Properties fields (made by renderAudio)
+function openAudioProps(a) { const el = audioProps.get(a.id); if (el) openTools(a, el, 'Properties'); }
+// copy: keeps the settings, so it can also be pasted after the first one is deleted
+function copyAudio(a) { clip = JSON.stringify({ sound: a }); flash('Copied "' + a.name + '". Ctrl+V pastes it.', true); }
+function audioCopyOf(from, muted) {
+  const c = JSON.parse(JSON.stringify(from)); c.id = uid(); c.monitor = 'off'; if (muted) c.muted = true;
+  let n = from.name + ' (copy)', k = 2; while (studio.audio.some((x) => x.name === n)) n = from.name + ' (copy ' + (k++) + ')';
+  c.name = n; return c;
+}
+function addAudioTo(sc, a, after) {
+  const k = after ? studio.audio.findIndex((x) => x.id === after.id) : -1;
+  if (k >= 0) studio.audio.splice(k + 1, 0, a); else studio.audio.push(a);
+  sc.audio = sc.audio || []; if (!sc.audio.includes(a.id)) sc.audio.push(a.id);
+}
+function audioChanged() { save(); syncAudio(); gateAudio(); renderAudio(); renderLayers(); }
+// In a scene that does not have this sound yet, paste puts the same input there. In a scene that has it, paste makes a real
+// copy. That copy starts muted: the same microphone twice would be too loud on the stream.
+function pasteAudio(from) {
+  const sc = byName(editing); if (!sc) return;
+  const same = studio.audio.find((x) => x.id === from.id);
+  if (same && !(sc.audio || []).includes(same.id)) { sc.audio = (sc.audio || []).concat(same.id); sel = same.id; audioChanged(); flash('"' + same.name + '" is now heard in this scene too.', true); return; }
+  if (studio.audio.length >= 40) { flash('There are already 40 sound inputs. Delete one first.', false); return; }
+  const c = audioCopyOf(same || from, Boolean(same)); addAudioTo(sc, c, same); sel = c.id; audioChanged();
+  flash(same ? 'Pasted. The copy is muted, so the sound does not play twice.' : 'Pasted.', true);
+}
+function renameAudio(a, nameEl) { if (nameEl) renameInPlace(nameEl, a.name, (v) => { if (v) { a.name = v; save(); } renderAudio(); renderLayers(); }); }
+// the right-click menu on a sound input, the same one in the Audio Mixer and in the list of sources
+function showAudioMenu(ev, a, where) {
+  ev.preventDefault(); ev.stopPropagation(); pickAudio(a);
+  const sc = byName(editing), inScene = Boolean(sc && (sc.audio || []).includes(a.id));
+  const nameEl = () => document.querySelector(where === 'list' ? '#layers .lyr.aud.on .n' : '#audio .au.picked .n');
+  menuAt(ev.clientX, ev.clientY, a.name, [
+    ['Properties', () => openAudioProps(a)], ['Filters', () => openAudioFilters(a)], ['Rename', () => renameAudio(a, nameEl())],
+    [a.muted ? 'Unmute' : 'Mute', () => { a.muted = !a.muted; audioChanged(); }], null,
+    ['Copy', () => copyAudio(a)], ['Paste', () => pasteAudio(JSON.parse(clip).sound), !(clip && JSON.parse(clip).sound)],
+    ['Duplicate', () => { if (sc) { if (studio.audio.length >= 40) { flash('There are already 40 sound inputs. Delete one first.', false); return; } const c = audioCopyOf(a, true); addAudioTo(sc, c, a); sel = c.id; audioChanged(); flash('Duplicated. The copy is muted, so the sound does not play twice.', true); } }], null,
+    ['Advanced Audio Properties...', () => openAdvancedAudio()],
+    [inScene ? 'Remove from this scene' : 'Hear it in this scene', () => { if (!sc) return; if (inScene) audioOutOfScene(a); else { sc.audio = (sc.audio || []).concat(a.id); audioChanged(); } }],
+    ['Delete', () => removeAudioInput(a)],
+  ]);
 }
 async function showViewMenu(ev, src) {
   ev.preventDefault(); closeCtx();
@@ -2534,7 +2561,7 @@ $('#addScene').onclick = () => {
   studio.scenes.push({ name: n, layers: [], audio: studio.audio.map((a) => a.id) }); editing = n; if (!studio.current) { studio.current = n; dirtyCurrent = true; } save(); renderAll();
 };
 $('#delScene').onclick = async () => {
-  const s = byName(editing); if (!s || !await msAsk('Delete scene "' + s.name + '"?')) return;
+  const s = byName(editing); if (!s || !await msAsk('Do you want to delete the scene "' + s.name + '"?' + (s.name === studio.current ? ' It is on air now.' : ''), { ok: 'Delete', danger: true })) return;
   studio.scenes = studio.scenes.filter((x) => x !== s);
   if (studio.current === s.name) { studio.current = (studio.scenes[0] || {}).name || ''; dirtyCurrent = true; }
   editing = studio.current; save(); renderAll();
@@ -2768,7 +2795,7 @@ function renderLayers() {
   const s = byName(editing), box = $('#layers'); box.textContent = '';
   $('#editName').textContent = editing ? '(' + editing + ')' : ''; $('#airName').textContent = studio.current ? '(' + studio.current + ')' : '';
   $('#evT').textContent = studioMode ? 'Preview' : 'Live';
-  $('#hint').textContent = sel ? 'Drag to move. Drag a corner or edge to resize. Hold Alt and drag an edge to crop.' : (studioMode ? 'Pick a scene, then press Transition to put it on air. Click an item in the Preview to move it.' : 'Click a scene to put it on air. Click an item in the picture to move it.');
+  $('#hint').textContent = curLayer() ? 'Drag to move. Drag a corner or edge to resize. Hold Alt and drag an edge to crop.' : (studioMode ? 'Pick a scene, then press Transition to put it on air. Click an item in the Preview to move it.' : 'Click a scene to put it on air. Click an item in the picture to move it.');
   if (!s) { box.appendChild(emptyPanel('Start here', 'Click + to make your first scene. A scene is one screen layout, like "Welcome" or "Sermon".', 'Add a scene', () => $('#addScene').click())); $('#propsBox').hidden = true; return; }
   const hasAudioHere = studio.audio.some((a) => (s.audio || []).includes(a.id));
   if (!s.layers.length && !hasAudioHere) box.appendChild(emptyPanel('Next: add a source', 'A source is what people see: your camera, your screen, a picture or words.', 'Add a source', () => openAddSource()));
@@ -2799,28 +2826,17 @@ function renderLayers() {
   // Like OBS: the sound inputs of this scene are sources in the list too. The eye mutes it; right-click to take it out of the
   // scene or delete it.
   studio.audio.filter((a) => (s.audio || []).includes(a.id)).forEach((a) => {
-    const d = document.createElement('div'); d.className = 'lyr aud' + (a.muted ? ' hid' : ''); d.dataset.audio = a.id;
+    const d = document.createElement('div'); d.className = 'lyr aud' + (a.muted ? ' hid' : '') + (a.id === sel ? ' on' : ''); d.dataset.audio = a.id;
     const ti = document.createElement('span'); ti.className = 'tico'; ti.innerHTML = a.kind === 'desktop' ? SVG('<path d="M4 9v6h4l5 4V5L8 9z"/>') : SRC_ICON.mic; ti.title = 'Sound input';
     const n = document.createElement('span'); n.className = 'n'; n.textContent = a.name; n.title = a.name + ' (sound)';
     const eye = eyeBtn(!a.muted, 'Mute or unmute', (v) => { a.muted = !v; save(); syncAudio(); renderAudio(); renderLayers(); });
     const gap = lockBtn({}); gap.style.visibility = 'hidden'; gap.tabIndex = -1; d.append(ti, n, eye, gap); // lines up with the picture sources
-    d.addEventListener('contextmenu', (ev) => {
-      ev.preventDefault(); closeCtx();
-      const m = document.createElement('div'); m.className = 'ctxm'; m.setAttribute('role', 'menu');
-      const h = document.createElement('div'); h.className = 'ctxh'; h.textContent = a.name; m.appendChild(h);
-      const item = (t, run) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ctxi'; b.setAttribute('role', 'menuitem'); b.textContent = t; b.onclick = () => { closeCtx(); run(); }; m.appendChild(b); };
-      const sep = () => { const x = document.createElement('div'); x.className = 'ctxs'; m.appendChild(x); };
-      item(a.muted ? 'Unmute' : 'Mute', () => { a.muted = !a.muted; save(); syncAudio(); renderAudio(); renderLayers(); });
-      item('Filters', () => openAudioFilters(a));
-      item('Advanced Audio Properties...', () => openAdvancedAudio());
-      sep();
-      item('Remove from this scene', () => audioOutOfScene(a));
-      item('Delete', () => removeAudioInput(a));
-      document.body.appendChild(m); ctxMenu = m;
-      const r = m.getBoundingClientRect(); m.style.left = Math.max(4, Math.min(ev.clientX, innerWidth - r.width - 4)) + 'px'; m.style.top = Math.max(4, Math.min(ev.clientY, innerHeight - r.height - 4)) + 'px';
-    });
+    d.onclick = () => { sel = a.id; renderLayers(); };
+    d.ondblclick = () => { sel = a.id; renderLayers(); openAudioProps(a); };
+    d.addEventListener('contextmenu', (ev) => showAudioMenu(ev, a, 'list'));
     box.appendChild(d);
   });
+  paintAudioSel();
   renderProps();
   // the source bar under the picture
   const cur = s.layers.find((x) => x.id === sel);
@@ -4540,8 +4556,10 @@ function histGo(d) {
   histInit(); const to = histAt + d; if (to < 0 || to >= hist.length) { flash(d < 0 ? 'Nothing to undo.' : 'Nothing to redo.', true); return; }
   histAt = to; studio.scenes = JSON.parse(hist[to]);
   if (!studio.scenes.some((x) => x.name === studio.current)) { studio.current = (studio.scenes[0] || {}).name || ''; dirtyCurrent = true; }
-  if (!byName(editing)) editing = studio.current; if (!curLayer()) sel = '';
-  histSkip = true; save(); histSkip = false; renderAll(); flash(d < 0 ? 'Undone.' : 'Redone.', true);
+  if (!byName(editing)) editing = studio.current; if (!curLayer() && !curAudio()) sel = '';
+  // a deleted sound input that these scenes use comes back with them
+  let back = false; studio.scenes.forEach((x) => (x.audio || []).forEach((id) => { if (goneAudio.has(id) && !studio.audio.some((a) => a.id === id)) { studio.audio.push(goneAudio.get(id)); goneAudio.delete(id); back = true; } }));
+  histSkip = true; save(); histSkip = false; if (back) { syncAudio(); gateAudio(); } renderAll(); flash(d < 0 ? 'Undone.' : 'Redone.', true);
 }
 setTimeout(histInit, 2500);
 function centerOf(l) { const b = boundsOf(l); l.x = Math.round(l.x + (SW - b[2]) / 2 - b[0]); l.y = Math.round(l.y + (SH - b[3]) / 2 - b[1]); }
@@ -4554,14 +4572,18 @@ document.addEventListener('keydown', (e) => {
   if (!$('#setBox').hidden || document.querySelector('.modal:not([hidden]):not(#setBox)')) return;
   if (ctrl && !e.altKey && (k === 'z' || k === 'y')) { e.preventDefault(); histGo(k === 'y' || e.shiftKey ? 1 : -1); return; }
   if (e.key === 'F2' && cl) { e.preventDefault(); const n = document.querySelector('#layers .lyr.on .n'); if (n) renameInPlace(n, cl.name || ICON[cl.type] || cl.type, (v) => { if (v) { cl.name = v; save(); } renderLayers(); }); return; }
+  const ca = curAudio();
+  if (e.key === 'F2' && ca) { e.preventDefault(); renameAudio(ca, document.querySelector('#layers .lyr.aud.on .n') || document.querySelector('#audio .au.picked .n')); return; }
   if (e.key === 'Escape' && sel && $('#propsBox').hidden) { sel = ''; renderLayers(); return; }
   if (!ctrl || e.altKey) return;
   histLast = 0; // each shortcut is its own undo step
   if (k === 'v' && !e.shiftKey) { // paste the copied source into the scene being edited
     if (!clip || !sc) return; e.preventDefault();
-    const c = JSON.parse(clip); c.id = uid(); c.x = Math.round((c.x || 0) + 20); c.y = Math.round((c.y || 0) + 20); c.name = (c.name || ICON[c.type] || c.type) + ' (copy)';
+    const c = JSON.parse(clip); if (c.sound) { pasteAudio(c.sound); return; } c.id = uid(); c.x = Math.round((c.x || 0) + 20); c.y = Math.round((c.y || 0) + 20); c.name = (c.name || ICON[c.type] || c.type) + ' (copy)';
     sc.layers.push(c); sel = c.id; save(); renderLayers(); flash('Pasted.', true); return;
   }
+  if (ca && k === 'c' && !e.shiftKey) { e.preventDefault(); copyAudio(ca); return; }
+  if (ca && k === 'e') { e.preventDefault(); openAudioProps(ca); return; }
   if (!cl) return;
   const i = sc ? sc.layers.indexOf(cl) : -1;
   if (k === 'c' && !e.shiftKey) { e.preventDefault(); clip = JSON.stringify(cl); flash('Copied "' + (cl.name || ICON[cl.type] || cl.type) + '". Ctrl+V pastes it.', true); return; }
@@ -4582,13 +4604,17 @@ document.addEventListener('keydown', (e) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
   if (e.ctrlKey || e.metaKey) return;
   const cl = curLayer();
+  // Delete asks first: for the picked source, the picked sound input, or the scene you clicked last
+  if ((e.code === 'Delete' || e.code === 'Backspace') && $('#propsBox').hidden && !document.querySelector('.ms-box, .modal:not([hidden])')) {
+    e.preventDefault(); if (e.repeat) return; closeCtx();
+    if (curAudio()) removeAudioInput(curAudio());
+    else if (cl) msAsk('Do you want to delete "' + (cl.name || ICON[cl.type] || cl.type) + '" from this scene?', { ok: 'Delete', danger: true }).then((ok) => { const sc = byName(editing); if (!ok || !sc) return; histLast = 0; sc.layers = sc.layers.filter((x) => x.id !== cl.id); sel = ''; save(); renderLayers(); });
+    else if (sceneClicked) $('#delScene').click();
+    return;
+  }
   if (cl) {
     const ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (ar && !cl.locked && $('#propsBox').hidden && $('#setBox').hidden) { const stp = e.shiftKey ? 10 : 1; cl.x = Math.round(cl.x) + ar[0] * stp; cl.y = Math.round(cl.y) + ar[1] * stp; save(); e.preventDefault(); return; }
-    if ((e.code === 'Delete' || e.code === 'Backspace') && $('#propsBox').hidden && $('#setBox').hidden) {
-      msAsk('Remove "' + (cl.name || ICON[cl.type] || cl.type) + '" from this scene?', { ok: 'Remove', danger: true }).then((ok) => { if (!ok) return; const sc = byName(editing); sc.layers = sc.layers.filter((x) => x.id !== cl.id); sel = ''; save(); renderLayers(); });
-      e.preventDefault(); return;
-    }
   }
   if (e.altKey || e.shiftKey) return;
   if (e.code === 'KeyF') {
@@ -4596,6 +4622,7 @@ document.addEventListener('keydown', (e) => {
     $('#st').textContent = 'Transition: ' + s.options[s.selectedIndex].text; e.preventDefault();
   }
 });
+let sceneClicked = false; document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.ms-box')) sceneClicked = Boolean(e.target.closest('#scenes .scn')); }, true);
 $('#keysBtn').onclick = () => { $('#keysBox').hidden = !$('#keysBox').hidden; };
 // ---------------- hotkeys you can change (Settings, Hotkeys). Saved on this computer as ms_hotkeys ----------------
 // A key is written like "Ctrl+Shift+S". The Livestream page sends its keys here too, so they work on every page.
