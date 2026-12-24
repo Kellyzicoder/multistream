@@ -1,4 +1,5 @@
 # Builds the Windows and Mac apps on every push. On v3 the release is published only when the tests pass.
+# Windows and Linux come out first. The Mac files join the release when they are ready (until then the last Mac files stay).
 # Mac builds can be cancelled by GitHub; re-run the failed jobs if that happens.
 name: Build apps
 
@@ -24,15 +25,6 @@ jobs:
               dist/Multistream-Setup.exe
               dist/latest.yml
               dist/Multistream-Setup.exe.blockmap
-          # Each Mac build is its own job, so each gets the ffmpeg made for that kind of Mac
-          - os: macos-latest
-            name: Mac
-            args: --mac --arm64
-            files: dist/Multistream-Mac-*.dmg
-          - os: macos-latest
-            name: Mac Intel
-            args: --mac --x64
-            files: dist/Multistream-Mac-*.dmg
           - os: ubuntu-latest
             name: Linux
             args: --linux --x64
@@ -116,6 +108,56 @@ jobs:
           name: Multistream-${{ matrix.name }}
           path: ${{ matrix.files }}
 
+  # The Mac apps. GitHub sometimes has no free Mac computers, so Windows does not wait for these.
+  build-mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Each Mac build is its own job, so each gets the ffmpeg made for that kind of Mac
+          - os: macos-latest
+            name: Mac
+            args: --mac --arm64
+            files: dist/Multistream-Mac-*.dmg
+          - os: macos-latest
+            name: Mac Intel
+            args: --mac --x64
+            files: dist/Multistream-Mac-*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Number this build (3.0.<run number>) so apps can tell which is newer
+        shell: bash
+        run: npm version "3.0.${{ github.run_number }}" --no-git-tag-version
+      # GitHub downloads sometimes fail (504), so Electron and ffmpeg get retries and a backup copy (npmmirror)
+      - name: Install
+        shell: bash
+        run: |
+          npm install --ignore-scripts
+          node node_modules/electron/install.js || node node_modules/electron/install.js || ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electron/install.js
+      - name: Get ffmpeg
+        shell: bash
+        run: bash scripts/get-ffmpeg.sh ${{ matrix.name == 'Mac Intel' && 'x64' || '' }}
+      # the OBS engine (test, switched on in the Help menu). Not for Linux.
+      - name: Get the OBS engine
+        if: matrix.name != 'Linux'
+        shell: bash
+        run: bash scripts/get-obs-engine.sh ${{ matrix.name == 'Mac Intel' && 'x64' || '' }}
+      # if GitHub's downloads fail, try again with the npmmirror copies of Electron and its build tools
+      - name: Build
+        shell: bash
+        run: npx electron-builder ${{ matrix.args }} --publish never || ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Keep the installer from this run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Multistream-${{ matrix.name }}
+          path: ${{ matrix.files }}
+
   # Runs the real app on a Linux computer with no screen, with a fake YouTube, and checks it end to end
   test:
     runs-on: ubuntu-latest
@@ -153,9 +195,34 @@ jobs:
           merge-multiple: true
       - name: Publish a download link
         run: |
-          echo '{"version":"3.0.${{ github.run_number }}"}' > out/version.json
+          rm -f out/*.dmg
+          # version.json is what the Mac app looks at, so it stays with the last Mac files until release-mac puts in new ones
+          gh release download v3-latest --dir out --pattern '*.dmg' --pattern version.json --repo "$GITHUB_REPOSITORY" || true
+          [ -f out/version.json ] || echo '{"version":"3.0.${{ github.run_number }}"}' > out/version.json
           ls -l out
           gh release delete v3-latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
           gh release create v3-latest out/* --repo "$GITHUB_REPOSITORY" --latest=false --title "Multistream (latest)" --notes "Version 3 (test): no localhost. Windows: Multistream-Setup.exe. Mac: Multistream-Mac-arm64.dmg (M1 and newer) or Multistream-Mac-x64.dmg (Intel). Linux: Multistream-Linux.AppImage. Version 1 and 2 stay on their own releases."
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  release-mac:
+    if: github.ref == 'refs/heads/v3' && github.event_name != 'pull_request'
+    needs: [build-mac, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: out
+          pattern: Multistream-Mac*
+          merge-multiple: true
+      - name: Add the Mac files to the release
+        run: |
+          # a newer build may be out already: then these older Mac files are not used
+          gh release download v3-latest --dir now --pattern latest.yml --repo "$GITHUB_REPOSITORY"
+          grep -q "^version: 3.0.${{ github.run_number }}\$" now/latest.yml || { echo "A newer build is out"; exit 0; }
+          echo '{"version":"3.0.${{ github.run_number }}"}' > out/version.json
+          gh release upload v3-latest out/* --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
