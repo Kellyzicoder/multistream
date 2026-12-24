@@ -523,6 +523,8 @@
   /* dragging a scene or a source to another place in its list */
 html.a-calm body { background:var(--bg) !important; }
   .srcbar { display:flex; align-items:center; gap:8px; padding:6px 14px; min-height:40px; flex:none; font-size:13px; color:var(--muted); margin:0 0 8px; border-radius:14px; background:var(--gl); border:1px solid var(--gl-line); }
+  .srcbar .vbar { display:flex; align-items:center; gap:8px; padding-left:10px; border-left:1px solid var(--line); font-variant-numeric:tabular-nums; } .srcbar .vbar[hidden] { display:none; }
+  .srcbar #vSeek { width:clamp(120px, 22vw, 340px); accent-color:var(--sel); cursor:pointer; } .srcbar #vStart { white-space:nowrap; }
   .srcbar button:disabled { opacity:.4; cursor:default; border-color:var(--line) !important; }
   .srcbar .sb-n { margin-right:6px; max-width:38ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .srcbar .sb-n.has { color:var(--text); font-weight:600; }
   .srcbar button { padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:var(--field); color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; } .srcbar button:hover { border-color:var(--sel); }
@@ -818,7 +820,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
          third picture squeezed in beside the other two -->
     <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Portrait <span id="tallName"></span> <b class="livetag" id="tallLive" hidden>● LIVE</b> <span class="tair" id="tallAir"></span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
     <!-- what you can do with the source you picked: only there while a source is picked, floating over the bottom of the picture panel -->
-    <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button></div>
+    <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button><span class="vbar" id="vBar" hidden><span id="vNow">0:00</span><input type="range" id="vSeek" min="0" max="1" step="0.1" value="0" aria-label="Where the video plays from"><span id="vLen">0:00</span><button type="button" id="vStart">Always start here</button></span></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
   <div class="split h" id="splitB" title="Drag to make the bottom panels taller or shorter"></div>
@@ -1235,17 +1237,23 @@ function getCapture(l) {
 const vids = new Map();   // layer id -> { el, gain, active }
 const vgate = {};         // layer id -> gain node
 function getVid(l) {
-  let c = vids.get(l.id); if (c) return c;
+  let c = vids.get(l.id); const src = fileUrl(l);
+  if (c) {
+    // the file was picked (or changed) after the player was made: load it now. Before, it stayed black until the app was restarted.
+    if (c.src !== src) { if (c.src) delete l.startAt; c.src = src; c.bad = c.told = c.sw = false; c.active = false; if (src) c.el.src = src; else { c.el.removeAttribute('src'); c.el.load(); } }
+    return c;
+  }
   if (!actx) ensureAudio();
   const el = document.createElement('video');
-  el.preload = 'metadata'; el.loop = l.loop !== false; el.playsInline = true; el.src = fileUrl(l);
+  el.preload = 'metadata'; el.loop = l.loop !== false; el.playsInline = true; if (src) el.src = src;
   el.onerror = () => {
+    if (!c.src) return; // no file picked yet
     c.bad = true;
     const code = el.error && el.error.code;
     c.why = code === 4 ? 'This video cannot be played here. Use an MP4 (H.264) file. MKV, AVI, WMV and some others do not work.' : code === 3 ? 'This video is damaged or uses a format that cannot be read. Try exporting it again as an MP4 (H.264).' : code === 2 ? 'The video could not be loaded. Check that the file is still where you chose it.' : 'This video could not be played.';
     if (!c.told) { c.told = true; try { flash(c.why, false); } catch {} }
   };
-  c = { el, active: false, bad: false }; vids.set(l.id, c);
+  c = { el, src, active: false, bad: false }; vids.set(l.id, c);
   if (actx) { const g = actx.createGain(); g.gain.value = 0; try { actx.createMediaElementSource(el).connect(g); g.connect(master); c.gain = g; } catch {} }
   return c;
 }
@@ -1799,9 +1807,12 @@ function updateVideos() {
     const c = getVid(l);
     if (c.gain) c.gain.gain.setTargetAtTime(onAir.has(l.id) && !l.muted ? (l.vol == null ? 1 : l.vol) : 0, actx.currentTime, 0.02);
     if (want.has(l.id)) {
-      if (c.el.paused) { if (onAir.has(l.id) && !c.active && l.restart !== false) c.el.currentTime = 0; c.el.play().catch(() => {}); }
-      c.active = onAir.has(l.id);
-    } else if (!c.el.paused) { c.el.pause(); c.active = false; }
+      // it goes on air: play from the start point (the beginning, unless one was picked in the video bar)
+      const goes = onAir.has(l.id) && !c.active;
+      if ((goes && l.restart !== false) || ((goes || !c.shown) && c.el.ended)) c.el.currentTime = l.startAt || 0;
+      if (c.src && c.el.paused && !(c.el.ended && !c.el.loop)) c.el.play().catch(() => {});
+      c.active = onAir.has(l.id); c.shown = true;
+    } else { c.active = c.shown = false; if (!c.el.paused) c.el.pause(); }
   }));
 }
 setInterval(updateVideos, 300);
@@ -2844,7 +2855,32 @@ function renderLayers() {
   $('#sbProps').hidden = $('#sbFilters').hidden = false; $('#sbProps').disabled = $('#sbFilters').disabled = !cur;
   $('#sbOff').hidden = !(cur && CAN_OFF.has(cur.type)); if (cur) $('#sbOff').textContent = cur.off ? 'Activate' : 'Deactivate';
   $('#srcBar').hidden = !cur; // only while a source is picked
+  drawVidBar();
 }
+// ---- the video bar: drag to where the video should play from ----
+// Not on air: that place is kept as the start point, and the video starts there when its scene goes on air.
+// On air: the video jumps when you let go (viewers see one jump, not every place you drag past).
+const vTime = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+const vidOnAir = (l) => { const sc = byName(studio.current); return Boolean(sc && sc.layers.some((x) => x.id === l.id && x.visible !== false)); };
+let vDrag = false;
+function drawVidBar() {
+  const l = curLayer(), c = l && l.type === 'video' ? vids.get(l.id) : null, len = c && !c.bad ? c.el.duration : 0;
+  const show = Boolean(c && Number.isFinite(len) && len > 0 && !engineLive); $('#vBar').hidden = !show; if (!show) return;
+  $('#vSeek').max = len; $('#vLen').textContent = vTime(len);
+  if (!vDrag) { $('#vSeek').value = c.el.currentTime; $('#vNow').textContent = vTime(c.el.currentTime); }
+  $('#vStart').hidden = l.restart === false;
+  $('#vStart').textContent = l.startAt ? 'Starts at ' + vTime(l.startAt) + ' ×' : 'Always start here';
+  $('#vStart').title = l.startAt ? 'Click to start from the beginning again' : 'Start from this place every time this video is shown';
+}
+setInterval(drawVidBar, 250);
+$('#vSeek').oninput = () => { const l = curLayer(), c = l && vids.get(l.id); if (!c) return; vDrag = true; const t = Number($('#vSeek').value); $('#vNow').textContent = vTime(t); if (!vidOnAir(l)) c.el.currentTime = t; };
+$('#vSeek').onchange = () => {
+  const l = curLayer(), c = l && vids.get(l.id); vDrag = false; $('#vSeek').blur(); if (!c) return;
+  const t = Number($('#vSeek').value); c.el.currentTime = t;
+  if (!vidOnAir(l) && l.restart !== false) { if (t >= 0.5) l.startAt = Math.round(t * 10) / 10; else delete l.startAt; save(); }
+  drawVidBar();
+};
+$('#vStart').onclick = () => { const l = curLayer(), c = l && vids.get(l.id); if (!c) return; if (l.startAt) delete l.startAt; else if (c.el.currentTime >= 0.5) l.startAt = Math.round(c.el.currentTime * 10) / 10; save(); drawVidBar(); };
 $('#sbProps').onclick = () => { if (curLayer()) { propsOpen = true; renderLayers(); } };
 $('#sbFilters').onclick = () => { const l = curLayer(); if (l) openFilters(l); };
 $('#sbOff').onclick = () => { const l = curLayer(); if (l) toggleOff(l); };
