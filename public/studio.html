@@ -1415,20 +1415,40 @@ function drawCentered(c, l, text, label) {
   if (label) { c.font = `600 ${Math.round(size * 0.3)}px ${F}`; c.fillText(label, l.x + w / 2, y, w); y += size * 0.4; }
   c.font = `bold ${size}px ${F}`; c.fillText(text, l.x + w / 2, y, w);
 }
+// The lines of a Text source. A line that is wider than the box goes on to the next line (it is not squeezed).
+// A word that is too long for a whole line is cut. 2% over is allowed, so text that only just fits stays on its line.
+const wrapCtx = document.createElement('canvas').getContext('2d');
+function textLines(l) {
+  const c = wrapCtx, max = (l.w || SW) * 1.02, out = []; c.font = `bold ${l.size || 60}px ${fontOf(l)}`;
+  const fits = (t) => c.measureText(t.trimEnd()).width <= max;
+  for (const para of String(l.text || '').split('\n')) {
+    let line = '';
+    if (fits(para)) { out.push(para); continue; }
+    for (let word of para.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (fits(next)) { line = next; continue; }
+      if (line) out.push(line);
+      while (!fits(word)) { let n = 1; while (n < word.length && fits(word.slice(0, n + 1))) n++; if (n >= word.length) break; out.push(word.slice(0, n)); word = word.slice(n); }
+      line = word;
+    }
+    out.push(line);
+  }
+  return out;
+}
 // words with a font, lined up left, centre or right, with an outline or a shadow
 function drawWords(c, l) {
   const size = l.size || 60, w = l.w || SW, al = l.align || 'left';
   c.font = `bold ${size}px ${fontOf(l)}`; c.textBaseline = 'top'; c.textAlign = al === 'centre' ? 'center' : al;
   const ax = al === 'centre' ? l.x + w / 2 : al === 'right' ? l.x + w : l.x;
   if (l.back) { // a box behind the words, with its own opacity (the words stay solid)
-    const lines = String(l.text || '').split('\n'), pad = size * 0.3;
+    const lines = textLines(l), pad = size * 0.3;
     const tw = Math.min(w, Math.max(size * 0.5, ...lines.map((t) => c.measureText(t).width)));
     const bx = (al === 'centre' ? ax - tw / 2 : al === 'right' ? ax - tw : ax) - pad, by = l.y - pad * 0.35, bw = tw + pad * 2, bh = lines.length * size * 1.2 + pad * 0.7;
     c.save(); c.globalAlpha *= (l.backOp == null ? 100 : l.backOp) / 100; c.fillStyle = l.backColor || '#000000';
     c.beginPath(); if (c.roundRect) c.roundRect(bx, by, bw, bh, size * 0.18); else c.rect(bx, by, bw, bh); c.fill(); c.restore();
   }
   if (l.shadow) { c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = size * 0.18; c.shadowOffsetY = size * 0.06; }
-  String(l.text || '').split('\n').forEach((t, i) => {
+  textLines(l).forEach((t, i) => {
     const ty = l.y + i * size * 1.2;
     if (l.outline) { c.lineWidth = Math.max(2, size * 0.08); c.strokeStyle = l.outlineColor || '#000000'; c.lineJoin = 'round'; c.strokeText(t, ax, ty, w); }
     c.fillStyle = l.color || '#fff'; c.fillText(t, ax, ty, w);
@@ -4113,7 +4133,7 @@ function boundsOf(l) {
     const k = cropOf(l);
     return place(l, Math.max(1, sz[0] * (1 - k.l - k.r)), Math.max(1, sz[1] * (1 - k.t - k.b)));
   }
-  if (l.type === 'text') return [l.x, l.y, l.w || SW, String(l.text || '').split('\n').length * (l.size || 60) * 1.2];
+  if (l.type === 'text') return [l.x, l.y, l.w || SW, textLines(l).length * (l.size || 60) * 1.2];
   return [l.x, l.y, l.w || SW, l.h || SH];
 }
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
