@@ -2196,8 +2196,10 @@ window.askText = (title, value, hint) => new Promise((ok) => {
       const r = await api('/api/facebook/also/' + ch.page, 'PUT', { on });
       if (r && r.error) alert(ch.name + ': ' + r.error);
     } else if (ch.kind === 'api') {
+      // ask first: the switch must not move until the answer, and Cancel leaves everything as it was
+      if (!on && ch.session && !await msAsk('End the live on ' + ch.name + ' now?')) return;
       prefs[ch.site] = on; savePrefs();
-      if (!on && ch.session) { if (await msAsk('End the live on ' + ch.name + ' now?')) { await api('/api/' + ch.site + '/end', 'POST'); } }
+      if (!on && ch.session) await api('/api/' + ch.site + '/end', 'POST');
       else if (on && st && st.obsLive && !ch.session) await goLiveOn(ch.site);
       else if (!on && ch.dest && ch.dest.enabled) await api('/api/destinations/' + ch.dest.id, 'PUT', { enabled: false });
     } else await api('/api/destinations/' + ch.dest.id, 'PUT', { enabled: on });
