@@ -2734,7 +2734,7 @@ function openAddSource() {
       studio.audio.push(a); const sc = byName(editing); if (sc) (sc.audio = sc.audio || []).push(a.id);
       close(); save(); renderAudio(); syncAudio(); flash(a.name + ' added to the Audio Mixer.', true); return;
     }
-    const l = draft; const v = nameIn && nameIn.value.trim(); if (v) l.name = v; l.visible = true; close(); addLayer(l);
+    const l = draft; const v = nameIn && nameIn.value.trim(); if (v) l.name = v; l.visible = true; close(); addLayer(l, true);
   };
   addB.onclick = addNew;
   resetB.onclick = () => { stopMic(); draft = makeDraft(pick); addDraft = draft.mic ? null : draft; draw(); };
@@ -2795,7 +2795,7 @@ function openAddSource() {
     if (mode === 'have' && have.length) {
       const g = document.createElement('div'); g.className = 'as-grid';
       have.forEach(({ l, scene }) => { const b2 = document.createElement('button'); b2.type = 'button'; b2.title = 'From the scene ' + scene; b2.innerHTML = SRC_ICON[l.type] || ''; const sp3 = document.createElement('span'); sp3.textContent = l.name || ICON[l.type] || l.type; const sm = document.createElement('small'); sm.textContent = 'In ' + scene; b2.append(sp3, sm);
-        b2.onclick = () => { const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.visible = true; close(); addLayer(c); }; g.appendChild(b2); });
+        b2.onclick = () => { const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.visible = true; close(); addLayer(c, true); }; g.appendChild(b2); });
       main.appendChild(g); addB.disabled = true; return;
     }
     addB.disabled = false;
@@ -2861,7 +2861,14 @@ function renderLayers() {
     const ti = document.createElement('span'); ti.className = 'tico'; ti.innerHTML = a.kind === 'desktop' ? SVG('<path d="M4 9v6h4l5 4V5L8 9z"/>') : SRC_ICON.mic; ti.title = 'Sound input';
     const n = document.createElement('span'); n.className = 'n'; n.textContent = a.name; n.title = a.name + ' (sound)';
     const eye = eyeBtn(!a.muted, 'Mute or unmute', (v) => { a.muted = !v; save(); syncAudio(); renderAudio(); renderLayers(); });
-    const gap = lockBtn({}); gap.style.visibility = 'hidden'; gap.tabIndex = -1; d.append(ti, n, eye, gap); // lines up with the picture sources
+    const lk = lockBtn(a); lk.title = a.locked ? 'Locked: click to unlock' : 'Click to lock its place in the list'; d.append(ti, n, eye, lk);
+    // drag to change the order of the sound inputs (the mixer follows the same order)
+    dragRow(d, 'sound', a.id, (from, below) => {
+      const all = studio.audio, k = all.findIndex((x) => x.id === from); if (k < 0) return;
+      if (all[k].locked) { flash('Unlock it first (the padlock).', false); return; }
+      const [it] = all.splice(k, 1); const t = all.findIndex((x) => x.id === a.id);
+      all.splice(below ? t + 1 : t, 0, it); sel = it.id; save(); renderAudio(); renderLayers();
+    });
     d.onclick = () => { sel = a.id; renderLayers(); };
     d.ondblclick = () => { sel = a.id; renderLayers(); openAudioProps(a); };
     d.addEventListener('contextmenu', (ev) => showAudioMenu(ev, a, 'list'));
@@ -3306,10 +3313,11 @@ function newLayer(t) {
   if (t === 'image') Object.assign(l, { fit: 'fit', x: Math.round(SW * 0.72), y: Math.round(SH * 0.05), w: Math.round(SW * 0.23), h: Math.round(SH * 0.23) }); // a logo starts at a reasonable size in the corner; Ctrl+F makes it fill the screen
   return l;
 }
-function addLayer(l) {
+// quiet: added from "Add a source", where the settings were already chosen, so no second window opens
+function addLayer(l, quiet) {
   const s = byName(editing); if (!s) return;
-  if (SH > SW && ['camera', 'screen', 'window', 'video', 'ipcam', 'browser'].includes(l.type) && !l.pfAsked) { askPortraitFit(l, () => addLayer(l)); return; }
-  s.layers.push(l); sel = l.id; propsOpen = true; save(); renderLayers();
+  if (SH > SW && ['camera', 'screen', 'window', 'video', 'ipcam', 'browser'].includes(l.type) && !l.pfAsked) { askPortraitFit(l, () => addLayer(l, quiet)); return; }
+  s.layers.push(l); sel = l.id; propsOpen = !quiet; save(); renderLayers();
   if (l.type === 'camera' && l.camSound) camSound(l);
 }
 // "How should Camera fit?": a wide (16:9) picture in a tall (9:16) collection
