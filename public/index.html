@@ -872,6 +872,11 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .cht .chat { max-height:none; }
   /* stream health under the preview, while live */
   .glh2, .app > .sd { grid-column:1 / -1; }
+  .lc-g { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; }
+  .lc { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:18px; background:var(--gl); border:1px solid var(--gl-line); }
+  .lc i { flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; background:rgba(255,255,255,.1); }
+  .lc.ok i { background:#1f9d55; color:#fff; } .lc.bad i { background:#d9363e; color:#fff; } .lc.bad { border-color:#d9363e; }
+  .lc b { display:block; font-size:14px; } .lc span { font-size:12.5px; color:var(--muted); line-height:1.4; }
   .glh2 { display:flex; flex-direction:column; gap:14px; } .glh2[hidden] { display:none; }
   .glh2-h { display:flex; align-items:center; gap:12px; font-size:17px; font-weight:700; } .glh2-h .lnk { font-size:13px; font-weight:600; color:var(--link); }
   .glh2-g { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) minmax(0,1.6fr); gap:14px; }
@@ -1233,6 +1238,10 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
       <p class="note" id="chatSt" hidden></p>
     </section>
   </aside>
+    <section class="glh2" id="liveCheck" aria-label="Live check" hidden>
+      <div class="glh2-h"><span>Live check</span><span class="hl-badge" id="lcBadge"></span></div>
+      <div class="lc-g" id="lcList"></div>
+    </section>
     <section class="glh2" id="glHealth" aria-label="Stream health" hidden>
       <div class="glh2-h"><span>Stream health</span><span class="hl-badge" id="ghBadge"></span><span class="grow"></span><button type="button" class="lnk" id="ghMore">Details in Stream health →</button></div>
       <div class="glh2-g">
@@ -2624,6 +2633,38 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     window.__msSize = h.size || '';
   }, 2000);
   $('#ghMore').onclick = () => showPage('health');
+  // ---------- live check: ticks for picture, sound, channels and viewers ----------
+  setInterval(() => {
+    if (page !== 'dash' || document.hidden) return;
+    let c = null; try { const w = sw(); c = w && w.msLiveCheck ? w.msLiveCheck() : null; } catch {}
+    const box = $('#liveCheck'); box.hidden = !c; if (!c) return;
+    const live = !!(st && st.obsLive), rows = [];
+    const add = (state, title, text) => rows.push({ state, title, text });
+    if (c.engine) { add('', 'Picture', 'Cannot be checked with the OBS engine (test) on.'); add('', 'Sound', 'Cannot be checked with the OBS engine (test) on.'); }
+    else {
+      if (c.black === null) add('', 'Picture', 'Cannot be checked right now.');
+      else if (c.black) add('bad', 'Picture', 'The picture is black.');
+      else if (live && health && !health.ok) add('bad', 'Picture', 'No video is going out.');
+      else add('ok', 'Picture', live ? 'Video is going out.' : 'There is a picture, ready to send.');
+      if (!c.ready) add('', 'Sound', 'Open Production once to start the sound.');
+      else if (c.quietFor !== null && c.quietFor < 10) add('ok', 'Sound', live ? 'Sound is in the live.' : 'Sound is ready to send.');
+      else add('bad', 'Sound', (c.quietFor === null ? (live ? 'No sound is going out.' : 'No sound would go out.') : 'No sound for ' + Math.round(c.quietFor) + ' seconds.') + ' Hearing it in your headphones does not count.');
+      c.left.forEach((x) => add('bad', x.name + ' is not in the live', 'It has sound, but ' + x.why + '.'));
+    }
+    const chans = live && health ? health.channels.filter((x) => x.enabled) : [];
+    if (!live) add('', 'Channels', 'Not live yet.');
+    else if (!chans.length) add('bad', 'Channels', 'No channel is switched on.');
+    else chans.forEach((x) => add(x.state === 'live' ? 'ok' : 'bad', x.name, x.state === 'live' ? 'The app is sending to this channel.' : x.state === 'starting' ? 'Still starting.' : 'Not sending.'));
+    if (live) {
+      const n = stats ? (stats.youtube ? stats.youtube.viewers : 0) + (stats.facebook ? stats.facebook.viewers : 0) : 0;
+      if (n > 0) add('ok', 'People watching', n.toLocaleString() + ' watching. This does not prove they hear it.');
+      else add('', 'People watching', stats ? 'None counted yet. Check on a phone.' : 'No count here (not possible with a stream key). Check on a phone.');
+    }
+    const bad = rows.filter((r) => r.state === 'bad').length, unsure = rows.some((r) => !r.state);
+    const bg = $('#lcBadge'); bg.className = 'hl-badge' + (bad ? ' bad' : unsure ? '' : ' good'); bg.textContent = bad ? '● ' + bad + ' to fix' : unsure ? '● Check the list' : '● All good';
+    const list = $('#lcList'); list.textContent = '';
+    rows.forEach((r) => { const d = document.createElement('div'); d.className = 'lc ' + r.state; const i = document.createElement('i'); i.textContent = r.state === 'ok' ? '✓' : r.state === 'bad' ? '✕' : '–'; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.title; s.textContent = r.text; t.append(b, s); d.append(i, t); list.appendChild(d); });
+  }, 1000);
   setInterval(async () => {
     if (!(st && st.obsLive && st.session && (st.session.youtube || st.session.facebook))) { stats = null; return; }
     if (document.hidden) return;

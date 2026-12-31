@@ -3703,6 +3703,30 @@ async function startSend() {
 // The OBS engine makes and sends the video itself, and this page only says start and stop. If the engine is not
 // there, or fails twice in a row, this page makes the video itself (the older way), so the service still goes out.
 let engineSending = false, engineWatch = 0, engineFails = 0;
+// ---------- live check: what is really going out (shown with ticks on the Livestream page) ----------
+// The sound is measured on the final mix, the same one that is sent, never on the headphones.
+let outAn = null, outHeardAt = 0;
+const chkBuf = new Float32Array(2048);
+const loudDb = (an) => { an.getFloatTimeDomainData(chkBuf); let pk = 0; for (let i = 0; i < an.fftSize; i++) pk = Math.max(pk, Math.abs(chkBuf[i])); return dB(pk); };
+const inputHeardAt = new Map(); // input id -> last time it picked up sound
+setInterval(() => {
+  if (!actx || !masterLim) return;
+  if (!outAn) { outAn = actx.createAnalyser(); outAn.fftSize = 2048; masterLim.connect(outAn); }
+  const now = performance.now();
+  if (loudDb(outAn) > -50) outHeardAt = now;
+  asrc.forEach((n, id) => { if (loudDb(n.an) > -50) inputHeardAt.set(id, now); });
+}, 200);
+const chkCv = document.createElement('canvas'); chkCv.width = 32; chkCv.height = 18;
+window.msLiveCheck = () => {
+  const now = performance.now(), s = byName(studio.current), on = new Set((s && s.audio) || []);
+  const goesOut = (a) => on.has(a.id) && a.monitor !== 'only' && !a.muted && a.vol !== 0;
+  // inputs that are picking up sound (so you may be hearing them) but are not part of what is sent
+  const left = studio.audio.filter((a) => !goesOut(a) && !a.muted && a.vol !== 0 && now - (inputHeardAt.get(a.id) || -1e9) < 5000)
+    .map((a) => ({ name: a.name, why: a.monitor === 'only' ? 'it is set to "Only me (not the stream)"' : 'it is not in the scene on air (' + studio.current + ')' }));
+  let black = null;
+  try { const g = chkCv.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let max = 0; for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i], d[i + 1], d[i + 2]); black = max < 16; } catch {}
+  return { engine: engineSending, ready: Boolean(actx && actx.state === 'running' && outAn), quietFor: outHeardAt ? (now - outHeardAt) / 1000 : null, left, black };
+};
 async function engineReady() {
   if (engineFails >= 2) return false;
   try { const s = window.msNative && window.msNative.engineState ? await window.msNative.engineState() : null; return Boolean(s && s.on && s.started && window.msNative.engineSend); } catch { return false; }
