@@ -532,6 +532,11 @@ html.a-calm body { background:var(--bg) !important; }
   #scenes { padding:4px 0; } #scenes .scn { margin:3px 8px; padding:9px 12px; border-radius:10px; font-size:14px; background:transparent; }
   #scenes .scn.on { background:var(--sel); color:var(--onsel); font-weight:600; }
   #layers { padding:4px 0; } #layers .lyr { margin:2px 8px; padding:6px 6px 6px 12px; gap:10px; border-radius:10px; font-size:14px; background:transparent; }
+  #grpBtn { margin-right:6px; }
+  .grph .gchev { width:20px !important; height:20px !important; margin:0 -4px 0 -6px; } .grph .gchev svg { width:12px !important; height:12px !important; transform:rotate(90deg); transition:transform .15s; } .grph.shut .gchev svg { transform:none; }
+  .grph .n { font-weight:600; } .grph .gcnt { opacity:.65; font-size:11.5px; } .grpb { margin-left:14px; border-left:2px solid var(--gl-line); } .grpb[hidden] { display:none; }
+  #layers .lyr.multi:not(.on) { background:color-mix(in srgb, var(--sel) 30%, transparent); } #layers .lyr button.vsnd.mutd { color:#fff; background:var(--red); opacity:1; }
+  .vic { display:inline-flex; color:var(--sel); flex:none; } .vic svg { width:14px; height:14px; } #audio .addother { align-self:center; flex:none; white-space:nowrap; }
   #audio .au.picked { box-shadow:inset 0 0 0 1.5px var(--sel); }
   #layers .lyr.on { background:var(--sel); color:var(--onsel); } #layers .lyr .tico { opacity:1; color:var(--sel); } #layers .lyr.on .tico { color:var(--onsel); }
   #layers .lyr .tico svg { width:16px; height:16px; } #layers .lyr .n { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -828,7 +833,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
   <!-- docks along the bottom, like OBS -->
   <div class="docks">
     <section class="dock sscombo"><h2>Scenes &amp; Sources<span class="ssv" role="group" aria-label="View"><button type="button" data-ssv="list" title="List" aria-label="List"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" data-ssv="cols" title="Columns" aria-label="Columns"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15"/></svg></button></span></h2>
-      <div class="ssbody"><div class="sscol sc1"><div class="ssh"><b>Scenes</b><button type="button" class="plusb" id="addScene" title="Add a scene" aria-label="Add a scene"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="scenes"></div></div><div class="sscol sc2"><div class="ssh"><button type="button" class="ssback" id="ssBack" title="Back to scenes" aria-label="Back to scenes"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Scenes</button><b id="srcHd">Sources</b><button type="button" class="plusb" id="addSrc2" title="Add a source" aria-label="Add a source"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="srcCol"></div></div></div>
+      <div class="ssbody"><div class="sscol sc1"><div class="ssh"><b>Scenes</b><button type="button" class="plusb" id="addScene" title="Add a scene" aria-label="Add a scene"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="scenes"></div></div><div class="sscol sc2"><div class="ssh"><button type="button" class="ssback" id="ssBack" title="Back to scenes" aria-label="Back to scenes"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Scenes</button><b id="srcHd">Sources</b><button type="button" class="plusb" id="grpBtn" title="Group the picked sources (hold Ctrl or Cmd and click to pick more than one)" aria-label="Group the picked sources"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button type="button" class="plusb" id="addSrc2" title="Add a source" aria-label="Add a source"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="list" id="srcCol"></div></div></div>
       <div class="tb" hidden><button id="delScene" title="Remove scene">Remove</button></div>
     </section>
     <section class="dock gone" aria-hidden="true"><h2>Sources<button type="button" class="hb2" id="srcCog" title="Source settings" aria-label="Source settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="hb2" id="addBtn" title="Add source" aria-label="Add source">+</button></h2>
@@ -1254,7 +1259,16 @@ function getVid(l) {
     if (!c.told) { c.told = true; try { flash(c.why, false); } catch {} }
   };
   c = { el, src, active: false, bad: false }; vids.set(l.id, c);
-  if (actx) { const g = actx.createGain(); g.gain.value = 0; try { actx.createMediaElementSource(el).connect(g); g.connect(master); c.gain = g; } catch {} }
+  if (actx) { const g = actx.createGain(); g.gain.value = 0; 
+    // the video's sound -> its fader (volume and mute) -> the meters in the Audio Mixer -> on air or not -> the final mix
+    try {
+      const f = actx.createGain(), st = actx.createGain(), spl = actx.createChannelSplitter(2);
+      st.channelCount = 2; st.channelCountMode = 'explicit'; st.channelInterpretation = 'speakers';
+      c.anL = actx.createAnalyser(); c.anR = actx.createAnalyser(); c.anL.fftSize = c.anR.fftSize = 2048;
+      actx.createMediaElementSource(el).connect(f); f.connect(g); g.connect(master); f.connect(st); st.connect(spl); spl.connect(c.anL, 0); spl.connect(c.anR, 1);
+      c.fade = f; c.gain = g;
+    } catch {}
+  }
   return c;
 }
 const boards = new Map();  // browser sources: id -> canvas the desktop app draws into
@@ -1825,7 +1839,8 @@ function updateVideos() {
     if (l.type !== 'video') return;
     if (!want.has(l.id) && !vids.has(l.id)) return;
     const c = getVid(l);
-    if (c.gain) c.gain.gain.setTargetAtTime(onAir.has(l.id) && !l.muted ? (l.vol == null ? 1 : l.vol) : 0, actx.currentTime, 0.02);
+    if (c.fade) c.fade.gain.setTargetAtTime(l.muted ? 0 : (l.vol == null ? 1 : l.vol), actx.currentTime, 0.02);
+    if (c.gain) c.gain.gain.setTargetAtTime(onAir.has(l.id) ? 1 : 0, actx.currentTime, 0.02);
     if (want.has(l.id)) {
       // it goes on air: play from the start point (the beginning, unless one was picked in the video bar)
       const goes = onAir.has(l.id) && !c.active;
@@ -2110,7 +2125,7 @@ function makeFader(a, horiz) {
   let v = dB(a.vol == null ? 1 : a.vol);
   // above +12 dB (typed in Advanced audio, like 500%) the knob stays at the top, and the label shows the real level
   const show = () => { const f = Math.max(0, Math.min(1, (v + 60) / 72)); if (horiz) knob.style.left = 'calc(6px + (100% - 12px) * ' + f.toFixed(4) + ')'; else knob.style.bottom = (f * 100) + '%'; read.textContent = v <= -60 ? '-inf dB' : (v > 0 ? '+' : '') + v.toFixed(1) + ' dB'; el.setAttribute('aria-valuenow', String(Math.round(v))); el.title = read.textContent; };
-  const set = (x, persist) => { x = Math.max(-60, Math.min(12, Math.round(x * 2) / 2)); if (Math.abs(x) <= 1) x = 0; v = x; a.vol = v <= -60 ? 0 : Math.pow(10, v / 20); show(); if (persist !== false) { save(); syncAudio(); } };
+  const set = (x, persist) => { x = Math.max(-60, Math.min(12, Math.round(x * 2) / 2)); if (Math.abs(x) <= 1) x = 0; v = x; a.vol = v <= -60 ? 0 : Math.pow(10, v / 20); show(); if (persist !== false) { save(); if (a.type === 'video') updateVideos(); else syncAudio(); } };
   const at = (e) => { const r = el.getBoundingClientRect(); const p = horiz ? (e.clientX - r.left - 6) / Math.max(1, r.width - 12) : 1 - (e.clientY - r.top - 6) / Math.max(1, r.height - 12); set(-60 + Math.max(0, Math.min(1, p)) * 72); };
   el.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; el.setPointerCapture(e.pointerId); el.focus(); at(e); const mv = (ev) => at(ev); const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
   el.addEventListener('dblclick', () => set(0));
@@ -2173,9 +2188,10 @@ const ICON_HP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" str
 function renderAudio() {
   const box = $('#audio'); box.textContent = '';
   const HZ = mixLayout === 'h'; box.classList.toggle('hz', HZ);
-  if (HZ && studio.audio.length) { const sc = document.createElement('div'); sc.className = 'au hzh'; sc.style.cssText = 'background:none;border:0;padding:0 12px'; sc.innerHTML = '<span></span><div class="hzs">' + MSTEP.map((v, k) => '<span style="left:' + (k / 6 * 100) + '%">' + (v === 0 ? '0 dB' : v === -60 ? '\u2212\u221E' : v) + '</span>').join('') + '</div><span class="hzp"></span>'; box.appendChild(sc); }
   const s = byName(editing), on = new Set((s && s.audio) || []); audioProps.clear();
-  studio.audio.forEach((a) => {
+  const here = studio.audio.filter((a) => on.has(a.id)), hereVids = sceneVideos(s); // like OBS: only what is in the scene you picked
+  if (HZ && (here.length || hereVids.length)) { const sc = document.createElement('div'); sc.className = 'au hzh'; sc.style.cssText = 'background:none;border:0;padding:0 12px'; sc.innerHTML = '<span></span><div class="hzs">' + MSTEP.map((v, k) => '<span style="left:' + (k / 6 * 100) + '%">' + (v === 0 ? '0 dB' : v === -60 ? '\u2212\u221E' : v) + '</span>').join('') + '</div><span class="hzp"></span>'; box.appendChild(sc); }
+  here.forEach((a) => {
     const d = document.createElement('div'); d.className = 'au' + (on.has(a.id) ? '' : ' off') + (on.has(a.id) && !a.muted ? ' live' : ''); d.dataset.id = a.id;
     const t = document.createElement('div'); t.className = 't';
     const n = document.createElement('span'); n.className = 'n'; n.textContent = a.name; n.title = a.name + (asrc.get(a.id) && asrc.get(a.id).err ? ' - ' + asrc.get(a.id).err : '');
@@ -2249,9 +2265,46 @@ function renderAudio() {
     d.addEventListener('dblclick', (e) => { if (!own(e)) openAudioProps(a); });
     audioProps.set(a.id, props);
   });
+  hereVids.forEach((l) => box.appendChild(videoStrip(l, HZ)));
+  vidSig = videoSigOf(s);
   paintAudioSel();
-  $('#audNote').textContent = studio.audio.length ? '' : 'No sound inputs yet.';
-  if (!studio.audio.length) { box.classList.remove('hz'); box.appendChild(emptyPanel('No sound yet', 'Add a microphone or a sound desk.', 'Add a microphone', () => { openAddSource(); setTimeout(() => { const b = [...document.querySelectorAll('.addsrc2 .as-list button')].find((x) => x.textContent === 'Microphone'); if (b) b.click(); }, 0); })); }
+  $('#audNote').textContent = here.length ? '' : 'No sound inputs yet.';
+  const others = studio.audio.filter((a) => !on.has(a.id));
+  if (s && others.length && (here.length || hereVids.length)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sm addother'; b.textContent = '+ Sound from another scene'; b.onclick = (e) => { e.stopPropagation(); pickOtherSound(b); }; box.appendChild(b); }
+  if (!here.length && !hereVids.length) { box.classList.remove('hz'); const em = emptyPanel('No sound in this scene', 'If this scene goes live like this, viewers hear nothing.', 'Add a microphone', () => { openAddSource(); setTimeout(() => { const b = [...document.querySelectorAll('.addsrc2 .as-list button')].find((x) => x.textContent === 'Microphone'); if (b) b.click(); }, 0); }); if (s && others.length) { const k = document.createElement('button'); k.type = 'button'; k.textContent = '+ Sound from another scene'; k.onclick = (e) => { e.stopPropagation(); pickOtherSound(k); }; em.appendChild(k); } box.appendChild(em); }
+}
+// The videos of a scene are in the mixer too: level, volume and mute.
+let vidSig = '';
+const sceneVideos = (sc) => ((sc && sc.layers) || []).filter((l) => l.type === 'video' && l.visible !== false).reverse();
+const videoSigOf = (sc) => JSON.stringify([editing, sceneVideos(sc).map((l) => [l.id, l.name, l.muted, l.vol])]);
+function muteVideo(l) { l.muted = !l.muted; save(); updateVideos(); renderLayers(); }
+function videoStrip(l, HZ) {
+  const nm = l.name || ICON[l.type], d = document.createElement('div'); d.className = 'au' + (l.muted ? '' : ' live'); d.dataset.id = l.id; d.dataset.video = '1';
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = nm; n.title = nm + ' (sound of the video)';
+  const ic = document.createElement('span'); ic.className = 'vic'; ic.innerHTML = SRC_ICON.video; ic.title = 'Video';
+  const fd = makeFader(l, HZ);
+  const mt = document.createElement('div'); mt.className = 'mts' + (HZ ? ' h' : ''); mt.title = 'Left and right'; mt.innerHTML = '<div class="mt"><i></i><b></b></div><div class="mt"><i></i><b></b></div>';
+  const lv = document.createElement('span'); lv.className = 'lvl'; lv.textContent = lvlOf(-60);
+  const m = document.createElement('button'); m.type = 'button'; m.title = l.muted ? 'Muted - click to hear it again' : 'Mute'; m.setAttribute('aria-label', (l.muted ? 'Unmute ' : 'Mute ') + nm); m.onclick = (e) => { e.stopPropagation(); muteVideo(l); };
+  if (HZ) {
+    const t = document.createElement('div'); t.className = 't'; t.append(ic, n); const left = document.createElement('div'); left.append(t, fd.read);
+    const mid = document.createElement('div'); mid.className = 'hmid'; const mr = document.createElement('div'); mr.className = 'hmr'; mr.append(mt, lv); mid.append(mr, fd.el);
+    const bt = document.createElement('div'); bt.className = 'hbt'; m.className = l.muted ? 'mut' : ''; m.innerHTML = l.muted ? ICON_MUTE : ICON_SPK; bt.append(m); d.append(left, mid, bt);
+  } else {
+    d.classList.add('v2'); const hd = document.createElement('div'); hd.className = 'v2h'; hd.append(ic, n);
+    const sc2 = document.createElement('div'); sc2.className = 'v2s'; MSTEP.slice().reverse().forEach((v) => { const e = document.createElement('span'); e.textContent = v === -60 ? '\u2212\u221E' : String(v); sc2.appendChild(e); });
+    const body = document.createElement('div'); body.className = 'v2b'; body.append(fd.el, mt, sc2);
+    m.className = 'v2m' + (l.muted ? ' on' : ''); m.textContent = 'M'; if (l.muted) { fd.read.textContent = 'Muted'; fd.read.classList.add('mtd'); }
+    const ft = document.createElement('div'); ft.className = 'v2f'; ft.append(m, fd.read); d.append(hd, lv, body, ft);
+  }
+  d.addEventListener('click', (e) => { if (!e.target.closest('button, input') && sel !== l.id) { sel = l.id; renderLayers(); } });
+  d.addEventListener('contextmenu', (e) => showSourceMenu(e, l));
+  return d;
+}
+// a sound that another scene already uses: hear the same one in this scene too
+function pickOtherSound(anchor) {
+  const sc = byName(editing); if (!sc) return; const r = anchor.getBoundingClientRect(), on = new Set(sc.audio || []);
+  menuAt(r.left, r.bottom + 6, 'Hear it in this scene too', studio.audio.filter((a) => !on.has(a.id)).map((a) => [a.name, () => { sc.audio = (sc.audio || []).concat(a.id); audioChanged(); }]));
 }
 // Listen in headphones: only you hear it, the stream does not change
 let lspEl = null;
@@ -2320,7 +2373,7 @@ function drawMeters(now) {
   if (document.hidden || !studioShown) return;
   document.querySelectorAll('#audio .au[data-id]').forEach((d) => {
     const bars = d.querySelectorAll('.mt'); if (!bars.length) return;
-    const n = asrc.get(d.dataset.id);
+    const n = asrc.get(d.dataset.id) || vids.get(d.dataset.id); // a sound input, or a video
     let st = meterState.get(d.dataset.id); if (!st) { st = [{ l: -60, p: -60, at: 0 }, { l: -60, p: -60, at: 0 }]; meterState.set(d.dataset.id, st); }
     const cur = n && n.anL ? [peakOf(n.anL, bufL), peakOf(n.anR, bufR)] : [-60, -60];
     const lv = d.querySelector('.lvl'); if (lv) { const top = Math.max(st[0].l, st[1].l); lv.textContent = lvlOf(top); lv.classList.toggle('hot', top > -6); lv.classList.toggle('ok', top > -40 && top <= -6); }
@@ -2380,6 +2433,7 @@ function applySsView() {
 }
 document.querySelectorAll('[data-ssv]').forEach((b) => (b.onclick = () => { ssCols = b.dataset.ssv === 'cols'; listIn = false; try { localStorage.setItem('ms_ssview', ssCols ? 'cols' : 'list'); } catch {} applySsView(); renderScenes(); }));
 $('#ssBack').onclick = () => { listIn = false; renderScenes(); };
+$('#grpBtn').onclick = (e) => { e.stopPropagation(); makeGroup(pickedKeys()); };
 $('#addSrc2').onclick = (e) => { e.stopPropagation(); openAddSource(); };
 function renderScenes() {
   const box = $('#scenes'), lay = $('#layers');
@@ -2544,11 +2598,12 @@ function pasteAudio(from) {
 function renameAudio(a, nameEl) { if (nameEl) renameInPlace(nameEl, a.name, (v) => { if (v) { a.name = v; save(); } renderAudio(); renderLayers(); }); }
 // the right-click menu on a sound input, the same one in the Audio Mixer and in the list of sources
 function showAudioMenu(ev, a, where) {
-  ev.preventDefault(); ev.stopPropagation(); pickAudio(a);
+  ev.preventDefault(); ev.stopPropagation(); if (!multi.has('a:' + a.id)) multi.clear(); selGrp = ''; pickAudio(a);
   const sc = byName(editing), inScene = Boolean(sc && (sc.audio || []).includes(a.id));
   const nameEl = () => document.querySelector(where === 'list' ? '#layers .lyr.aud.on .n' : '#audio .au.picked .n');
   menuAt(ev.clientX, ev.clientY, a.name, [
     ['Properties', () => openAudioProps(a)], ['Filters', () => openAudioFilters(a)], ['Rename', () => renameAudio(a, nameEl())],
+    ...(inScene ? [[multi.has('a:' + a.id) && multi.size > 1 ? 'Group these ' + multi.size : 'Put in a new group', () => makeGroup(pickedKeys('a:' + a.id))]] : []), ...(inScene && grpOfKey(sc, 'a:' + a.id) ? [['Take out of the group', () => { setGrp(sc, 'a:' + a.id, ''); save(); renderLayers(); }]] : []),
     [a.muted ? 'Unmute' : 'Mute', () => { a.muted = !a.muted; audioChanged(); }], null,
     ['Copy', () => copyAudio(a)], ['Paste', () => pasteAudio(JSON.parse(clip).sound), !(clip && JSON.parse(clip).sound)],
     ['Duplicate', () => { if (sc) { if (studio.audio.length >= 40) { flash('There are already 40 sound inputs. Delete one first.', false); return; } const c = audioCopyOf(a, true); addAudioTo(sc, c, a); sel = c.id; audioChanged(); flash('Duplicated. The copy is muted, so the sound does not play twice.', true); } }], null,
@@ -2589,7 +2644,7 @@ function moveScene(dir) {
 }
 $('#addScene').onclick = () => {
   let n = 'Scene ' + (studio.scenes.length + 1); while (studio.scenes.some((s) => s.name === n)) n += '+';
-  studio.scenes.push({ name: n, layers: [], audio: studio.audio.map((a) => a.id) }); editing = n; if (!studio.current) { studio.current = n; dirtyCurrent = true; } save(); renderAll();
+  studio.scenes.push({ name: n, layers: [], audio: [] }); editing = n; if (!studio.current) { studio.current = n; dirtyCurrent = true; } save(); renderAll();
 };
 $('#delScene').onclick = async () => {
   const s = byName(editing); if (!s || !await msAsk('Do you want to delete the scene "' + s.name + '"?' + (s.name === studio.current ? ' It is on air now.' : ''), { ok: 'Delete', danger: true })) return;
@@ -2641,7 +2696,7 @@ let pfxClip = null;
 function showSourceMenu(ev, l, nameEl) {
   ev.preventDefault(); ev.stopPropagation(); closeCtx();
   const s = byName(editing); if (!s) return;
-  sel = l.id; renderLayers();
+  if (!multi.has(l.id)) multi.clear(); sel = l.id; selGrp = ''; renderLayers(); const grp0 = l.grp;
   const at = () => s.layers.indexOf(l);
   const move = (to) => { const i = at(); if (i < 0) return; s.layers.splice(i, 1); s.layers.splice(Math.max(0, Math.min(s.layers.length, to)), 0, l); save(); renderLayers(); };
   const T = (fn) => () => { if (l.locked) { flash('Unlock it first (the padlock).', false); return; } fn(); save(); renderLayers(); };
@@ -2678,6 +2733,7 @@ function showSourceMenu(ev, l, nameEl) {
     ['Rename', () => { const n = document.querySelector('#layers .lyr.on .n'); if (n) renameInPlace(n, l.name || ICON[l.type] || l.type, (v) => { if (v) { l.name = v; save(); } renderLayers(); }); }],
     [l.locked ? 'Unlock' : 'Lock', () => { l.locked = !l.locked; save(); renderLayers(); }], null,
     ['Order', order], ['Transform', transform],
+    ['Group', [[multi.has(l.id) && multi.size > 1 ? 'Group these ' + multi.size : 'New group', () => makeGroup(pickedKeys(l.id))], ...(s.groups || []).filter((g) => g.id !== l.grp).map((g) => ['Put in "' + g.name + '"', () => { pickedKeys(l.id).forEach((k) => setGrp(s, k, g.id)); multi.clear(); save(); renderLayers(); }]), ...(l.grp ? [['Take out of the group', () => { delete l.grp; const L = s.layers, o = L.filter((x) => x.grp && x.grp === grp0); if (o.length) { L.splice(L.indexOf(l), 1); L.splice(L.indexOf(o[o.length - 1]) + 1, 0, l); } save(); renderLayers(); }]] : [])]],
     [l.visible === false ? 'Show' : 'Hide', () => { l.visible = l.visible === false; save(); renderLayers(); }], null,
     ['Copy filters', () => { pfxClip = JSON.stringify(l.pfx || {}); flash('Filters copied.', true); }],
     ['Paste filters', () => { l.pfx = JSON.parse(pfxClip); save(); renderLayers(); }, !pfxClip], null,
@@ -2822,6 +2878,89 @@ function openAddSource() {
   draw(); document.body.appendChild(m); if (nameIn) { nameIn.focus(); nameIn.select(); }
 }
 const ICON = { camera: 'Video capture', window: 'Window', image: 'Picture', video: 'Video', text: 'Text', color: 'Colour', screen: 'Screen', browser: 'Web page', ipcam: 'Phone camera', lower: 'Name bar', timer: 'Countdown', clock: 'Clock', duo: 'Speaker + screen' };
+// ---------------- groups in the list of sources ----------------
+// A source keeps its group's id (grp); a sound input can be in many scenes, so its group is kept in the scene (audGrp).
+// Rows are named by a key: a source's id, 'a:' + a sound's id, 'g:' + a group's id.
+const multi = new Set(); // rows picked with Ctrl + click
+let selGrp = '';         // the picked group: its items move together in the picture
+const grpOfKey = (s, k) => (k.startsWith('a:') ? (s.audGrp || {})[k.slice(2)] : (s.layers.find((l) => l.id === k) || {}).grp) || '';
+function setGrp(s, k, gid) {
+  if (k.startsWith('a:')) { s.audGrp = s.audGrp || {}; if (gid) s.audGrp[k.slice(2)] = gid; else delete s.audGrp[k.slice(2)]; return; }
+  const l = s.layers.find((x) => x.id === k); if (l) { if (gid) l.grp = gid; else delete l.grp; }
+}
+const grpLayers = (s, gid) => s.layers.filter((l) => l.grp === gid);
+const grpSounds = (s, gid) => studio.audio.filter((a) => (s.audio || []).includes(a.id) && (s.audGrp || {})[a.id] === gid);
+// keeps the sources of a group next to each other, and lets go of empty groups
+function tidyGroups(s) {
+  if (!s.groups) return;
+  s.groups = s.groups.filter((g) => grpLayers(s, g.id).length || grpSounds(s, g.id).length);
+  s.groups.forEach((g) => {
+    const mine = grpLayers(s, g.id); if (mine.length < 2) return;
+    const top = s.layers.lastIndexOf(mine[mine.length - 1]), first = s.layers.indexOf(mine[0]);
+    if (top - first === mine.length - 1) return;
+    const above = s.layers.slice(top + 1), rest = s.layers.slice(0, top + 1).filter((l) => l.grp !== g.id);
+    s.layers = rest.concat(mine, above);
+  });
+}
+function pickRow(e, id, key) {
+  selGrp = '';
+  if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+    const s = byName(editing); if (!multi.size && sel) { const k = s.layers.some((l) => l.id === sel) ? sel : 'a:' + sel; multi.add(k); }
+    if (multi.has(key)) multi.delete(key); else multi.add(key);
+  } else multi.clear();
+  sel = id; renderLayers();
+}
+const pickedKeys = (key) => (key && !multi.has(key) ? [key] : multi.size ? [...multi] : sel && byName(editing) ? [byName(editing).layers.some((l) => l.id === sel) ? sel : 'a:' + sel] : []);
+function makeGroup(keys) {
+  const s = byName(editing); if (!s || !keys.length) { flash('Pick the sources first: hold Ctrl (Cmd on a Mac) and click each one, then press Group.', false); return; }
+  histLast = 0; s.groups = s.groups || []; let k = s.groups.length + 1; while (s.groups.some((g) => g.name === 'Group ' + k)) k++;
+  const g = { id: uid(), name: 'Group ' + k }; s.groups.push(g); keys.forEach((x) => setGrp(s, x, g.id));
+  multi.clear(); sel = ''; selGrp = g.id; save(); renderLayers();
+  const n = document.querySelector('#layers .grph.on .n'); if (n) renameInPlace(n, g.name, (v) => { if (v) { g.name = v; save(); } renderLayers(); });
+}
+function ungroup(s, g) { histLast = 0; grpLayers(s, g.id).forEach((l) => { delete l.grp; }); grpSounds(s, g.id).forEach((a) => { delete s.audGrp[a.id]; }); selGrp = ''; save(); renderLayers(); }
+function groupRow(s, g) {
+  const ls = grpLayers(s, g.id), as = grpSounds(s, g.id), shown = ls.some((l) => l.visible !== false) || as.some((a) => !a.muted);
+  const d = document.createElement('div'); d.className = 'lyr grph' + (selGrp === g.id ? ' on' : '') + (shown ? '' : ' hid') + (g.shut ? ' shut' : ''); d.dataset.group = g.id;
+  const cv2 = document.createElement('button'); cv2.type = 'button'; cv2.className = 'eye gchev'; cv2.innerHTML = FOLD_SVG; cv2.title = g.shut ? 'Open the group' : 'Fold the group'; cv2.setAttribute('aria-label', cv2.title); cv2.setAttribute('aria-expanded', String(!g.shut));
+  cv2.onclick = (e) => { e.stopPropagation(); g.shut = !g.shut; save(); renderLayers(); };
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = g.name; n.title = g.name + ': ' + (ls.length + as.length) + ' inside';
+  const c = document.createElement('small'); c.className = 'gcnt'; c.textContent = ls.length + as.length;
+  const eye = eyeBtn(shown, 'Show or hide the group (its sounds are muted too)', (v) => { ls.forEach((l) => { l.visible = v; }); as.forEach((a) => { a.muted = !v; }); updateVideos(); audioChanged(); });
+  const locked = ls.concat(as).every((x) => x.locked), lk = document.createElement('button'); lk.type = 'button'; lk.className = 'eye lock' + (locked ? '' : ' off'); lk.innerHTML = locked ? LOCK_ON : LOCK_OFF; lk.title = locked ? 'Unlock everything in the group' : 'Lock everything in the group'; lk.setAttribute('aria-label', lk.title);
+  lk.onclick = (e) => { e.stopPropagation(); ls.concat(as).forEach((x) => { x.locked = !locked; }); save(); renderLayers(); };
+  const rename = () => { const x = document.querySelector('#layers .grph[data-group="' + g.id + '"] .n'); if (x) renameInPlace(x, g.name, (v) => { if (v) { g.name = v; save(); } renderLayers(); }); };
+  d.append(cv2, n, c, eye, lk);
+  d.onclick = () => { multi.clear(); sel = ''; selGrp = g.id; renderLayers(); };
+  d.ondblclick = rename;
+  d.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); multi.clear(); sel = ''; selGrp = g.id; renderLayers(); menuAt(e.clientX, e.clientY, g.name, [['Rename', rename], [g.shut ? 'Open' : 'Fold', () => { g.shut = !g.shut; save(); renderLayers(); }], null, ['Ungroup (keeps the sources)', () => ungroup(s, g)]]); });
+  dragRow(d, 'source', 'g:' + g.id, (from, below) => dropSource(s, from, 'g:' + g.id, below));
+  return d;
+}
+// A row was dropped on another row. On a group, or on something in a group: it goes into that group.
+function dropSource(s, from, to, below) {
+  histLast = 0;
+  const L = s.layers, toGrp = to.startsWith('g:') ? to.slice(2) : grpOfKey(s, to);
+  if (from.startsWith('g:')) { // a whole group moves
+    const gid = from.slice(2); if (toGrp === gid) return;
+    const mine = grpLayers(s, gid), rest = L.filter((l) => l.grp !== gid), other = toGrp ? rest.filter((l) => l.grp === toGrp) : rest.filter((l) => l.id === to);
+    if (mine.length && other.length) { const at = below ? rest.indexOf(other[0]) : rest.indexOf(other[other.length - 1]) + 1; rest.splice(at, 0, ...mine); s.layers = rest; }
+    selGrp = gid; sel = ''; save(); renderLayers(); return;
+  }
+  if (from.startsWith('a:')) {
+    const all = studio.audio, k = all.findIndex((x) => x.id === from.slice(2)); if (k < 0) return;
+    if (all[k].locked) { flash('Unlock it first (the padlock).', false); return; }
+    setGrp(s, from, toGrp); sel = from.slice(2); selGrp = '';
+    if (to.startsWith('a:')) { const [it] = all.splice(k, 1); const t = all.findIndex((x) => x.id === to.slice(2)); all.splice(below ? t + 1 : t, 0, it); }
+    save(); renderAudio(); renderLayers(); return;
+  }
+  const k = L.findIndex((x) => x.id === from); if (k < 0) return;
+  const [it] = L.splice(k, 1); if (toGrp) it.grp = toGrp; else delete it.grp;
+  if (to.startsWith('g:')) { const o = L.filter((l) => l.grp === toGrp); L.splice(o.length ? L.indexOf(o[o.length - 1]) + 1 : k, 0, it); }
+  else if (to.startsWith('a:')) L.splice(toGrp ? k : 0, 0, it);
+  else { const t = L.findIndex((x) => x.id === to); L.splice(below ? t : t + 1, 0, it); }
+  sel = it.id; selGrp = ''; save(); renderLayers();
+}
 function renderLayers() {
   const s = byName(editing), box = $('#layers'); box.textContent = '';
   $('#editName').textContent = editing ? '(' + editing + ')' : ''; $('#airName').textContent = studio.current ? '(' + studio.current + ')' : '';
@@ -2829,10 +2968,18 @@ function renderLayers() {
   $('#hint').textContent = curLayer() ? 'Drag to move. Drag a corner or edge to resize. Hold Alt and drag an edge to crop.' : (studioMode ? 'Pick a scene, then press Transition to put it on air. Click an item in the Preview to move it.' : 'Click a scene to put it on air. Click an item in the picture to move it.');
   if (!s) { box.appendChild(emptyPanel('Start here', 'Click + to make your first scene. A scene is one screen layout, like "Welcome" or "Sermon".', 'Add a scene', () => $('#addScene').click())); $('#propsBox').hidden = true; return; }
   const hasAudioHere = studio.audio.some((a) => (s.audio || []).includes(a.id));
+  tidyGroups(s); if (videoSigOf(s) !== vidSig) renderAudio(); // a video was added, hidden, muted or renamed: the mixer shows it too
+  const grpBody = new Map();
+  // puts a row in the list, or inside its group (the group's own row is made the first time)
+  const put = (row, gid) => {
+    const g = gid && (s.groups || []).find((x) => x.id === gid); if (!g) { box.appendChild(row); return; }
+    let b = grpBody.get(gid); if (!b) { box.appendChild(groupRow(s, g)); b = document.createElement('div'); b.className = 'grpb'; b.hidden = Boolean(g.shut); box.appendChild(b); grpBody.set(gid, b); }
+    b.appendChild(row);
+  };
   if (!s.layers.length && !hasAudioHere) box.appendChild(emptyPanel('Next: add a source', 'A source is what people see: your camera, your screen, a picture or words.', 'Add a source', () => openAddSource()));
   for (let i = s.layers.length - 1; i >= 0; i--) {
     const l = s.layers[i];
-    const d = document.createElement('div'); d.className = 'lyr' + (l.id === sel ? ' on' : '');
+    const d = document.createElement('div'); d.className = 'lyr' + (l.id === sel ? ' on' : '') + (multi.has(l.id) ? ' multi' : '');
     const eye = eyeBtn(l.visible !== false, 'Show or hide', (v) => { l.visible = v; save(); });
     const ti = document.createElement('span'); ti.className = 'tico'; ti.innerHTML = (l.card && SRC_ICON.card) || SRC_ICON[l.type] || ''; ti.title = l.card ? 'Video capture card' : ICON[l.type] || l.type;
     const n = document.createElement('span'); n.className = 'n'; n.textContent = l.name || ICON[l.type] || l.type; n.title = n.textContent;
@@ -2843,36 +2990,28 @@ function renderLayers() {
     if (l.visible === false) d.classList.add('hid');
     // a picture or video whose file is not on this computer: a red mark, and a click opens Missing files
     if (missingIds.has(l.id)) { const w = document.createElement('button'); w.type = 'button'; w.className = 'miss'; w.textContent = '!'; w.title = 'File not found. Click to find it.'; w.setAttribute('aria-label', w.title); w.onclick = (e) => { e.stopPropagation(); openMissing(); }; n.title = n.textContent + ' (file not found)'; d.append(ti, n, w, eye, lockBtn(l)); }
-    else d.append(ti, n, eye, lockBtn(l)); d.onclick = () => { sel = l.id; renderLayers(); };
+    else d.append(ti, n, eye, lockBtn(l)); d.onclick = (e) => pickRow(e, l.id, l.id);
+    if (l.type === 'video') { const v = document.createElement('button'); v.type = 'button'; v.className = 'eye vsnd' + (l.muted ? ' mutd' : ''); v.innerHTML = l.muted ? ICON_MUTE : ICON_SPK; v.title = l.muted ? 'Its sound is muted: viewers will not hear it. Click to unmute' : 'Its sound is on. Click to mute'; v.setAttribute('aria-label', v.title); v.onclick = (e) => { e.stopPropagation(); muteVideo(l); }; d.insertBefore(v, eye); }
     d.addEventListener('contextmenu', (e) => showSourceMenu(e, l, n));
     d.ondblclick = () => { sel = l.id; propsOpen = true; renderLayers(); };
     // the list shows the front item at the top, so "above" in the list is later in the scene's own order
-    dragRow(d, 'source', l.id, (from, below) => {
-      const a = s.layers, k = a.findIndex((x) => x.id === from); if (k < 0) return;
-      const [it] = a.splice(k, 1); const t = a.findIndex((x) => x.id === l.id);
-      a.splice(below ? t : t + 1, 0, it); sel = it.id; save(); renderLayers();
-    });
-    box.appendChild(d);
+    dragRow(d, 'source', l.id, (from, below) => dropSource(s, from, l.id, below));
+    put(d, l.grp);
   }
   // Like OBS: the sound inputs of this scene are sources in the list too. The eye mutes it; right-click to take it out of the
   // scene or delete it.
   studio.audio.filter((a) => (s.audio || []).includes(a.id)).forEach((a) => {
-    const d = document.createElement('div'); d.className = 'lyr aud' + (a.muted ? ' hid' : '') + (a.id === sel ? ' on' : ''); d.dataset.audio = a.id;
+    const d = document.createElement('div'); d.className = 'lyr aud' + (a.muted ? ' hid' : '') + (a.id === sel ? ' on' : '') + (multi.has('a:' + a.id) ? ' multi' : ''); d.dataset.audio = a.id;
     const ti = document.createElement('span'); ti.className = 'tico'; ti.innerHTML = a.kind === 'desktop' ? SVG('<path d="M4 9v6h4l5 4V5L8 9z"/>') : SRC_ICON.mic; ti.title = 'Sound input';
     const n = document.createElement('span'); n.className = 'n'; n.textContent = a.name; n.title = a.name + ' (sound)';
     const eye = eyeBtn(!a.muted, 'Mute or unmute', (v) => { a.muted = !v; save(); syncAudio(); renderAudio(); renderLayers(); });
     const lk = lockBtn(a); lk.title = a.locked ? 'Locked: click to unlock' : 'Click to lock its place in the list'; d.append(ti, n, eye, lk);
     // drag to change the order of the sound inputs (the mixer follows the same order)
-    dragRow(d, 'sound', a.id, (from, below) => {
-      const all = studio.audio, k = all.findIndex((x) => x.id === from); if (k < 0) return;
-      if (all[k].locked) { flash('Unlock it first (the padlock).', false); return; }
-      const [it] = all.splice(k, 1); const t = all.findIndex((x) => x.id === a.id);
-      all.splice(below ? t + 1 : t, 0, it); sel = it.id; save(); renderAudio(); renderLayers();
-    });
-    d.onclick = () => { sel = a.id; renderLayers(); };
+    dragRow(d, 'source', 'a:' + a.id, (from, below) => dropSource(s, from, 'a:' + a.id, below));
+    d.onclick = (e) => pickRow(e, a.id, 'a:' + a.id);
     d.ondblclick = () => { sel = a.id; renderLayers(); openAudioProps(a); };
     d.addEventListener('contextmenu', (ev) => showAudioMenu(ev, a, 'list'));
-    box.appendChild(d);
+    put(d, (s.audGrp || {})[a.id]);
   });
   paintAudioSel();
   renderProps();
@@ -3705,28 +3844,60 @@ async function startSend() {
 let engineSending = false, engineWatch = 0, engineFails = 0;
 // ---------- live check: what is really going out (shown with ticks on the Livestream page) ----------
 // The sound is measured on the final mix, the same one that is sent, never on the headphones.
-let outAn = null, outHeardAt = 0;
+let outAn = null, outHeardAt = 0, outT0 = 0;
 const chkBuf = new Float32Array(2048);
 const loudDb = (an) => { an.getFloatTimeDomainData(chkBuf); let pk = 0; for (let i = 0; i < an.fftSize; i++) pk = Math.max(pk, Math.abs(chkBuf[i])); return dB(pk); };
 const inputHeardAt = new Map(); // input id -> last time it picked up sound
 setInterval(() => {
   if (!actx || !masterLim) return;
-  if (!outAn) { outAn = actx.createAnalyser(); outAn.fftSize = 2048; masterLim.connect(outAn); }
+  if (!outAn) { outAn = actx.createAnalyser(); outAn.fftSize = 2048; outT0 = performance.now(); masterLim.connect(outAn); }
   const now = performance.now();
   if (loudDb(outAn) > -50) outHeardAt = now;
   asrc.forEach((n, id) => { if (loudDb(n.an) > -50) inputHeardAt.set(id, now); });
 }, 200);
 const chkCv = document.createElement('canvas'); chkCv.width = 32; chkCv.height = 18;
+// Does this video have a sound track? null = not known yet (it has not played)
+const vidHasSound = (c) => {
+  const e = c && c.el; if (!e || e.webkitAudioDecodedByteCount === undefined) return null;
+  if (c.sndOf !== c.src) { c.sndOf = c.src; c.snd = null; }
+  if (e.webkitAudioDecodedByteCount > 0) c.snd = true; else if (c.snd === null && e.currentTime > 1.5 && e.readyState > 2) c.snd = false; // remembered, because a loop starts again from 0
+  return c.snd;
+};
+const nameList = (l) => l.map((x) => '"' + x + '"').join(', ');
 window.msLiveCheck = () => {
-  const now = performance.now(), s = byName(studio.current), on = new Set((s && s.audio) || []);
-  const goesOut = (a) => on.has(a.id) && a.monitor !== 'only' && !a.muted && a.vol !== 0;
-  // inputs that are picking up sound (so you may be hearing them) but are not part of what is sent
-  const left = studio.audio.filter((a) => !goesOut(a) && !a.muted && a.vol !== 0 && now - (inputHeardAt.get(a.id) || -1e9) < 5000)
-    .map((a) => ({ name: a.name, why: a.monitor === 'only' ? 'it is set to "Only me (not the stream)"' : 'it is not in the scene on air (' + studio.current + ')' }));
+  const now = performance.now(), s = byName(studio.current), on = new Set((s && s.audio) || []), scene = studio.current || '';
+  const quietFor = outHeardAt ? (now - outHeardAt) / 1000 : null, ready = Boolean(actx && actx.state === 'running' && outAn);
+  const heard = (a) => now - (inputHeardAt.get(a.id) || -1e9) < 5000, off = (x) => x.muted || x.vol === 0, noDev = (a) => a.device === 'none' && a.kind !== 'desktop';
+  const mine = studio.audio.filter((a) => on.has(a.id)), videos = sceneVideos(s).filter((l) => l.file || l.url);
+  const vids2 = videos.map((l) => ({ l, has: vidHasSound(vids.get(l.id)) })).filter((x) => x.has !== false); // a video with no sound track is left out
+  const outA = mine.filter((a) => a.monitor !== 'only' && !off(a) && !noDev(a)), outV = vids2.filter((x) => !off(x.l)), only = mine.filter((a) => a.monitor === 'only' && !off(a));
+  const problems = [], add = (key, level, title, text) => problems.push({ key: key + '|' + scene, level, title, text });
+  let silent = false;
+  if (!outA.length && !outV.length && !autoVid) {
+    silent = true;
+    if (only.length) add('nosound', 'bad', 'Viewers hear nothing', nameList(only.map((a) => a.name)) + ' only goes to your headphones or Bluetooth. In the Audio Mixer press ⋯, then Advanced audio, and choose "Me and the stream".');
+    else if (mine.some(off) || vids2.length) add('nosound', 'bad', 'Viewers hear nothing', 'All the sound in the scene "' + scene + '" is muted: ' + nameList(mine.filter(off).map((a) => a.name).concat(vids2.map((x) => x.l.name || 'Video'))) + '.');
+    else if (mine.length) add('nosound', 'bad', 'Viewers hear nothing', 'No microphone is chosen for ' + nameList(mine.map((a) => a.name)) + '.');
+    else add('nosound', 'bad', 'Viewers hear nothing', 'The scene "' + scene + '" has no sound in it.');
+  } else if (!engineSending && ready && quietFor !== null && quietFor >= 10) {
+    silent = true; const names = outA.map((a) => a.name).concat(outV.map((x) => x.l.name || 'Video'));
+    add('nosound', 'bad', 'No sound for ' + Math.round(quietFor) + ' seconds', names.length ? 'Nothing is coming from ' + nameList(names) + '. Check it is on and plugged in.' : 'Nothing is coming in.');
+  } else if (!engineSending && ready && quietFor === null && now - outT0 > 10000) { silent = true; add('nosound', 'bad', 'No sound yet', 'Nothing has come from ' + nameList(outA.map((a) => a.name).concat(outV.map((x) => x.l.name || 'Video'))) + ' so far.'); }
+  if (!(problems[0] && only.length && !outA.length)) only.filter(heard).forEach((a) => add('only:' + a.id, 'warn', '"' + a.name + '" is not in the live', 'Only you hear it, in your headphones or Bluetooth. Set it to "Me and the stream" if viewers should hear it.'));
+  // not in the scene on air: only said when you hear it yourself, or when the live is silent (it may be the one that is missing)
+  const away = studio.audio.filter((a) => !on.has(a.id) && !off(a) && heard(a));
+  if (silent) { if (away.length) problems[0].text += ' There is sound in ' + nameList(away.map((a) => a.name)) + ', but not in this scene.'; }
+  else away.filter((a) => a.monitor === 'only' || (isHeard(a) && !wholeNow())).forEach((a) => add('scene:' + a.id, 'warn', '"' + a.name + '" is not in the live', 'You hear it, but it is not in the scene on air ("' + scene + '").'));
+  if (outA.length || outV.length || autoVid) vids2.filter((x) => off(x.l)).forEach((x) => add('video:' + x.l.id, 'warn', 'The video "' + (x.l.name || 'Video') + '" is muted', 'Viewers see it but do not hear it.'));
+  vids2.filter((x) => !off(x.l) && vids.get(x.l.id) && !vids.get(x.l.id).gain).forEach((x) => add('video:' + x.l.id, 'bad', 'The sound of "' + (x.l.name || 'Video') + '" is not in the live', 'Take the video out and add it again.'));
   let black = null;
   try { const g = chkCv.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let max = 0; for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i], d[i + 1], d[i + 2]); black = max < 16; } catch {}
-  return { engine: engineSending, ready: Boolean(actx && actx.state === 'running' && outAn), quietFor: outHeardAt ? (now - outHeardAt) / 1000 : null, left, black };
+  // every sound of the scene on air, for the Live check page
+  const sounds = mine.map((a) => ({ name: a.name, kind: 'mic', state: noDev(a) ? 'No microphone chosen' : off(a) ? 'Muted' : a.monitor === 'only' ? 'Only in your headphones' : heard(a) ? 'In the live' : 'In the live, but quiet', ok: outA.includes(a) && heard(a), bad: !outA.includes(a), level: levelNow(asrc.get(a.id)) }))
+    .concat(videos.map((l) => { const c = vids.get(l.id), has = vidHasSound(c); return { name: l.name || 'Video', kind: 'video', state: has === false ? 'This video has no sound in it' : off(l) ? 'Muted' : 'In the live', ok: has === true && !off(l), bad: has !== false && off(l), level: levelNow(c) }; }));
+  return { engine: engineSending, ready, quietFor, silent, problems, sounds, scene, black, level: engineSending || !outAn ? null : meterPct(loudDb(outAn)) };
 };
+const lvBuf = new Float32Array(2048), levelNow = (n) => (n && n.anL ? meterPct(Math.max(peakOf(n.anL, lvBuf), peakOf(n.anR, lvBuf))) : 0);
 async function engineReady() {
   if (engineFails >= 2) return false;
   try { const s = window.msNative && window.msNative.engineState ? await window.msNative.engineState() : null; return Boolean(s && s.on && s.started && window.msNative.engineSend); } catch { return false; }
@@ -4257,22 +4428,24 @@ function cropBy(l, d, dx, dy) {
 }
 // Click anywhere else in the app (not on the source list, its tools, a slider, a window or a menu) and the selected source is let go.
 document.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || !sel || !e.target.closest) return;
-  if (e.target.closest('input, select, textarea, canvas, .lyr, .modal, .dlg, .ctxm, .menu2, [role="menu"], [role="menuitem"], [role="slider"], #srcBar, #propsBox, .au, .fdr, [draggable="true"], [contenteditable]')) return; // (the scene's edit panel keeps it too)
-  sel = ''; renderLayers();
+  if (e.button !== 0 || !(sel || selGrp || multi.size) || !e.target.closest) return;
+  if (e.target.closest('input, select, textarea, canvas, .lyr, .modal, .dlg, .ctxm, .menu2, [role="menu"], [role="menuitem"], [role="slider"], #grpBtn, #srcBar, #propsBox, .au, .fdr, [draggable="true"], [contenteditable]')) return; // (the scene's edit panel keeps it too)
+  sel = ''; selGrp = ''; multi.clear(); renderLayers();
 });
 ev.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const pt = evPoint(e); let h = hitHandle(pt), l = curLayer();
   if (!h) {
     const hit = hitLayer(pt);
-    if (!hit) { if (sel) { sel = ''; renderLayers(); } return; }
+    if (!hit) { if (sel || selGrp) { sel = ''; selGrp = ''; renderLayers(); } return; }
+    if (selGrp && hit.grp !== selGrp) selGrp = '';
     if (hit.id !== sel) { sel = hit.id; renderLayers(); }
     l = hit;
   }
   if (!l || l.locked) return;
   if (h && MEDIA.has(l.type) && l.fit === 'fit' && srcSizeOf(l)) { const b = boundsOf(l); l.fit = 'stretch'; l.x = Math.round(b[0]); l.y = Math.round(b[1]); l.w = Math.round(b[2]); l.h = Math.round(b[3]); }
   drag = { id: l.id, h, start: pt, b0: boundsOf(l), l0: JSON.parse(JSON.stringify(l)), moved: false };
+  if (!h && selGrp && l.grp === selGrp) drag.with = byName(editing).layers.filter((o) => o !== l && o.grp === selGrp && !o.locked).map((o) => ({ id: o.id, x: o.x || 0, y: o.y || 0 })); // the picked group moves together
   try { ev.setPointerCapture(e.pointerId); } catch {}
   e.preventDefault();
 });
@@ -4285,7 +4458,7 @@ ev.addEventListener('pointermove', (e) => {
   if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 3 * pt.k) return;
   drag.moved = true;
   restoreLayer(l, drag.l0);
-  if (!drag.h) moveBy(l, dx, dy, snapOn && !e.ctrlKey, pt.k);
+  if (!drag.h) { moveBy(l, dx, dy, snapOn && !e.ctrlKey, pt.k); (drag.with || []).forEach((w) => { const o = sc.layers.find((x) => x.id === w.id); if (o) { o.x = Math.round(w.x + l.x - drag.l0.x); o.y = Math.round(w.y + l.y - drag.l0.y); } }); }
   else if (e.altKey && MEDIA.has(l.type)) cropBy(l, drag, dx, dy);
   else resizeBy(l, drag, dx, dy, e.shiftKey, snapOn && !e.ctrlKey, pt.k);
   save();
@@ -4367,7 +4540,8 @@ tv.addEventListener('pointerdown', (e) => {
   const pt = tallPoint(e); let h = hitHandleTall(pt), l = curLayer();
   if (!h) {
     const hit = hitLayerTall(pt);
-    if (!hit) { if (sel) { sel = ''; renderLayers(); } return; }
+    if (!hit) { if (sel || selGrp) { sel = ''; selGrp = ''; renderLayers(); } return; }
+    if (selGrp && hit.grp !== selGrp) selGrp = '';
     if (hit.id !== sel) { sel = hit.id; renderLayers(); }
     l = hit;
   }

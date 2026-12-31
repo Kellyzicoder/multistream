@@ -872,11 +872,21 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .cht .chat { max-height:none; }
   /* stream health under the preview, while live */
   .glh2, .app > .sd { grid-column:1 / -1; }
-  .lc-g { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; }
-  .lc { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:18px; background:var(--gl); border:1px solid var(--gl-line); }
-  .lc i { flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; background:rgba(255,255,255,.1); }
-  .lc.ok i { background:#1f9d55; color:#fff; } .lc.bad i { background:#d9363e; color:#fff; } .lc.bad { border-color:#d9363e; }
-  .lc b { display:block; font-size:14px; } .lc span { font-size:12.5px; color:var(--muted); line-height:1.4; }
+  .app > .lc-line { grid-column:1 / -1; } .lc-line { display:flex; align-items:center; gap:12px; width:100%; padding:14px 18px; border-radius:18px; border:1px solid var(--gl-line); background:var(--gl); color:var(--text); font:inherit; font-size:14.5px; text-align:left; cursor:pointer; } .lc-line[hidden] { display:none; }
+  .lc-line i { flex:none; width:12px; height:12px; border-radius:50%; background:#7c86a6; } .lc-line.ok i { background:#22c55e; } .lc-line.warn i { background:#f59e0b; } .lc-line.bad i { background:#ef4444; } .lc-line.bad { border-color:#ef4444; } .lc-line span { flex:1; min-width:0; color:var(--muted); } .lc-line em { font-style:normal; color:var(--link); font-weight:600; font-size:13px; }
+  .lcp-top { display:flex; align-items:center; gap:22px; padding:26px 28px; border-radius:26px; background:var(--gl); border:2px solid var(--gl-line); } .lcp-top h2 { margin:0; font-size:34px; line-height:1.15; } .lcp-top p { margin:6px 0 0; font-size:17px; color:var(--muted); }
+  .lcp-top > i, .lc > i { flex:none; border-radius:50%; display:grid; place-items:center; font-style:normal; font-weight:800; color:#fff; background:#5b6485; } .lcp-top > i { width:72px; height:72px; font-size:38px; }
+  .lcp-top.ok > i, .lc.ok > i { background:#1f9d55; } .lcp-top.warn > i, .lc.warn > i { background:#b45309; } .lcp-top.bad > i, .lc.bad > i { background:#d9363e; } .lcp-top.bad, .lc.bad { border-color:#d9363e; } .lcp-top.warn, .lc.warn { border-color:#d97706; }
+  .lcp-m { padding:20px 24px; border-radius:22px; background:var(--gl); border:1px solid var(--gl-line); } .lcp-mh { display:flex; justify-content:space-between; font-size:18px; } .lcp-mh span { color:var(--muted); font-size:15px; } .lcp-m p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+  .lcp-bar, .lcs .br { height:22px; border-radius:11px; background:rgba(150,160,190,.2); overflow:hidden; margin-top:12px; } .lcp-bar i, .lcs .br i { display:block; height:100%; width:0; background:#22c55e; border-radius:inherit; transition:width .15s linear; }
+  .lc-g { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:16px; } .lc { display:flex; gap:16px; align-items:flex-start; padding:20px; border-radius:22px; background:var(--gl); border:1px solid var(--gl-line); }
+  .lc > i { width:44px; height:44px; font-size:22px; } .lc b { display:block; font-size:18px; overflow-wrap:anywhere; } .lc span { display:block; margin-top:3px; font-size:15px; color:var(--muted); line-height:1.4; }
+  .lcp h3 { margin:6px 0 -4px; font-size:18px; } .lcp-s { display:flex; flex-direction:column; gap:10px; } .lcs { display:grid; grid-template-columns:minmax(120px, 240px) minmax(0, 1fr) minmax(130px, 210px); gap:18px; align-items:center; padding:14px 20px; border-radius:16px; background:var(--gl); border:1px solid var(--gl-line); font-size:16px; } .lcs b { overflow-wrap:anywhere; } .lcs .br { margin:0; height:14px; } .lcs .s { color:var(--muted); font-size:15px; } .lcs.ok .s { color:var(--ok); } .lcs.bad .s { color:#ff8a90; font-weight:700; }
+  .lc-dot { width:10px; height:10px; border-radius:50%; background:#ef4444; margin-left:auto; flex:none; } .lc-dot.warn { background:#f59e0b; } #pageTabs button { position:relative; } html.nav-small .lc-dot { position:absolute; top:9px; right:9px; } .lc-dot[hidden] { display:none; }
+  /* the warnings that follow you to every page (also over the Production) */
+  .probs { position:fixed; z-index:70; top:12px; left:calc(var(--navw) + 16px); width:clamp(300px, calc(100vw - var(--navw) - 460px), 620px); display:flex; flex-direction:column; gap:8px; } .probs[hidden] { display:none; }
+  .prob { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:16px; background:#b4232c; color:#fff; box-shadow:0 12px 40px rgba(0,0,0,.5); } .prob.warn { background:#92400e; } .prob > i { flex:none; font-style:normal; font-weight:800; font-size:22px; width:26px; text-align:center; } .prob div { flex:1; min-width:0; overflow-wrap:anywhere; } .prob b { display:block; font-size:16px; } .prob span { font-size:14px; line-height:1.35; }
+  .prob button { flex:none; padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; } .prob button:hover { background:rgba(255,255,255,.16); }
   .glh2 { display:flex; flex-direction:column; gap:14px; } .glh2[hidden] { display:none; }
   .glh2-h { display:flex; align-items:center; gap:12px; font-size:17px; font-weight:700; } .glh2-h .lnk { font-size:13px; font-weight:600; color:var(--link); }
   .glh2-g { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) minmax(0,1.6fr); gap:14px; }
@@ -1148,6 +1158,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
     <button type="button" data-page="studio" aria-current="page" title="Production: scenes, cameras, sound, recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span>Production</span></button>
     <button type="button" data-page="dash" title="Livestream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><span>Livestream</span></button>
     <button type="button" data-page="cr" title="Multiview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Multiview</span></button>
+    <button type="button" data-page="check" title="Live check: is the picture and sound going out?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg><span>Live check</span><i class="lc-dot" id="lcDot" hidden></i></button>
     <button type="button" data-page="health" title="Stream health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Stream health</span></button>
     <button type="button" data-page="stats" title="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button>
     <button type="button" data-page="rec" title="Recordings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span>Recordings</span></button>
@@ -1175,6 +1186,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   <span class="chip" id="chip" hidden>OFFLINE</span>
 </header>
 <div class="asrun" id="asRun" hidden><div class="as-r1"><span class="as-dot"></span><b id="asRunS">Auto start</b><span id="asRunT"></span><button type="button" class="as-min" id="asRunMin" title="Make smaller" aria-label="Make smaller">−</button><span class="sp"></span><button type="button" class="gb pri sm" id="asRunNext">Next step now</button><button type="button" class="gb sm" id="asRunStop">Stop plan</button></div><div class="as-seg" id="asRunSeg"></div></div>
+<div class="probs" id="probs" role="alert" hidden></div>
 <div class="alertbar" id="alertBar" role="alert" hidden><span id="alertTxt"></span><button type="button" id="alertX">Dismiss</button></div>
 
 <div class="app">
@@ -1238,10 +1250,7 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
       <p class="note" id="chatSt" hidden></p>
     </section>
   </aside>
-    <section class="glh2" id="liveCheck" aria-label="Live check" hidden>
-      <div class="glh2-h"><span>Live check</span><span class="hl-badge" id="lcBadge"></span></div>
-      <div class="lc-g" id="lcList"></div>
-    </section>
+    <button type="button" class="lc-line" id="liveCheck" hidden><i></i><b>Live check</b><span id="lcLine"></span><em>Open →</em></button>
     <section class="glh2" id="glHealth" aria-label="Stream health" hidden>
       <div class="glh2-h"><span>Stream health</span><span class="hl-badge" id="ghBadge"></span><span class="grow"></span><button type="button" class="lnk" id="ghMore">Details in Stream health →</button></div>
       <div class="glh2-g">
@@ -1280,6 +1289,13 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
 <section class="xpage stv" id="studioView" hidden aria-label="Production"></section>
 
 <!-- multiview -->
+<section class="xpage lcp" id="checkView" hidden aria-label="Live check">
+  <div class="lcp-top" id="lcTop"><i></i><div><h2 id="lcHead"></h2><p id="lcSub"></p></div></div>
+  <div class="lcp-m"><div class="lcp-mh"><b>Sound going to the live</b><span id="lcLvl"></span></div><div class="lcp-bar"><i id="lcBar"></i></div><p>This is what viewers get. It does not measure your headphones.</p></div>
+  <div class="lc-g" id="lcList"></div>
+  <h3 id="lcSndH">Sounds in this scene</h3>
+  <div class="lcp-s" id="lcSnds"></div>
+</section>
 <section class="xpage hl" id="healthView" hidden aria-label="Stream health">
   <div class="hl-cards">
     <div class="hbx"><small>Sending</small><b><span id="hlKbps">0</span> <i>Mbit/s</i></b><em id="hlKbpsN">Not sending</em></div>
@@ -2615,7 +2631,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   // ---------- stream health under the preview (while live) ----------
   const HS = { live: 'Good', starting: 'Starting', error: 'Trouble', off: 'Off' };
   setInterval(async () => {
-    if (page !== 'dash' || document.hidden) return;
+    if ((page !== 'dash' && page !== 'check') || document.hidden) return;
     const live = !!(st && st.obsLive);
     let h; try { h = await api('/api/health'); } catch { return; }
     health = h;
@@ -2633,38 +2649,72 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     window.__msSize = h.size || '';
   }, 2000);
   $('#ghMore').onclick = () => showPage('health');
-  // ---------- live check: ticks for picture, sound, channels and viewers ----------
-  setInterval(() => {
-    if (page !== 'dash' || document.hidden) return;
-    let c = null; try { const w = sw(); c = w && w.msLiveCheck ? w.msLiveCheck() : null; } catch {}
-    const box = $('#liveCheck'); box.hidden = !c; if (!c) return;
-    const live = !!(st && st.obsLive), rows = [];
-    const add = (state, title, text) => rows.push({ state, title, text });
-    if (c.engine) { add('', 'Picture', 'Cannot be checked with the OBS engine (test) on.'); add('', 'Sound', 'Cannot be checked with the OBS engine (test) on.'); }
-    else {
-      if (c.black === null) add('', 'Picture', 'Cannot be checked right now.');
-      else if (c.black) add('bad', 'Picture', 'The picture is black.');
-      else if (live && health && !health.ok) add('bad', 'Picture', 'No video is going out.');
-      else add('ok', 'Picture', live ? 'Video is going out.' : 'There is a picture, ready to send.');
-      if (!c.ready) add('', 'Sound', 'Open Production once to start the sound.');
-      else if (c.quietFor !== null && c.quietFor < 10) add('ok', 'Sound', live ? 'Sound is in the live.' : 'Sound is ready to send.');
-      else add('bad', 'Sound', (c.quietFor === null ? (live ? 'No sound is going out.' : 'No sound would go out.') : 'No sound for ' + Math.round(c.quietFor) + ' seconds.') + ' Hearing it in your headphones does not count.');
-      c.left.forEach((x) => add('bad', x.name + ' is not in the live', 'It has sound, but ' + x.why + '.'));
-    }
+  // ---------- live check: ticks for picture, sound, channels and viewers, and the warnings that follow you to every page ----------
+  const MARK = { ok: '✓', warn: '!', bad: '✕', '': '–' };
+  const probSince = new Map(), probHidden = new Set(); // problem -> when it began; the ones you pressed Hide on
+  const lcEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  XPAGES.check = { title: 'Live check', el: 'checkView', open() { lcTick(); }, close() {} };
+  let probSig = '';
+  function drawProbs(list) {
+    const now = Date.now(), keys = new Set(list.map((p) => p.key));
+    [...probSince.keys()].forEach((k) => { if (!keys.has(k)) { probSince.delete(k); probHidden.delete(k); } }); // fixed: it may warn again next time
+    list.forEach((p) => { if (!probSince.has(p.key)) probSince.set(p.key, now); });
+    // a problem has to last 3 seconds, so changing scenes does not flash a warning
+    const show = list.filter((p) => now - probSince.get(p.key) >= 3000 && !probHidden.has(p.key)).sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1)).slice(0, 3);
+    const box = $('#probs'); box.hidden = !show.length;
+    const sig = JSON.stringify(show.map((p) => [p.key, p.level]));
+    if (sig === probSig) { show.forEach((p, i) => { const r = box.children[i]; if (r.__t !== p.title + p.text) { r.__t = p.title + p.text; r.querySelector('b').textContent = p.title; r.querySelector('span').textContent = p.text; } }); return; }
+    probSig = sig; box.textContent = '';
+    show.forEach((p) => {
+      const r = lcEl('div', 'prob ' + p.level), t = lcEl('div'), h = lcEl('button', '', 'Hide'); r.__t = p.title + p.text; h.type = 'button'; h.title = 'Hide this until it happens again';
+      t.append(lcEl('b', '', p.title), lcEl('span', '', p.text)); h.onclick = () => { probHidden.add(p.key); drawProbs(list); };
+      r.append(lcEl('i', '', '!'), t, h); box.appendChild(r);
+    });
+  }
+  function lcTick() {
+    let c = null; try { const w = crStudioWin(); c = w && w.msLiveCheck ? w.msLiveCheck() : null; } catch {}
+    const live = !!(st && st.obsLive), line = $('#liveCheck'); line.hidden = !c;
+    if (!c) { drawProbs([]); $('#lcDot').hidden = true; if (page === 'check') { $('#lcTop').className = 'lcp-top'; $('#lcTop i').textContent = '–'; $('#lcHead').textContent = 'Not started'; $('#lcSub').textContent = 'Open Production once, then come back here.'; } return; }
+    const rows = [], add = (state, title, text) => rows.push({ state, title, text }), list = c.problems.slice();
+    if (c.black && !c.engine) list.push({ key: 'black', level: 'bad', title: 'The picture is black', text: 'Viewers see nothing. Check the camera or the scene.' });
+    drawProbs(live && page !== 'check' ? list : []); // the Live check page already shows them big
+    if (c.engine) add('', 'Picture', 'Cannot be checked with the OBS engine (test) on.');
+    else if (c.black === null) add('', 'Picture', 'Cannot be checked right now.');
+    else if (c.black) add('bad', 'Picture', 'The picture is black.');
+    else if (live && health && !health.ok) add('bad', 'Picture', 'No video is going out.');
+    else add('ok', 'Picture', live ? 'Video is going out.' : 'There is a picture, ready to send.');
+    if (!c.silent) { if (c.engine) add('', 'Sound', 'The level cannot be checked with the OBS engine (test) on.'); else if (!c.ready || c.quietFor === null) add('', 'Sound', 'Waiting for the first sound.'); else add('ok', 'Sound', live ? 'Sound is in the live.' : 'Sound is ready to send.'); }
+    c.problems.forEach((p) => add(p.level, p.title, p.text));
     const chans = live && health ? health.channels.filter((x) => x.enabled) : [];
     if (!live) add('', 'Channels', 'Not live yet.');
     else if (!chans.length) add('bad', 'Channels', 'No channel is switched on.');
-    else chans.forEach((x) => add(x.state === 'live' ? 'ok' : 'bad', x.name, x.state === 'live' ? 'The app is sending to this channel.' : x.state === 'starting' ? 'Still starting.' : 'Not sending.'));
+    else chans.forEach((x) => add(x.state === 'live' ? 'ok' : x.state === 'starting' ? '' : 'bad', x.name, x.state === 'live' ? 'The app is sending to this channel.' : x.state === 'starting' ? 'Still starting.' : 'Not sending.'));
     if (live) {
       const n = stats ? (stats.youtube ? stats.youtube.viewers : 0) + (stats.facebook ? stats.facebook.viewers : 0) : 0;
       if (n > 0) add('ok', 'People watching', n.toLocaleString() + ' watching. This does not prove they hear it.');
       else add('', 'People watching', stats ? 'None counted yet. Check on a phone.' : 'No count here (not possible with a stream key). Check on a phone.');
     }
-    const bad = rows.filter((r) => r.state === 'bad').length, unsure = rows.some((r) => !r.state);
-    const bg = $('#lcBadge'); bg.className = 'hl-badge' + (bad ? ' bad' : unsure ? '' : ' good'); bg.textContent = bad ? '● ' + bad + ' to fix' : unsure ? '● Check the list' : '● All good';
-    const list = $('#lcList'); list.textContent = '';
-    rows.forEach((r) => { const d = document.createElement('div'); d.className = 'lc ' + r.state; const i = document.createElement('i'); i.textContent = r.state === 'ok' ? '✓' : r.state === 'bad' ? '✕' : '–'; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.title; s.textContent = r.text; t.append(b, s); d.append(i, t); list.appendChild(d); });
-  }, 1000);
+    const bad = rows.filter((r) => r.state === 'bad'), warn = rows.filter((r) => r.state === 'warn'), state = bad.length ? 'bad' : warn.length ? 'warn' : 'ok', first = bad[0] || warn[0];
+    line.className = 'lc-line ' + state; $('#lcLine').textContent = first ? first.title + (bad.length + warn.length > 1 ? ' (and ' + (bad.length + warn.length - 1) + ' more)' : '') : live ? 'Picture and sound are going out.' : 'Picture and sound are ready.';
+    const dot = $('#lcDot'); dot.hidden = !first; dot.className = 'lc-dot ' + state;
+    if (page !== 'check') return;
+    $('#lcTop').className = 'lcp-top ' + state; $('#lcTop i').textContent = MARK[state];
+    $('#lcHead').textContent = bad.length ? bad.length + ' to fix' : warn.length ? warn.length + ' to check' : live ? 'All good' : 'Ready';
+    $('#lcSub').textContent = first ? first.title + '. ' + first.text : live ? 'Picture and sound are going out. The app cannot hear what viewers hear, so check on a phone too.' : 'You are not live. This is what would go out from the scene "' + c.scene + '".';
+    const lst = $('#lcList'), sig = JSON.stringify(rows); if (lst.__s !== sig) { lst.__s = sig; lst.textContent = ''; rows.forEach((r) => { const d = lcEl('div', 'lc ' + r.state), t = lcEl('div'); t.append(lcEl('b', '', r.title), lcEl('span', '', r.text)); d.append(lcEl('i', '', MARK[r.state]), t); lst.appendChild(d); }); }
+    const bar = (e, v) => { e.style.width = v + '%'; };
+    bar($('#lcBar'), c.level || 0); $('#lcLvl').textContent = c.level == null ? 'Cannot be measured' : c.quietFor !== null && c.quietFor < 3 ? 'Sound' : 'Silent';
+    $('#lcSndH').textContent = 'Sounds in the scene on air' + (c.scene ? ' (' + c.scene + ')' : '');
+    const sb = $('#lcSnds'); while (sb.children.length > Math.max(1, c.sounds.length)) sb.lastChild.remove();
+    if (!c.sounds.length) { sb.textContent = ''; sb.appendChild(lcEl('p', 'note', 'No sound in this scene.')); return; }
+    c.sounds.forEach((x, i) => {
+      let r = sb.children[i]; if (!r || !r.classList.contains('lcs')) { const n = lcEl('div'), b = lcEl('div', 'br'); b.appendChild(lcEl('i')); n.append(lcEl('b'), b, lcEl('span', 's')); if (r) r.replaceWith(n); else sb.appendChild(n); r = n; }
+      r.className = 'lcs' + (x.bad ? ' bad' : x.ok ? ' ok' : ''); r.children[0].textContent = (x.kind === 'video' ? 'Video: ' : '') + x.name; bar(r.querySelector('i'), x.level); r.children[2].textContent = x.state;
+    });
+  }
+  setInterval(() => { if (page !== 'check') lcTick(); }, 1000);
+  setInterval(() => { if (page === 'check' && !document.hidden) lcTick(); }, 200);
+  $('#liveCheck').onclick = () => showPage('check');
   setInterval(async () => {
     if (!(st && st.obsLive && st.session && (st.session.youtube || st.session.facebook))) { stats = null; return; }
     if (document.hidden) return;
