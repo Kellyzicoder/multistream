@@ -987,9 +987,18 @@ app.post('/api/golive/title', async (req, res) => {
   }
   if (session.facebook) {
     try {
-      const r = await fetch(`${GRAPH}/${session.facebook}`, { method: 'POST', body: new URLSearchParams({ access_token: fb.token, title, description }) });
+      const r = await fetch(`${GRAPH}/${session.facebook}`, { method: 'POST', body: new URLSearchParams({ access_token: fb.token, title, description: fbWords(title, description) }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'Facebook did not change it');
     } catch (e) { errs.push('Facebook: ' + e.message); }
+  }
+  // the extra Facebook Pages that are live get it too
+  if (session.fbMeta) session.fbMeta = { ...session.fbMeta, title, description };
+  for (const a of session.fbAlso || []) {
+    const p = (fb.also || []).find((x) => x.pageId === a.pageId); if (!p) continue;
+    try {
+      const r = await fetch(`${GRAPH}/${a.id}`, { method: 'POST', body: new URLSearchParams({ access_token: p.token, title, description: fbWords(title, description) }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'Facebook did not change it');
+    } catch (e) { errs.push('Facebook (' + (p.pageName || p.pageId) + '): ' + e.message); }
   }
   if (errs.length) return res.json({ error: errs.join(' · ') });
   res.json({ ok: true });
@@ -1218,9 +1227,12 @@ function fbAlsoDestination(p) {
   else if (p.pageName && d.name !== 'Facebook: ' + p.pageName) { d.name = 'Facebook: ' + p.pageName; save(); }
   return d;
 }
+// The words on a Facebook post are the "description". The title alone is only the name of the video, so the
+// title goes into the words too (on top of the description, if there is one and it does not say it already).
+const fbWords = (title, description) => (!title || (description || '').includes(title) ? description || '' : [title, description].filter(Boolean).join('\n\n'));
 // a new live video on one Page; gives back { id, url, key }
 async function fbNewLive(pageId, token, status, title, description, plannedAt) {
-  const r = await fetch(`${GRAPH}/${pageId}/live_videos`, { method: 'POST', body: new URLSearchParams({ access_token: token, status, title, ...(description ? { description } : {}), ...(plannedAt ? { planned_start_time: String(Math.floor(plannedAt / 1000)) } : {}) }) });
+  const r = await fetch(`${GRAPH}/${pageId}/live_videos`, { method: 'POST', body: new URLSearchParams({ access_token: token, status, title, ...(fbWords(title, description) ? { description: fbWords(title, description) } : {}), ...(plannedAt ? { planned_start_time: String(Math.floor(plannedAt / 1000)) } : {}) }) });
   const j = await r.json();
   const streamUrl = j.secure_stream_url || j.stream_url;
   if (!r.ok || !streamUrl) {
@@ -1366,7 +1378,7 @@ app.put('/api/facebook/also/:pageId/details', async (req, res) => {
   if (a && a.id) {
     const m = session.fbMeta || { title: 'Live', description: '' };
     try {
-      const r = await fetch(`${GRAPH}/${a.id}`, { method: 'POST', body: new URLSearchParams({ access_token: p.token, title: p.title || m.title, description: p.description || m.description || '' }) });
+      const r = await fetch(`${GRAPH}/${a.id}`, { method: 'POST', body: new URLSearchParams({ access_token: p.token, title: p.title || m.title, description: fbWords(p.title || m.title, p.description || m.description) }) });
       if (!r.ok) warning = 'Saved, but Facebook did not change the title of the live that is on now. It is used next time.';
     } catch { warning = 'Saved, but Facebook could not be reached to change the live that is on now. It is used next time.'; }
   }
