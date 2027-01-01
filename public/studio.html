@@ -1065,6 +1065,7 @@ function withTallPlaces(list) {
   return list.map((sc) => ({ ...sc, layers: (sc.layers || []).map((l) => { try { return { ...l, tb: r(tallBoxOf(l)), lb: r(boundsOf(l)) }; } catch { return l; } }) }));
 }
 function save() {
+  syncTwins();
   histPush();
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
@@ -3054,12 +3055,27 @@ function field(label, el) { const d = document.createElement('div'); d.className
 let pfxOpen = false;
 // the Properties window (opens on double-click, the gear button, or when you add a source, like OBS)
 let propsOpen = false;
-function closeProps() { propsOpen = false; $('#propsBox').hidden = true; ssSnap = null; }
+function closeProps() { propsOpen = false; $('#propsBox').hidden = true; ssSnap = null; twins = []; }
+// A Text source copied into other scenes (same name, same words) changes with it, unless the tick is taken off.
+const TWIN_KEYS = ['text', 'size', 'color', 'font', 'align', 'outline', 'outlineColor', 'shadow', 'back', 'backColor', 'backOp'];
+let twins = [], twinsOn = true; // twins: [{ l: the other layer, was: how it was }]
+function findTwins(l) {
+  twinsOn = true; twins = [];
+  if (l.type !== 'text' || !String(l.text || '').trim() || l.text === newLayer('text').text) return; // brand new boxes are not copies of each other
+  studio.scenes.forEach((sc) => (sc.layers || []).forEach((x) => { if (x !== l && x.type === 'text' && x.text === l.text && (x.name || '') === (l.name || '')) twins.push({ l: x, was: JSON.stringify(x) }); }));
+}
+// only what was changed in this window is copied, so a copy keeps its own place and any other look of its own
+function syncTwins() {
+  if (!twinsOn || !twins.length || !ssSnap) return;
+  const s = byName(editing), l = s && s.layers.find((x) => x.id === ssId); if (!l) return;
+  const o = JSON.parse(ssSnap);
+  TWIN_KEYS.forEach((k) => { if (l[k] !== o[k]) twins.forEach((t) => { t.l[k] = l[k]; }); });
+}
 // the left list, the title and the preview of the Source settings window; Cancel puts the source back as it was when the window opened
 let ssSnap = null, ssId = '';
 function ssFrame(l) {
   const sc = byName(editing);
-  if (ssId !== l.id || !ssSnap) { ssSnap = JSON.stringify(l); ssId = l.id; }
+  if (ssId !== l.id || !ssSnap) { ssSnap = JSON.stringify(l); ssId = l.id; findTwins(l); }
   $('#propsTitle').textContent = l.name || ICON[l.type] || l.type; $('#ssKind').textContent = ICON[l.type] || l.type; $('#ssIc').innerHTML = SRC_ICON[l.type] || '';
   $('#ssScene').textContent = 'Scene: ' + (sc ? sc.name : '');
   const box = $('#ssList'); box.textContent = '';
@@ -3080,7 +3096,7 @@ function ssTick() {
   requestAnimationFrame(ssTick);
 }
 $('#propsClose').onclick = closeProps; $('#propsOk').onclick = closeProps;
-$('#ssCancel').onclick = () => { const l = curLayer(); if (l && ssSnap && ssId === l.id) { const o = JSON.parse(ssSnap); Object.keys(l).forEach((k) => { delete l[k]; }); Object.assign(l, o); save(); } closeProps(); renderLayers(); };
+$('#ssCancel').onclick = () => { const l = curLayer(); if (l && ssSnap && ssId === l.id) { const o = JSON.parse(ssSnap); Object.keys(l).forEach((k) => { delete l[k]; }); Object.assign(l, o); twins.forEach((t) => { const w = JSON.parse(t.was); TWIN_KEYS.forEach((k) => { t.l[k] = w[k]; }); }); twins = []; save(); } closeProps(); renderLayers(); };
 $('#ssReset').onclick = () => { const l = curLayer(); if (!l) return; const n = newLayer(l.type); ['id', 'name', 'x', 'y', 'w', 'h', 'visible', 'locked', 'file', 'url', 'device', 'label', 'display', 'winName'].forEach((k) => { if (l[k] !== undefined) n[k] = l[k]; }); Object.keys(l).forEach((k) => { delete l[k]; }); Object.assign(l, n); save(); renderLayers(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && propsOpen) closeProps(); });
 function selLayer() { const s = byName(editing); return s && s.layers.findIndex((x) => x.id === sel); }
@@ -3140,6 +3156,7 @@ function renderProps(target, draft) {
   if (l.type === 'text') {
     const t = document.createElement('textarea'); t.rows = 3; t.value = l.text || ''; t.oninput = () => { l.text = t.value; save(); };
     const w = document.createElement('label'); w.className = 'lwords'; w.textContent = 'Words'; w.appendChild(t); left.appendChild(w);
+    if (!draft && twins.length) box.append(field('Also change it in ' + twins.length + (twins.length === 1 ? ' other copy' : ' other copies'), tick(twinsOn, (v) => { twinsOn = v; }, true)));
     box.append(fontPick());
     const sw = document.createElement('div'); sw.className = 'szr'; const n = num(l.size || 60, 10, 400, (v) => { l.size = v; r.value = v; }); const r = document.createElement('input'); r.type = 'range'; r.min = 10; r.max = 400; r.value = l.size || 60; r.oninput = () => { l.size = Number(r.value); n.value = r.value; save(); }; sw.append(r, n); box.append(field('Size', sw));
     box.append(field('Colour', swatches(['#ffffff', '#3b6cff', '#facc15', '#ef4444', '#22c55e', '#0a0a0a'], l.color || '#ffffff', (v) => { l.color = v; })));
@@ -3848,11 +3865,23 @@ let outAn = null, outHeardAt = 0, outT0 = 0;
 const chkBuf = new Float32Array(2048);
 const loudDb = (an) => { an.getFloatTimeDomainData(chkBuf); let pk = 0; for (let i = 0; i < an.fftSize; i++) pk = Math.max(pk, Math.abs(chkBuf[i])); return dB(pk); };
 const inputHeardAt = new Map(); // input id -> last time it picked up sound
+// Too loud: measured on the mix before the safety limiter. At -1 dB or more the limiter is squashing the sound.
+let preAn = null, peakUntil = 0, peakNames = [];
+const peakTicks = [], preBuf = new Float32Array(8192);
 setInterval(() => {
   if (!actx || !masterLim) return;
   if (!outAn) { outAn = actx.createAnalyser(); outAn.fftSize = 2048; outT0 = performance.now(); masterLim.connect(outAn); }
   const now = performance.now();
   if (loudDb(outAn) > -50) outHeardAt = now;
+  if (!preAn) { preAn = actx.createAnalyser(); preAn.fftSize = 8192; master.connect(preAn); }
+  while (peakTicks.length && now - peakTicks[0] > 3000) peakTicks.shift();
+  if (peakOf(preAn, preBuf) >= -1) peakTicks.push(now);
+  if (peakTicks.length >= 3) { // not for one clap
+    const s = byName(studio.current), on = new Set((s && s.audio) || []), loud = (n) => n && n.anL && Math.max(peakOf(n.anL, lvBuf), peakOf(n.anR, lvBuf)) >= -3;
+    const names = studio.audio.filter((a) => on.has(a.id) && loud(asrc.get(a.id))).map((a) => a.name).concat(sceneVideos(s).filter((l) => loud(vids.get(l.id))).map((l) => l.name || 'Video'));
+    if (names.length || now > peakUntil) peakNames = names;
+    peakUntil = now + 6000; // stays up long enough to read
+  }
   asrc.forEach((n, id) => { if (loudDb(n.an) > -50) inputHeardAt.set(id, now); });
 }, 200);
 const chkCv = document.createElement('canvas'); chkCv.width = 32; chkCv.height = 18;
@@ -3890,6 +3919,7 @@ window.msLiveCheck = () => {
   else away.filter((a) => a.monitor === 'only' || (isHeard(a) && !wholeNow())).forEach((a) => add('scene:' + a.id, 'warn', '"' + a.name + '" is not in the live', 'You hear it, but it is not in the scene on air ("' + scene + '").'));
   if (outA.length || outV.length || autoVid) vids2.filter((x) => off(x.l)).forEach((x) => add('video:' + x.l.id, 'warn', 'The video "' + (x.l.name || 'Video') + '" is muted', 'Viewers see it but do not hear it.'));
   vids2.filter((x) => !off(x.l) && vids.get(x.l.id) && !vids.get(x.l.id).gain).forEach((x) => add('video:' + x.l.id, 'bad', 'The sound of "' + (x.l.name || 'Video') + '" is not in the live', 'Take the video out and add it again.'));
+  if (!silent && !engineSending && now < peakUntil) add('peak', 'warn', 'The sound is too loud (peaking)', 'It can sound harsh or crackly to viewers. Turn down ' + (peakNames.length ? nameList(peakNames) : 'the loudest sound') + ' in the Audio Mixer.');
   let black = null;
   try { const g = chkCv.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let max = 0; for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i], d[i + 1], d[i + 2]); black = max < 16; } catch {}
   // every sound of the scene on air, for the Live check page

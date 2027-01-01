@@ -2236,7 +2236,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     const nl = $('#navLive'); nl.classList.toggle('on', live); $('#navLiveT').textContent = live ? 'LIVE' : 'Offline';
     $('#navLiveS').textContent = live && s.signal && s.signal.startedAt ? fmtClock(Date.now() - s.signal.startedAt) : 'Ready';
     const sb = $('#sbBtn'); if (!starting) { sb.classList.toggle('stop', live); sb.querySelector('span').textContent = live ? 'Stop streaming' : 'Start streaming'; sb.disabled = false; }
-    $('#glUpd').hidden = !(live && s.session && (s.session.youtube || s.session.facebook));
+    $('#glUpd').hidden = !live;
     $('#asBtn').hidden = live;
     // preview
     $('#ovState').textContent = live ? 'LIVE' : 'OFFLINE'; $('#ovState').classList.toggle('live', live);
@@ -2381,14 +2381,18 @@ window.askText = (title, value, hint) => new Promise((ok) => {
   // Update title for all channels (while live)
   $('#glUpd').onclick = () => {
     const w = document.createElement('div'); w.className = 'mdl'; const d = document.createElement('div'); d.style.width = 'min(560px, 94vw)'; w.appendChild(d);
-    d.innerHTML = '<h3>Update title for all channels</h3><label>Title<input type="text" maxlength="100" class="u1"></label><label>Description<input type="text" maxlength="5000" class="u2"></label><p class="note">Changes the title on YouTube and Facebook now. Viewers see it in a moment.</p><div class="row"><span class="grow"></span><button type="button" class="btn c">Cancel</button><button type="button" class="btn pri o">Update</button></div>';
+    d.innerHTML = '<h3>Update title for all channels</h3><label>Title<input type="text" maxlength="100" class="u1"></label><label>Description<input type="text" maxlength="5000" class="u2"></label><p class="note u3"></p><p class="note u4"></p><div class="row"><span class="grow"></span><button type="button" class="btn c">Cancel</button><button type="button" class="btn pri o">Update</button></div>';
+    // only a channel you signed in to can be told a new title: a stream key carries picture and sound only
+    const on = (st ? channels(st) : []).filter((c) => c.on), can = on.filter((c) => c.kind === 'api').map((c) => c.name), cant = on.filter((c) => c.kind !== 'api').map((c) => c.name);
+    d.querySelector('.u3').textContent = can.length ? 'Changes now on: ' + can.join(', ') + '.' : 'No channel that is on can be changed from here.';
+    d.querySelector('.u4').textContent = cant.length ? 'Not changed: ' + cant.join(', ') + '. A stream key carries only picture and sound, so type the title on that site.' : '';
     const a = titleFor('all'); d.querySelector('.u1').value = a.title; d.querySelector('.u2').value = a.description;
     d.querySelector('.c').onclick = () => w.remove();
     d.querySelector('.o').onclick = async () => {
       const title = d.querySelector('.u1').value.trim(), description = d.querySelector('.u2').value.trim(); if (!title) return;
       const r = await api('/api/golive/title', 'POST', { title, description });
       if (r && r.error) { alert(r.error); return; }
-      if (tab !== 'all') setTab('all'); $('#glTitle').value = title; $('#glDesc').value = description; titles.all = { t: title, d: description }; saveTitles(); paintTitle(); w.remove();
+      if (tab !== 'all') setTab('all'); $('#glTitle').value = title; $('#glDesc').value = description; titles.all = { t: title, d: description }; delete titles.yt; delete titles.fb; saveTitles(); paintTitle(); w.remove();
     };
     document.body.appendChild(w); d.querySelector('.u1').focus();
   };
@@ -2660,7 +2664,7 @@ window.askText = (title, value, hint) => new Promise((ok) => {
     [...probSince.keys()].forEach((k) => { if (!keys.has(k)) { probSince.delete(k); probHidden.delete(k); } }); // fixed: it may warn again next time
     list.forEach((p) => { if (!probSince.has(p.key)) probSince.set(p.key, now); });
     // a problem has to last 3 seconds, so changing scenes does not flash a warning
-    const show = list.filter((p) => now - probSince.get(p.key) >= 3000 && !probHidden.has(p.key)).sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1)).slice(0, 3);
+    const show = list.filter((p) => (now - probSince.get(p.key) >= 3000 || p.key.startsWith('peak|')) && !probHidden.has(p.key)).sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1)).slice(0, 3);
     const box = $('#probs'); box.hidden = !show.length;
     const sig = JSON.stringify(show.map((p) => [p.key, p.level]));
     if (sig === probSig) { show.forEach((p, i) => { const r = box.children[i]; if (r.__t !== p.title + p.text) { r.__t = p.title + p.text; r.querySelector('b').textContent = p.title; r.querySelector('span').textContent = p.text; } }); return; }
