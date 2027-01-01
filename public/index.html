@@ -771,6 +771,11 @@ try { if (sessionStorage.getItem('ms_welcomed') !== '1' && location.hash !== '#c
   .snv-live.on i { background:#ff4d5a; box-shadow:0 0 8px #ff4d5a; animation:navP 1.8s ease-out infinite; } .snv-live.on span { color:var(--text); }
   @keyframes navP { 0%,100% { box-shadow:0 0 0 0 rgba(255,77,90,.55); } 60% { box-shadow:0 0 0 7px rgba(255,77,90,0); } }
   html.nav-small .snv-live { justify-content:center; padding:13px 0; } html.nav-small .snv-live b, html.nav-small .snv-live span { display:none; }
+  /* the menu never squeezes: the arrow keeps its own space, and a short window gets tighter buttons (and scrolls if still too short) */
+  .snv { overflow-x:hidden; overflow-y:auto; scrollbar-width:none; } .snv::-webkit-scrollbar { display:none; } .snv > * { flex-shrink:0; }
+  html.nav-small .snv-tg { width:28px; height:20px; margin:0 auto; } html.nav-small .snv-top { gap:8px; }
+  html.nav-locked .snv-tg { display:none; } /* the Production and the Multiview always have the narrow menu, so the arrow has nothing to do there */
+  @media (max-height:760px) { .snv { gap:2px; padding-block:12px; } .snv-top, html.nav-small .snv-top { margin-bottom:10px; } #pageTabs button, .snv-b, html.nav-small #pageTabs button, html.nav-small .snv-b { padding-block:8px; } .snv-live, html.nav-small .snv-live { padding-block:8px; } html.nav-small .lc-dot { top:5px; } }
   .top { margin:0; height:auto; padding:22px 28px 0; border:0; border-radius:0; background:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; gap:12px; }
   .pgt { font-size:22px; } .top .hl-badge { padding:4px 10px; font-size:12.5px; }
   .gl-acts { display:flex; align-items:center; gap:12px; } .gl-acts[hidden] { display:none; }
@@ -3065,6 +3070,7 @@ function showPage(p) {
   }
   page = XPAGES[p] || p === 'cr' ? p : 'dash';
   document.documentElement.classList.toggle('on-studio', page === 'studio');
+  document.documentElement.classList.toggle('nav-locked', page === 'studio' || page === 'cr');
   $('#glActs').hidden = page !== 'dash'; $('#rcActs').hidden = page !== 'rec'; $('#mvActs').hidden = page !== 'cr'; $('#anActs').hidden = page !== 'stats'; if (page !== 'cr') $('#mvShape').hidden = true;
   { let small = false; try { small = localStorage.getItem('ms_nav_small') === '1'; } catch {} document.documentElement.classList.toggle('nav-small', page === 'cr' || small); } $('#scActs').hidden = page !== 'coll';
   $('#pageTitle').textContent = page === 'cr' ? 'Multiview' : XPAGES[page] ? XPAGES[page].title : 'Livestream'; $('#pageTitle').hidden = page === 'dash';
