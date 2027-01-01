@@ -825,7 +825,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
          third picture squeezed in beside the other two -->
     <div class="screen tallscreen" id="tallPanel" hidden><div class="cap">Portrait <span id="tallName"></span> <b class="livetag" id="tallLive" hidden>● LIVE</b> <span class="tair" id="tallAir"></span></div><canvas id="tv" class="v" width="1080" height="1920"></canvas></div>
     <!-- what you can do with the source you picked: only there while a source is picked, floating over the bottom of the picture panel -->
-    <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled>Properties</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button><span class="vbar" id="vBar" hidden><span id="vNow">0:00</span><input type="range" id="vSeek" min="0" max="1" step="0.1" value="0" aria-label="Where the video plays from"><span id="vLen">0:00</span><button type="button" id="vStart">Always start here</button></span></div>
+    <div class="srcbar" id="srcBar" hidden aria-label="The source you picked"><span class="sb-n" id="sbName">Click a source below to change it</span><button type="button" id="sbProps" disabled><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</button><button type="button" id="sbFilters" disabled>Filters</button><button type="button" id="sbOff" hidden>Deactivate</button><span class="vbar" id="vBar" hidden><span id="vNow">0:00</span><input type="range" id="vSeek" min="0" max="1" step="0.1" value="0" aria-label="Where the video plays from"><span id="vLen">0:00</span><button type="button" id="vStart">Always start here</button></span></div>
   </div>
   <div class="split v" id="splitR" title="Drag to make the right panels wider or narrower" hidden></div><aside class="sdock" id="dockR" aria-label="Panels on the right"></aside></div>
   <div class="split h" id="splitB" title="Drag to make the bottom panels taller or shorter"></div>
@@ -867,7 +867,7 @@ try { if (!window.msNative && window.parent !== window && window.parent.msNative
 <!-- Properties window, like OBS -->
 <div class="modal" id="propsBox" hidden>
   <div class="dlg addsrc2 srcset" role="dialog" aria-label="Source settings"><div class="as-l"><h2>Source settings</h2><small class="ss-sc" id="ssScene"></small><div class="as-list" id="ssList"></div></div>
-    <div class="as-r2"><div class="as-hd"><span class="as-ic" id="ssIc"></span><div class="ss-t"><b id="propsTitle">Properties</b><small id="ssKind"></small></div><button id="propsClose" class="as-x" title="Close" hidden>&times;</button></div>
+    <div class="as-r2"><div class="as-hd"><span class="as-ic" id="ssIc"></span><div class="ss-t"><b id="propsTitle">Edit</b><small id="ssKind"></small></div><button id="propsClose" class="as-x" title="Close" hidden>&times;</button></div>
       <div class="as-main"><div class="as-cols"><div class="as-cl"><div class="as-pvw"><span class="as-tag">Preview</span><canvas class="as-pv" id="ssPv" width="640" height="360"></canvas></div><p class="as-st" id="ssSt" hidden></p></div><div class="as-card" id="props"></div></div></div>
       <div class="as-ft"><button type="button" class="as-rs" id="ssReset">Reset</button><span style="flex:1"></span><button type="button" id="ssCancel">Cancel</button><button type="button" class="pri" id="propsOk">OK</button></div></div></div>
 </div>
@@ -2572,7 +2572,7 @@ function curAudio() { return sel ? studio.audio.find((a) => a.id === sel) || nul
 function paintAudioSel() { document.querySelectorAll('#audio .au[data-id]').forEach((d) => d.classList.toggle('picked', d.dataset.id === sel)); }
 function pickAudio(a) { if (sel !== a.id) { sel = a.id; renderLayers(); } }
 const audioProps = new Map(); // sound input id -> its Properties fields (made by renderAudio)
-function openAudioProps(a) { const el = audioProps.get(a.id); if (el) openTools(a, el, 'Properties'); }
+function openAudioProps(a) { const el = audioProps.get(a.id); if (el) openTools(a, el, 'Edit'); }
 // copy: keeps the settings, so it can also be pasted after the first one is deleted
 function copyAudio(a) { clip = JSON.stringify({ sound: a }); flash('Copied "' + a.name + '". Ctrl+V pastes it.', true); }
 function audioCopyOf(from, muted) {
@@ -2603,7 +2603,7 @@ function showAudioMenu(ev, a, where) {
   const sc = byName(editing), inScene = Boolean(sc && (sc.audio || []).includes(a.id));
   const nameEl = () => document.querySelector(where === 'list' ? '#layers .lyr.aud.on .n' : '#audio .au.picked .n');
   menuAt(ev.clientX, ev.clientY, a.name, [
-    ['Properties', () => openAudioProps(a)], ['Filters', () => openAudioFilters(a)], ['Rename', () => renameAudio(a, nameEl())],
+    ['Edit', () => openAudioProps(a)], ['Filters', () => openAudioFilters(a)], ['Rename', () => renameAudio(a, nameEl())],
     ...(inScene ? [[multi.has('a:' + a.id) && multi.size > 1 ? 'Group these ' + multi.size : 'Put in a new group', () => makeGroup(pickedKeys('a:' + a.id))]] : []), ...(inScene && grpOfKey(sc, 'a:' + a.id) ? [['Take out of the group', () => { setGrp(sc, 'a:' + a.id, ''); save(); renderLayers(); }]] : []),
     [a.muted ? 'Unmute' : 'Mute', () => { a.muted = !a.muted; audioChanged(); }], null,
     ['Copy', () => copyAudio(a)], ['Paste', () => pasteAudio(JSON.parse(clip).sound), !(clip && JSON.parse(clip).sound)],
@@ -2729,7 +2729,7 @@ function showSourceMenu(ev, l, nameEl) {
     else { b.onclick = () => { closeSub(); closeCtx(); it[1](); }; if (box === m) b.onmouseenter = closeSub; }
     box.appendChild(b);
   };
-  [['Properties', () => { propsOpen = true; renderLayers(); }], ['Filters', () => openFilters(l)],
+  [['Edit', () => { propsOpen = true; renderLayers(); }], ['Filters', () => openFilters(l)],
     ...(CAN_OFF.has(l.type) ? [[l.off ? 'Activate' : 'Deactivate', () => toggleOff(l)]] : []),
     ['Rename', () => { const n = document.querySelector('#layers .lyr.on .n'); if (n) renameInPlace(n, l.name || ICON[l.type] || l.type, (v) => { if (v) { l.name = v; save(); } renderLayers(); }); }],
     [l.locked ? 'Unlock' : 'Lock', () => { l.locked = !l.locked; save(); renderLayers(); }], null,
